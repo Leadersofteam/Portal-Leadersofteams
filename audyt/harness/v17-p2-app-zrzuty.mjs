@@ -117,8 +117,7 @@ for (const [nazwa, sciezka, konto, akcja] of WIDOKI) {
     [1512, 982, 1, 'jasny'],
   ];
   if (pary) kadry.push([390, 844, 2, 'ciemny'], [1512, 982, 1, 'ciemny']);
-  if (pary && !nazwa.includes('-zalogowany') && nazwa !== 'watek-autor')
-    kadry.push([2560, 1440, 1, 'jasny'], [3440, 1440, 1, 'jasny']);
+  if (pary) kadry.push([2560, 1440, 1, 'jasny'], [3440, 1440, 1, 'jasny']);
   for (const [w, h, dsf, motyw] of kadry) {
     const ctx = await b.newContext({
       viewport: { width: w, height: h },

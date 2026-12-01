@@ -1134,3 +1134,15 @@
   content: '';
   height: 8px;
 }
+
+/* Duży ekran: prawa kolumna P2 ma 360 px, więc karty idą jedna pod drugą (makieta: `.bok-lepki { display: flex }`).
+   `v17-szerokie.css` układa Drabinkę w dwie kolumny dla szerokiego boku strumienia — podwójna klasa wygrywa z tamtą regułą
+   mimo późniejszej kolejności (01.12: zalogowany na 2560 miał przewijanie w bok, na 3440 ściśnięte karty). */
+@media (min-width: 2400px) {
+  .v17 .rama.sp:not(.szeroka) .bok-lepki.bok-lepki {
+    display: flex;
+  }
+  .v17 .rama.sp:not(.szeroka) .bok-lepki.bok-lepki > .hero-dr {
+    grid-row: auto;
+  }
+}
