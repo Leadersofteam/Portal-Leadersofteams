@@ -68,7 +68,7 @@ export type WygladFlaga = 'v17' | 'off' | 'v17p6' | 'v17p2';
 export interface WygladDecyzja {
   /** Czy przepisać żądanie; false = strona spod własnego adresu (trasa bez wersji V17). */
   rewrite: boolean;
-  /** Ścieżka docelowa, gdy to paczka P6 (`/v17p6…`); brak = `/v17` + ścieżka. */
+  /** Ścieżka docelowa dla paczki P6 (`/v17p6…`) i adresów z końcowym ukośnikiem; brak = `/v17` + ścieżka. */
   cel?: string;
   /** Ciasteczko do ustawienia na odpowiedzi (tylko gdy użytkownik jawnie zmienił wybór parametrem). */
   set?: WygladFlaga;
@@ -77,10 +77,13 @@ export interface WygladDecyzja {
 }
 
 export function decydujWyglad(
-  path: string,
+  adres: string,
   query: string | null,
   cookie: string | undefined,
 ): WygladDecyzja {
+  // `skipTrailingSlashRedirect` (next.config, dla socket.io) przepuszcza `/regulamin/` do middleware. Bez obcięcia
+  // ukośnika taki adres nie pasuje do list, a starej strony już nie ma — byłoby 404 na linkach, które ktoś zapisał.
+  const path = adres.replace(/(?!^)\/+$/, '');
   const set: WygladFlaga | undefined =
     query === 'v17' || query === 'off' || query === 'v17p6' || query === 'v17p2'
       ? query
@@ -94,10 +97,12 @@ export function decydujWyglad(
   if (V17P6_ROUTES.some((re) => re.test(path))) {
     return { rewrite: true, cel: path === '/' ? '/v17p6' : `/v17p6${path}`, ...dodatek };
   }
+  // Bez `cel` middleware składa adres z surowej ścieżki, więc przy obciętym ukośniku podajemy go sami.
+  const przyciety = path === adres ? {} : { cel: `/v17${path}` };
   if ([...V17_ROUTES, ...V17_RYNEK_ROUTES].some((re) => re.test(path))) {
-    return { rewrite: true, ...dodatek };
+    return { rewrite: true, ...przyciety, ...dodatek };
   }
   // Niżej trasy ze starym widokiem: V17 tylko za jawnym opt-inem, więc „off” (jak brak flagi) zostawia stary.
   const rewrite = flaga === 'v17p2' && V17_P2_ROUTES.some((re) => re.test(path));
-  return { rewrite, ...dodatek };
+  return { rewrite, ...(rewrite ? przyciety : {}), ...dodatek };
 }

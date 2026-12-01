@@ -34,6 +34,17 @@ test.describe('flaga wyglądu V17', () => {
     expect(decydujWyglad('/pytania', null, 'off')).toEqual({ rewrite: false });
   });
 
+  test('końcowy ukośnik prowadzi tam, gdzie adres bez niego', () => {
+    expect(decydujWyglad('/zlecenia/', null, undefined)).toEqual({
+      rewrite: true,
+      cel: '/v17/zlecenia',
+    });
+    expect(decydujWyglad('/zlecenia/abc123/', null, 'off').cel).toBe('/v17/zlecenia/abc123');
+    expect(decydujWyglad('/regulamin/', null, undefined).cel).toBe('/v17p6/regulamin');
+    expect(decydujWyglad('/', null, undefined).cel).toBe('/v17p6');
+    expect(decydujWyglad('/pytania/', null, 'off')).toEqual({ rewrite: false });
+  });
+
   const OPTIN = [
     '/zlecenia/nowe',
     '/zlecenia/branza/hvac',
@@ -66,6 +77,21 @@ test.describe('flaga wyglądu V17', () => {
 
 // Od 25.11 do 26.11 ekrany V17 pod zwykłymi adresami miały „noindex” z v17/layout — żaden test tego nie widział.
 test.describe('indeksowanie ekranów V17', () => {
+  test('adresy z końcowym ukośnikiem odpowiadają 200 z ekranem V17', async ({ request }) => {
+    for (const p of [
+      '/feed/',
+      '/zlecenia/',
+      '/uslugi/',
+      '/regulamin/',
+      '/logowanie/',
+      '/dla-firm/',
+    ]) {
+      const res = await request.get(p);
+      expect(res.status(), p).toBe(200);
+      expect(await res.text(), p).toContain('/chunks/app/v17');
+    }
+  });
+
   test('publiczne adresy są indeksowalne, /v17/* poza robotami', async ({ request }) => {
     for (const p of ['/feed', '/drabinka', '/zlecenia', '/uslugi']) {
       const res = await request.get(p);
