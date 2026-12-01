@@ -119,7 +119,10 @@ export function Czlonek({ groupId, status }: { groupId: string; status: Czlonkos
         disabled={pending}
         onClick={() =>
           void run(() =>
-            apiFetch(`/groups/${groupId}/${dolacz ? 'join' : 'leave'}`, { method: 'POST' }),
+            // Dwa literały, nie `${dolacz ? 'join' : 'leave'}`: strażnik web-contract.test.ts czyta ścieżki z kodu.
+            apiFetch(dolacz ? `/groups/${groupId}/join` : `/groups/${groupId}/leave`, {
+              method: 'POST',
+            }),
           )
         }
       >

@@ -4,7 +4,7 @@ import { decydujWyglad } from '../lib/v17-routing';
 
 // Decyzja flagi wyglądu V17 (middleware). Web nie ma vitesta, a to czysta funkcja — Playwright
 // uruchamia ją bez przeglądarki i bez stacku. Pilnuje obietnicy: zaakceptowane ekrany są jedynym widokiem swoich
-// tras (także z „off” — stare usunięto), trasy bez wersji V17 zostają w starym wyglądzie.
+// tras (także z „off” — stare usunięto), trasy bez wersji V17 nie są przepisywane.
 
 test.describe('flaga wyglądu V17', () => {
   test('P0: /feed bez flagi → v17', () => {
@@ -29,10 +29,10 @@ test.describe('flaga wyglądu V17', () => {
     expect(decydujWyglad('/uslugi/x', null, 'off').rewrite).toBe(true);
   });
 
-  test('trasy ze starym widokiem: „off” zostawia stary i zapisuje ciasteczko', () => {
+  test('P2: „off” nie wyłącza, końcowy ukośnik obcinany', () => {
     expect(decydujWyglad('/pytania/', null, undefined).cel).toBe('/v17/pytania');
-    expect(decydujWyglad('/pytania', 'off', undefined)).toEqual({ rewrite: false, set: 'off' });
-    expect(decydujWyglad('/pytania', null, 'off')).toEqual({ rewrite: false });
+    expect(decydujWyglad('/pytania', 'off', undefined)).toEqual({ rewrite: true, set: 'off' });
+    expect(decydujWyglad('/pytania', null, 'off')).toEqual({ rewrite: true });
   });
 
   test('końcowy ukośnik prowadzi tam, gdzie adres bez niego', () => {
@@ -43,7 +43,7 @@ test.describe('flaga wyglądu V17', () => {
     expect(decydujWyglad('/zlecenia/abc123/', null, 'off').cel).toBe('/v17/zlecenia/abc123');
     expect(decydujWyglad('/regulamin/', null, undefined).cel).toBe('/v17p6/regulamin');
     expect(decydujWyglad('/', null, undefined).cel).toBe('/v17p6');
-    expect(decydujWyglad('/pytania/', null, 'off')).toEqual({ rewrite: false });
+    expect(decydujWyglad('/pytania/', null, 'off').cel).toBe('/v17/pytania');
   });
 
   const OPTIN = [
@@ -134,7 +134,7 @@ test.describe('strony publiczne P6', () => {
     expect(decydujWyglad('/liderzy', null, undefined).rewrite).toBe(false);
   });
 
-  test('nowe ekrany bez flagi i z „off”; /pytania z „off” w starym', async ({
+  test('nowe ekrany bez flagi i z „off”; /pytania z „off” też V17', async ({
     page: bezFlagi,
     browser,
   }) => {
@@ -147,12 +147,12 @@ test.describe('strony publiczne P6', () => {
     const page = await (await browser.newContext()).newPage();
     await page.goto('/?wyglad=off');
     await expect(page.locator('.v17p')).toBeVisible();
-    // Ciasteczko „off” zostało — usunięte trasy dalej mają V17, a trasa ze starym widokiem stary.
+    // Ciasteczko „off” zostało — usunięte trasy dalej mają V17,
     expect((await page.goto('/feed'))?.status()).toBe(200);
     await expect(page.locator('.v17').first()).toBeVisible();
-    await page.goto('/pytania?wyglad=off');
-    await expect(page.locator('.site-header')).toBeVisible();
-    await expect(page.locator('.v17')).toHaveCount(0);
+    // P2 też nie ma już starego widoku: „off” daje V17.
+    expect((await page.goto('/pytania?wyglad=off'))?.status()).toBe(200);
+    await expect(page.locator('.v17').first()).toBeVisible();
   });
 
   test('telefon: menu i arkusz „Utwórz” mają styl i dają się zamknąć', async ({ page }) => {
@@ -207,7 +207,7 @@ test.describe('strony publiczne P6', () => {
   });
 });
 
-// P2 „Społeczność” — domyślnie ON od 01.12; stare widoki jeszcze istnieją, więc „off” do nich wraca.
+// P2 „Społeczność” — stały V17 od 01.12; stare widoki usunięte, więc „off” nie wraca do nich.
 test.describe('P2 domyślnie włączone', () => {
   const P2 = [
     '/pytania',
@@ -229,11 +229,15 @@ test.describe('P2 domyślnie włączone', () => {
     }
   });
 
-  test('„off” zostawia stary widok, a ?wyglad=v17 zdejmuje opt-out', () => {
+  test('„off” (parametr i ciasteczko) dalej daje V17, nie 404, a ukośnik na końcu jest obcinany', () => {
     for (const p of P2) {
-      expect(decydujWyglad(p, 'off', 'v17p2'), p).toEqual({ rewrite: false, set: 'off' });
-      expect(decydujWyglad(p, null, 'off').rewrite, p).toBe(false);
+      expect(decydujWyglad(p, 'off', 'v17p2'), p).toEqual({ rewrite: true, set: 'off' });
+      expect(decydujWyglad(p, null, 'off'), p).toEqual({ rewrite: true });
       expect(decydujWyglad(p, 'v17', 'off'), p).toEqual({ rewrite: true, set: 'v17' });
+      expect(decydujWyglad(`${p}/`, null, undefined), p).toEqual({
+        rewrite: true,
+        cel: `/v17${p}`,
+      });
     }
   });
 

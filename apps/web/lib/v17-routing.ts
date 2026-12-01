@@ -4,9 +4,9 @@
 // Wszystkie zaakceptowane ekrany V17 są domyślnie włączone: „Światło” od 25.11, „Rynek” od 26.11, a od 01.12 także reszta
 // Rynku i strony publiczne P6+P5 (Maciej: „Tak, włącz oba”). Po akceptacji 01.12 stare widoki tras z poniższych list
 // zostały USUNIĘTE: `?wyglad=off` ich nie wyłącza (nie ma do czego wracać, bez rewrite'u byłoby 404). „off” działa dalej
-// tylko tam, gdzie stary widok jeszcze żyje (P2–P4, ekran offline).
-// P2 „Społeczność” też jest domyślnie włączone od 01.12 (Maciej: „Włącz nowe widoki dla całego portalu i dopracuj
-// audytem”); jej stare widoki jeszcze istnieją, więc `?wyglad=off` do nich wraca.
+// tylko tam, gdzie stary widok jeszcze żyje (ekran offline; P3–P4 nie mają jeszcze własnych tras).
+// P2 „Społeczność” też jest włączone od 01.12 (Maciej: „Włącz nowe widoki dla całego portalu i dopracuj audytem”,
+// „Akceptuję wszystkie”) i jej stare widoki zostały usunięte tego samego dnia: „off” nie wraca też do nich.
 // Kolejna paczka V17 przed akceptacją dostaje OSOBNĄ listę z opt-inem — dopisana tutaj byłaby publiczna od razu po wdrożeniu.
 
 export const V17_ROUTES = [
@@ -47,7 +47,7 @@ export const V17P6_ROUTES = [
   /^\/reset-hasla$/,
 ];
 
-/** P2 „Społeczność” — domyślnie ON; stare widoki tych tras żyją pod `?wyglad=off`. */
+/** P2 „Społeczność” — stały V17, stare widoki usunięte (01.12). */
 export const V17_P2_ROUTES = [
   /^\/pytania$/,
   /^\/watki\/[^/]+$/,
@@ -75,7 +75,7 @@ export interface WygladDecyzja {
 export function decydujWyglad(
   adres: string,
   query: string | null,
-  cookie: string | undefined,
+  _cookie: string | undefined,
 ): WygladDecyzja {
   // `skipTrailingSlashRedirect` (next.config, dla socket.io) przepuszcza `/regulamin/` do middleware. Bez obcięcia
   // ukośnika taki adres nie pasuje do list, a starej strony już nie ma — byłoby 404 na linkach, które ktoś zapisał.
@@ -91,10 +91,8 @@ export function decydujWyglad(
   }
   // Bez `cel` middleware składa adres z surowej ścieżki, więc przy obciętym ukośniku podajemy go sami.
   const przyciety = path === adres ? {} : { cel: `/v17${path}` };
-  if ([...V17_ROUTES, ...V17_RYNEK_ROUTES].some((re) => re.test(path))) {
+  if ([...V17_ROUTES, ...V17_RYNEK_ROUTES, ...V17_P2_ROUTES].some((re) => re.test(path))) {
     return { rewrite: true, ...przyciety, ...dodatek };
   }
-  // Niżej trasy ze starym widokiem: „off” (parametr albo ciasteczko) go zostawia.
-  const rewrite = (set ?? cookie) !== 'off' && V17_P2_ROUTES.some((re) => re.test(path));
-  return { rewrite, ...(rewrite ? przyciety : {}), ...dodatek };
+  return { rewrite: false, ...dodatek };
 }
