@@ -5,6 +5,16 @@ rozpoznać **po objawie**, zanim się zdiagnozuje przyczynę.
 
 ---
 
+## 01.12 — paczka V17 P2
+
+- **`vps-kolejka budowa` bez `docker build` staje się „lekkie”** — `bramka-pelna.sh` nie wyklucza się wtedy z inną bramką ani
+  skryptem na bazie dev. Bramki uzgadniaj; skrypty zrzutów stawiaj na WŁASNYCH kontenerach (`audyt/harness/v17-p2-app-zrzuty.sh`).
+- **`initials()` pomija słowa od małej litery** — monogram „H c” dawał „H”; skrót podawaj wielkimi literami.
+- **`v17-szerokie.css` ładuje się po arkuszu paczki** i przy równej specyficzności wygrywa: u zalogowanego na 2560 prawa kolumna
+  rozjeżdżała stronę. Duży ekran mierz też zalogowanym (goście tego nie widzą).
+- **`og:image` podany adresem traci wymiary, typ i opis** — użyj `lib/og-obraz.ts`. `h1` w `loading.tsx` daje dwa `h1` w HTML.
+- **Pomiar prod zalogowanym kontem po wielu trasach dostaje 429**, a wtedy `DELETE /me` na końcu też — zwolnij tempo i ponawiaj.
+
 ## Weryfikacja i testy
 
 ### „Backend gotowy" ≠ „funkcja działa"
