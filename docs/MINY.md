@@ -497,3 +497,7 @@ które zrobiłoby z niego kontener przewijania. Zmieniając rozmiar kanwy, zmier
 - Strona prerenderowana wychodzi z `stale-while-revalidate`, więc przeglądarka po włączeniu `?wyglad=…` raz pokaże **starą kopię** adresu odwiedzonego wcześniej. W e2e stan „z flagą” sprawdzaj w świeżym kontekście.
 - Przy rewrite w middleware `usePathname()` w prerenderze zwraca ścieżkę docelową (`/v17p6/…`), w przeglądarce publiczną — `aria-current` ginie. Odetnij prefiks.
 - Nie czekaj na cudze e2e przez `pgrep -f 'bash infra/e2e.sh'` wewnątrz kolejki „budowa”: łapie linie poleceń innych sesji i trzyma blokadę całego VPS bez końca (zdarzyło się 27.11). Kolejka sama szereguje przebiegi.
+- 01.12: scratchpad sesji zniknął w trakcie pracy — skrypt bramki „przeszedł” z kodem 0, nic nie uruchamiając. Skrypty
+  powtarzalne trzymaj w repo (`infra/skrypty/`), a wynik czytaj z linii `WYNIK:`, nie z kodu wyjścia kolejki.
+- 01.12: zmiana etykiet w nowym wyglądzie łamie e2e po cichu, gdy wzorzec jest za szeroki (`/zlecenia\/[a-z0-9]+$/`
+  pasował do `/zlecenia/nowe`). Zawężaj wzorce adresów i przy każdej zmianie etykiety grepuj `apps/web/e2e`.

@@ -1,5 +1,13 @@
 # Handoff dla Claude Code — stan projektu i plan sprintów
 
+> **🟢 2026-12-01 ~10:20 UTC — strona główna, logowanie, stany (P6+P5) i reszta Rynku DLA WSZYSTKICH (`9deac76`, web).**
+> Maciej: „Tak, włącz oba”. `?wyglad=off` przywraca stary wygląd; dawne `?wyglad=v17`/`v17p6` znaczą to samo co brak flagi.
+> 404 i błąd bez przełącznika w przeglądarce. Przed włączeniem porównanie SEO starych i nowych ekranów (title, canonical,
+> robots, og:image, JSON-LD): bez strat. Bramki: API 257/257, e2e 53 + 23/23 po poprawkach testów. Po wdrożeniu: healthz ok,
+> 0 błędów web/api, 0 EACCES (poprawka `a229146` w obrazie). Powrót: `portal-web:przed-1201-1005` albo `?wyglad=off`.
+> **Procesy (nowe):** `infra/skrypty/bramka-pelna.sh` (cała bramka pod jedną blokadą), `infra/skrypty/wdroz.sh`
+> (tag powrotny przed budową), `audyt/harness/pomiar-prod.mjs` (390/1512/2560/3440, `--zalogowany`). Skille zaktualizowane.
+
 > **🔵 2026-12-01 — kontrola opt-inów na żywo (prod bez zmian, `a6f6311`).** Konta testowe, telefon: rejestracja → kreator →
 > panel, złe i dobre hasło, reset (adres nieistniejący) — działa w starym wyglądzie i w `v17p6`; zalogowany na nowych ekranach
 > przy 390 i 3440 bez błędów JS i przewijania w bok; 3 konta usunięte (SELECT: 0 `test-*`). Jedno przejście starego wariantu

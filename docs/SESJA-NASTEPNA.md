@@ -1,35 +1,38 @@
 # Portal LOT — następna sesja (jeden ekran)
 
-## Stan (zmierzony 01.12 ~08:45 UTC)
+## Stan (zmierzony 01.12 ~10:20 UTC)
 
-- Prod: web i api `a6f6311` (`feat/v17-portal`). P0, P1 i układ 3440 dla wszystkich; `?wyglad=off` wraca do starego.
-- Za opt-inem: reszta Rynku (`?wyglad=v17`) oraz P6+P5 (`?wyglad=v17p6`); jedno ciasteczko, wybór jednego wyłącza drugi.
-- **Brak obrazów do powrotu** sprzed opt-inów; przed następnym wdrożeniem otaguj bieżące (`portal-{web,api}:local`).
-- Formularze i zalogowany na opt-inach sprawdzone na żywo 01.12 (HANDOFF).
+- Prod: web `9deac76`, api `a6f6311` (`feat/v17-portal`). W V17 dla wszystkich: strumień, profil, Drabinka, cały Rynek,
+  strona główna, logowanie i stany, układ 3440. Wyjście awaryjne `?wyglad=off`. Powrót web: `portal-web:przed-1201-1005`.
+- Bramki 01.12: API 257/257, e2e 55. Dysk ~70 %. Narzędzia: `infra/skrypty/bramka-pelna.sh`, `infra/skrypty/wdroz.sh`,
+  `audyt/harness/pomiar-prod.mjs` (opis w skillach `portal-bramki`, `portal-wdrozenie`, `portal-lider-dnia` §3b).
 
 ## Zadania w kolejności
 
-Każdy ekran: mobile first (390), 1512 i **3440×1440** (Maciej 26.11) — zrzuty wszystkich trzech.
+Każdy ekran: 390, 1512, 2560 i **3440×1440**; sędziowie oglądają też widok zalogowanego i ciemny motyw.
 
-1. Maciej ogląda oba opt-iny na prodzie; po „tak” włączyć dla wszystkich (przedtem w 404/błędzie P6 usunąć przełącznik w przeglądarce).
-2. Sporadyczny React #418 na `/oferty/[id]` — test zapisuje HTML i DOM sprzed hydracji przy następnym wystąpieniu.
-3. Limit API 300/min wspólny dla SSR (MINY 26.11). EACCES ISR: poprawka w `infra/Dockerfile.web`, po wdrożeniu web
-   sprawdź w logach brak „Failed to update prerender cache”.
-4. P2 z sędziów: „Moja branża” bez profilu przepuszcza wszystko; ciche błędy akcji wpisu i wylogowania; `.akcja` 40 px; hexy tła.
-5. Stare widoki `/feed`, `/drabinka`, `/profil`, `/zlecenia`, `/uslugi` usuwać dopiero po akceptacji odstępstw P0.
+1. Jedno pytanie do Macieja: 18 odstępstw P0 ze statusem „czeka” + wpisy persony „Konrad Jaworowski” w strumieniu
+   (zostają czy ukryć). Po akceptacji: usunąć stare widoki tras już w V17 (osobny krok, z testami „off”).
+2. Limit API 300/min wspólny dla SSR (`apps/api/src/server.ts`, `lib/server-api.ts`): przekazać adres klienta, test,
+   bez osłabienia limitów logowania i rejestracji.
+3. Paczka P2 społeczność (`/pytania`, `/watki`, `/wpisy`, `/grupy`, `/tematy`): makieta (sesja Sonnet, 390/1512/3440)
+   → `recenzent-wygladu` → akceptacja → kod za OSOBNĄ listą opt-in w `lib/v17-routing.ts` → `bramka-pelna.sh`.
+   Potem P3 moje/panel, P4 szukaj i moderacja. Maks. 2 sesje naraz.
+4. Sporadyczny React #418 na `/oferty/[id]` (test zapisuje HTML przy wystąpieniu). P2 sędziów z 26.11 (BRIEF w HANDOFF).
 
 ## Czeka na właściciela
 
-- Akceptacja 13 + 5 odstępstw P0 (wdrożone, w tabeli „czeka”). Wpisy persony „Konrad Jaworowski” w strumieniu: zostają czy ukryć.
-- ADR-004 („Ostatnie światło”). D5 Search Console (po naprawie `noindex` warto zgłosić ponownie sitemapę). D3 purge demo.
+- Punkt 1. ADR-004 („Ostatnie światło”, głos za odpowiedź). D5 Search Console: zgłosić sitemapę (od 26.11 bez `noindex`).
+- Gałęzie poza czubkiem: `claude/agitated-rubin-da3bd4`, `v17-portal-tozsamosc`, `claude/focused-shirley-01366f` — zamknąć?
+  Wchłonięte do usunięcia na GitHubie: lista ze `stan-galezi.sh`. Workflow `deploy-staging.yml` sprzeczny z „ręcznie”.
 
 ## Czego nie robić
 
-- Nie koduj ekranu bez zaakceptowanej makiety. Nie wdrażaj `main` wprost. Reguł punktowych nie ruszać bez rozmowy.
-- `loading.tsx` tylko obok page.tsx listy, nigdy nad `[id]`/`[slug]`/`[handle]`.
-- e2e kasuje wspólną bazę dev — jeden przebieg; po nim `docker stop portal-dev-mysql-1`.
+- Nie koduj ekranu bez zaakceptowanej makiety; nowej paczki nie dopisuj do domyślnych list bez „tak”.
+- Testów z bazą dev nie puszczaj poza `bramka-pelna.sh` (blokada `budowa`). Skryptów nie trzymaj w scratchpadzie.
+- Nie wdrażaj `main` wprost. Reguł punktowych nie ruszać bez rozmowy. `loading.tsx` nigdy nad `[id]`/`[slug]`/`[handle]`.
 
 ## Prompt startowy
 
-Jesteś Liderem dnia Portalu LOT (Opus, `/docker/portal-staging`, `feat/v17-portal`). Skill `portal-lider-dnia` i `portal-v17-design`;
-punkt 1 briefu: moja decyzja o włączeniu opt-inów dla wszystkich. Kod nowych ekranów dopiero po akceptacji makiety.
+Jesteś Liderem dnia Portalu LOT (Opus, `/docker/portal-staging`, `feat/v17-portal`). Skille `portal-lider-dnia` (§3b)
+i `portal-v17-design`. Punkt 1 briefu: jedno pytanie o odstępstwa P0 i personę testową, potem limit API i makieta P2.
