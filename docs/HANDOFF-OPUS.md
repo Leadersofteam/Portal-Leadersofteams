@@ -1,5 +1,10 @@
 # Handoff dla Claude Code — stan projektu i plan sprintów
 
+> **🧭 2026-12-01 ~22:05 UTC — Lider dnia (Opus): P2 za opt-inem → P2 dla wszystkich; stare widoki P0/P1/P5/P6 usunięte (`5224ead`).**
+> Trzy sesje Sonnet, każde „wdrożone” sprawdzone curl-em przez Lidera; `feat/v17-portal` = `234eb6f`. Nowe zasady Macieja 01.12:
+> „Wdrażamy limit kontekstu na 30% żeby nie marnować kredytów. Od teraz.” oraz „Pamiętaj o skillu zamknięcie sesji żeby zawsze uruchamiać
+> na koniec każdej bez wyjątku” — wpisane w skill `portal-lider-dnia` i jego szablon promptu.
+
 > **🟢 2026-12-01 ~21:50 UTC — V17 P2 DOMYŚLNIE DLA WSZYSTKICH na prodzie (kod `5caa4fa`, tylko web, bez migracji).**
 > Decyzja Macieja: „Włącz nowe widoki dla całego portalu i dopracuj audytem” (to zgoda na włączenie, NIE akceptacja odstępstw P2 — wiersze
 > „czeka”). Audyt na prodzie 184 widoki × (gość, zalogowany, członek) × 390/1512/2560/3440 × jasny/ciemny: 0 błędów JS, 0 przewijania w bok,

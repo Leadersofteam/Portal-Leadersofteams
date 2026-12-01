@@ -1,28 +1,38 @@
-# Portal LOT — następna sesja (jeden ekran) — zakres P2 (Lider scala z resztą)
+# Portal LOT — następna sesja (jeden ekran)
 
-## Stan (zmierzony 01.12 ~21:50 UTC)
+## Stan (zmierzony 01.12 ~22:05 UTC, Lider)
 
-- Prod web z `5caa4fa` (gałąź `claude/serene-kowalevski-b4497b` = `feat/v17-portal` 7cceab1 + P2 domyślnie ON + audyt). Powrót `portal-web:przed-1201-2145`.
-- `?wyglad=off` wraca do starych widoków tylko na P2–P4 i offline. Konta testowe audytu: 0 (SELECT).
-- Bramka: API 260/260, e2e 49/50 + powtórka zielona (pierwszy przebieg zepsuł obciążony VPS — MINY 01.12).
+- Prod web z `5caa4fa`: **P0, P1, P5/P6 i P2 w V17 dla wszystkich**. Stare widoki P0/P1/P5/P6 usunięte (`5224ead`), `?wyglad=off`
+  działa już tylko na P2–P4 i offline. Powrót: `portal-web:przed-1201-2145`. Healthz ok, wszystkie kontenery healthy, konta testowe 0.
+- `feat/v17-portal` = `234eb6f`, wypchnięta, +192 vs main, brak z main: 0. Sesje dnia scalone i zamknięte.
+- Zostały paczki **P3** (moje/panel) i **P4** (szukaj, moderacja) — bez makiet.
 
 ## Zadania w kolejności
 
-1. Lider: scal `claude/serene-kowalevski-b4497b` do `feat/v17-portal` (konflikt możliwy w docs: HANDOFF, SESJA-NASTEPNA).
-2. Odstępstwa P2 (9 + 3 nowe w `PROGRAM-V17-PORTAL.md`) — pokaż Maciejowi do „Akceptuję”; potem usunięcie starych widoków P2 (`app/{watki,wpisy,grupy,…}`) — NIE ruszać tras `opengraph-image`.
-3. Decyzje do podjęcia: „Opuść grupę” jako przycisk tekstowy; skrót „Dołącz” pod pytaniem wątku; pas „Inne tematy” tylko przy >1 temacie; wygaszenie sieci pod nawigacją 2560.
-4. P3 moje/panel, P4 szukaj i moderacja (makieta → akceptacja → kod).
+1. Odstępstwa P2 (`docs/PROGRAM-V17-PORTAL.md`, wiersze P2 „czeka”, 9 + 3 nowe) — lista ze zrzutami do Macieja, jedno pytanie o „Akceptuję”.
+   Po akceptacji: usunąć stare widoki P2 (`app/{pytania,watki,wpisy,grupy,tematy}`) jak `5224ead` — trasy `opengraph-image` zostają.
+2. Makieta P3 moje/panel (sesja Sonnet) → `recenzent-wygladu` → zrzuty do Macieja → akceptacja → kod za osobnym opt-inem.
+3. Makieta P4 szukaj i moderacja — ta sama procedura (może iść równolegle z P3, jedna buduje).
+4. Decyzje z audytu P2: „Opuść grupę” jako przycisk tekstowy; „Dołącz” pod pytaniem wątku; „Inne tematy” tylko przy >1 temacie;
+   sieć tła pod nawigacją przy 2560 (`tlo-siec.tsx`). Sporadyczny React #418 na `/oferty/[id]`.
 
 ## Czego nie robić
 
-- Nie usuwaj starych widoków P2 przed „Akceptuję” odstępstw; nie wdrażaj bez `wdroz.sh`; e2e nie puszczaj przy PSI cpu > 60 %.
-- Wdrażając z worktree podlinkuj `infra/.env`, `.env.prod`, `prod.override.yml` (MINY 01.12). Nowy `fetch` SSR tylko przez `serverApi`.
+- **Limit kontekstu 30 %** (Maciej 01.12): po przekroczeniu commit, push, brief ≤ 10 linii, świeża sesja. Wpisuj w każdy prompt sesji.
+- **Skill `portal-zamkniecie-sesji` na koniec KAŻDEJ sesji, bez wyjątku** (Maciej 01.12) — także sesje-dzieci; Lider scala briefy.
+- Nie koduj ekranu bez zaakceptowanej makiety; nowa paczka = osobny opt-in, nie dopisek do domyślnych list.
+- e2e nie puszczaj przy PSI cpu > 60 % (01.12: 23 fałszywe czerwone). Bramki po jednej — kolejka „budowa” bez docker build to „lekkie”.
+- Wdrażając z worktree podlinkuj `infra/.env`, `.env.prod`, `prod.override.yml` (MINY 01.12). `next/font` potrafi paść przy budowie — nie ponawiaj w pętli.
+- Nowy `fetch` SSR tylko przez `serverApi`/`naglowkiApi()`. `loading.tsx` nigdy nad `[id]`/`[slug]`/`[handle]`. Nie wdrażaj `main` wprost.
 
 ## Czeka na właściciela
 
-- Odstępstwa P2; poprawka tytułu wątku (dane); reguły punktów (zmiana uznanej odpowiedzi, głos +10).
+- „Akceptuję” odstępstw P2; tytuł wątku `cmt4y7ldl001hpr013hksaq1n` urwany na 120 znakach (poprawka danych = zgoda).
+- Reguły punktów: zmiana uznanej odpowiedzi nie cofa +50 (`community/service.ts:159`); głos +10 za odpowiedź. D5 Search Console.
+- Gałęzie poza czubkiem: `claude/agitated-rubin-da3bd4`, `v17-portal-tozsamosc`, `claude/focused-shirley-01366f` — zamknąć?
+  Wchłonięte do usunięcia na GitHubie: lista ze `stan-galezi.sh`.
 
 ## Prompt startowy
 
-Świeża sesja Portalu LOT od czubka `feat/v17-portal` po scaleniu `claude/serene-kowalevski-b4497b`. Zacznij od punktu 2: przygotuj dla Macieja listę odstępstw P2
-ze zrzutami i, po jego „Akceptuję”, usuń stare widoki P2. Limit kontekstu 30 %, na koniec skill zamknięcia.
+Jesteś Liderem dnia Portalu LOT (Opus, /docker/portal-staging, feat/v17-portal). Skille portal-lider-dnia i portal-v17-design.
+Zacznij od pomiaru i punktu 1: odstępstwa P2 do akceptacji Macieja, potem makiety P3/P4 w sesjach Sonnet. Limit kontekstu 30 %, na koniec portal-zamkniecie-sesji.
