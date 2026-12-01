@@ -1,0 +1,246 @@
+/* P2 „Społeczność” (01.12.2026). Ładowane po pro.css, rynek.css i p1b.css, przed szerokie.css.
+   Każdy rodzaj treści ma własną formę: pytanie = tytuł + licznik odpowiedzi · grupa = znak + opis · wpis w grupie = etykieta rodzaju + tytuł.
+   Bursztyn wyłącznie przy punktach od drugiego człowieka; fiolet w jednym przycisku głównym. */
+
+.cel { display: inline-flex; align-items: center; min-height: 44px; margin: -12px 0; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line-2); }
+.sp-h h1 { margin: 0; padding: 18px 20px 6px; font: 750 21px/1.2 var(--font-display); letter-spacing: -0.02em; color: var(--text-strong); }
+.sp-wstep { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; padding: 16px 20px; border-bottom: 1px solid var(--line); }
+.sp-wstep p { margin: 0; flex: 1 1 260px; font-size: 14.5px; line-height: 1.5; color: var(--text-muted); }
+.sp-wstep b { color: var(--text-strong); font-weight: 650; }
+.sp-pasek, .sp-tematy-tel, .sp-stopka-tel { display: none; }
+.sp-pasek { align-items: center; gap: 10px; margin: 0; padding: 12px 20px; border-bottom: 1px solid var(--line); background: rgb(var(--warm-rgb) / 0.06); font-size: 13.5px; line-height: 1.45; color: var(--text-body); }
+.sp-pasek > i { flex: none; color: var(--warm); font-size: 20px; }
+.sp-pasek b { color: var(--text-strong); font-weight: 700; white-space: nowrap; }
+.sp-pasek a { margin-left: auto; flex: none; font-weight: 600; color: var(--text-strong); justify-content: center; min-width: 44px; }
+.sp-det .sp-pasek { display: flex; margin-top: 16px; border: 1px solid rgb(var(--warm-rgb) / 0.3); border-radius: var(--radius); }
+
+.sp-st { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 600; color: var(--text-muted); white-space: nowrap; }
+.sp-st i { font-size: 15px; }
+.sp-st.ok { color: var(--success); }
+.sp-st.czeka { color: var(--text-body); }
+.sp-st.sp-duzy { min-height: 44px; font-size: 14px; white-space: normal; }
+
+/* ───────── Wiersz pytania ───────── */
+.sp-pyt { display: grid; grid-template-columns: 40px minmax(0, 1fr) 88px; gap: 0 14px; padding: 16px 20px 15px; border-bottom: 1px solid var(--line); }
+a.sp-pyt:hover, a.sp-gr:hover { background: var(--surface-2); }
+a.sp-pyt:hover .tyt, a.sp-gr:hover .tyt, .sp-post h3 a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.sp-pyt .s { min-width: 0; }
+.kto { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; font-size: 13px; color: var(--text-muted); }
+.sp-pyt .kto b, .sp-odp .kto b, .sp-post .kto b, .sp-kom .kto b { font-weight: 650; color: var(--text-strong); font-size: 14.5px; }
+.sp-pyt .tyt { margin: 4px 0 8px; font: 700 18px/1.3 var(--font-display); letter-spacing: -0.018em; color: var(--text-strong); text-wrap: balance; }
+.sp-pyt .pod { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.sp-pyt .ile { text-align: right; padding-top: 2px; }
+.sp-pyt .ile b { display: block; font: 800 28px/1 var(--font-display); letter-spacing: -0.03em; color: var(--text-strong); font-variant-numeric: tabular-nums; }
+.sp-pyt .ile span { display: block; margin-top: 3px; font-size: 12px; color: var(--text-muted); }
+.sp-pyt .ile.ok b { color: var(--success); }
+
+/* ───────── „Skąd bierze się punkt” ───────── */
+.sp-punkt ol { margin: 0; padding: 0; list-style: none; display: grid; }
+.sp-punkt li { position: relative; display: grid; padding: 0 0 14px 24px; }
+.sp-punkt li::before { content: ''; position: absolute; left: 3px; top: 5px; width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--text-faint); }
+.sp-punkt li:not(:last-child)::after { content: ''; position: absolute; left: 8px; top: 19px; bottom: 1px; width: 1.5px; background: var(--line-2); }
+.sp-punkt li.ma::before { border-color: var(--warm); background: var(--warm); box-shadow: 0 0 0 4px rgb(var(--warm-rgb) / 0.18); }
+.sp-punkt li b { font-size: 14px; font-weight: 650; color: var(--text-strong); }
+.sp-punkt li span { font-size: 13px; color: var(--text-muted); }
+.sp-punkt li em { font-style: normal; font-weight: 700; color: var(--warm); }
+.sp-punkt dl { margin: 0; border-top: 1px solid var(--line); }
+.sp-punkt dl div { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 13px; line-height: 1.45; color: var(--text-muted); }
+.sp-punkt dd { margin: 0; flex: none; font-weight: 700; color: var(--text-strong); font-variant-numeric: tabular-nums; }
+.sp-punkt p, .sp-info p { display: flex; gap: 8px; margin: 12px 0 0; font-size: 13px; line-height: 1.5; color: var(--text-muted); }
+.sp-info p { display: block; margin: 0; }
+.sp-punkt p i { flex: none; font-size: 17px; margin-top: 1px; }
+.sp-punkt p b, .sp-info b { color: var(--text-strong); }
+.chip[aria-current] { color: var(--text-strong); font-weight: 750; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+.sp-tematy-tel .filtr[aria-current] { border-radius: var(--radius); background: var(--text-strong); border-color: var(--text-strong); color: var(--bg); }
+
+/* ───────── Wątek i wpis ───────── */
+.sp-det { padding: 4px 0 8px; }
+.sp-gl { padding: 0 20px 18px; border-bottom: 1px solid var(--line); }
+.sp-grupa { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: 13.5px; font-weight: 600; color: var(--text-muted); }
+.sp-grupa:hover { color: var(--text-strong); text-decoration: underline; }
+.sp-pytanie h1 { margin: 4px 0 14px; font: 800 28px/1.18 var(--font-display); letter-spacing: -0.03em; color: var(--text-strong); text-wrap: balance; }
+.sp-wpis h1 { margin: 6px 0 14px; font: 800 26px/1.2 var(--font-display); letter-spacing: -0.03em; color: var(--text-strong); text-wrap: balance; }
+.sp-autor { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.sp-autor b { display: block; font-size: 15px; font-weight: 650; color: var(--text-strong); }
+.sp-autor small { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 2px; font-size: 12.5px; color: var(--text-muted); }
+.sp-autor > .sp-st { margin-left: auto; }
+.sp-pytanie > p, .sp-wpis > p { margin: 14px 0 0; font-size: 16px; line-height: 1.6; color: var(--text-body); max-width: 62ch; }
+.sp-etyk { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 6px; }
+.sp-foto { margin-top: 14px; }
+.sp-foto .okl { aspect-ratio: 16 / 9; border-radius: var(--radius); border: 1px solid var(--line); }
+.sp-cytat { display: flex; gap: 10px; margin-top: 14px; padding: 12px 14px; border: 1px solid var(--line-2); border-radius: var(--radius); font-size: 14px; line-height: 1.5; color: var(--text-body); }
+.sp-cytat:hover { background: var(--surface-2); }
+.sp-cytat b { color: var(--text-strong); }
+.sp-cytat small { color: var(--text-muted); }
+.akcje { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; }
+.akcje:empty { display: none; }
+.sp-det .akcje, .sp-post .akcje, .sp-kom .akcje { margin: 8px 0 0 -12px; }
+/* P0 robi z akcji kwadrat z samą ikoną; w P2 akcje rozmowy mają podpis („Doceniam”, „Odpowiedz”), więc szerokość z treści. */
+.rama.sp .akcja { width: auto; min-width: 44px; height: 44px; padding: 0 12px; gap: 7px; justify-content: center; }
+.akcja[aria-pressed='true'] { color: var(--primary-400); background: rgb(var(--primary-rgb) / 0.12); }
+.sp-akcje-w { padding-top: 4px; }
+.sp-wlasne { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--line-2); font-size: 13px; color: var(--text-muted); }
+.sp-wlasne .btn { min-height: 44px; }
+
+.sp-odpowiedzi > h2 { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; margin: 0; padding: 18px 20px 10px; font: 700 17px/1.2 var(--font-display); letter-spacing: -0.015em; color: var(--text-strong); }
+.sp-odpowiedzi > h2 small { font: 450 12.5px/1.3 var(--font-sans); color: var(--text-muted); }
+.sp-odp { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 0 14px; padding: 16px 20px 12px; border-bottom: 1px solid var(--line); }
+.sp-odp p, .sp-post p, .sp-kom p { margin: 8px 0 0; font-size: 15px; line-height: 1.55; color: var(--text-body); text-wrap: pretty; }
+.sp-odp .sp-uznaj { min-height: 44px; margin: 0 4px 0 12px; }
+.sp-uznaj i { color: var(--warm); }
+.sp-uznana { border-bottom: 1px solid var(--line); background: linear-gradient(180deg, rgb(var(--warm-rgb) / 0.05), transparent 70%); }
+.sp-uznana > .swiatlo { margin: 4px 20px 0; }
+.sp-uznana .sp-odp { border-bottom: 0; }
+.swiatlo .sp-uk { display: flex; justify-content: space-between; gap: 12px; padding: 10px 16px; border-top: 1px solid var(--line); font-size: 13px; line-height: 1.4; color: var(--text-muted); }
+.sp-uk span:last-child { text-align: right; }
+.sp-uk b { display: block; color: var(--text-strong); font-weight: 650; }
+.swiatlo .promien { margin: 8px 0; }
+.swiatlo .scena { min-height: 100px; }
+
+.sp-bramka { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 14px; margin: 18px 20px; padding: 16px; border: 1px solid var(--line-2); border-radius: var(--radius); background: var(--surface); }
+.sp-bramka > i { font-size: 28px; color: var(--text-muted); }
+.sp-bramka > div { flex: 1 1 240px; }
+.sp-bramka h2 { margin: 0 0 2px; font: 700 16px/1.3 var(--font-display); color: var(--text-strong); }
+.sp-bramka p { margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--text-muted); }
+
+.sp-form { display: grid; gap: 14px; margin: 18px 20px; }
+.sp-form.sp-blok { margin: 0; padding: 18px 20px; border-bottom: 1px solid var(--line); }
+.sp-form .d { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
+.sp-form .d .sp { margin-right: auto; }
+.sp-kompoz { display: flex; align-items: center; gap: 12px; padding: 4px 20px 14px; border-bottom: 1px solid var(--line); }
+.sp-kompoz.sp-blok { padding-top: 14px; }
+.sp-kompoz textarea { flex: 1; min-width: 0; min-height: 44px; padding: 11px 14px; border: 1px solid var(--line-2); border-radius: var(--radius); background: var(--surface); color: var(--text-strong); font: 500 15px/1.4 var(--font-sans); resize: vertical; }
+.sp-kompoz .wpisz { flex: 1; min-width: 0; display: flex; align-items: center; min-height: 44px; font-size: 17px; color: var(--text-faint); border-bottom: 1px solid var(--line); }
+.sp-kompoz .btn { min-height: 44px; }
+
+.sp-kom { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 0 12px; padding: 14px 20px 8px; border-bottom: 1px solid var(--line); }
+.sp-kom p.usun { color: var(--text-muted); font-style: italic; }
+.sp-odpk { margin-top: 4px; border-left: 2px solid var(--line-2); }
+.sp-odpk .sp-kom { padding: 10px 0 4px 12px; border-bottom: 0; }
+
+.sp-kautor .wnetrze { display: grid; justify-items: center; gap: 10px; text-align: center; }
+.sp-kautor b { font: 750 18px/1.2 var(--font-display); color: var(--text-strong); }
+.sp-kautor .btn { width: 100%; margin-top: 6px; }
+
+/* ───────── Grupy ───────── */
+.sp-szukaj { display: flex; flex-wrap: wrap; gap: 10px; padding: 14px 20px; border-bottom: 1px solid var(--line); }
+.sp-szukaj input { flex: 1 1 200px; min-width: 0; height: 44px; padding: 0 14px; border: 1px solid var(--line-2); border-radius: var(--radius); background: var(--surface); color: var(--text-strong); font: 500 14.5px var(--font-sans); }
+.sp-gr { display: grid; grid-template-columns: 48px minmax(0, 1fr) 20px; gap: 0 14px; align-items: start; padding: 16px 20px; border-bottom: 1px solid var(--line); }
+.sp-gr .tyt { font: 700 18px/1.3 var(--font-display); letter-spacing: -0.018em; color: var(--text-strong); }
+.sp-gr p { margin: 4px 0 8px; font-size: 14px; line-height: 1.5; color: var(--text-body); }
+.sp-gr .pod, .sp-ggl .pod { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; font-size: 13px; color: var(--text-muted); }
+.sp-gr .dalej { align-self: center; color: var(--text-muted); }
+.sp-ggl { padding: 4px 20px 18px; }
+.sp-ggl .w { display: flex; align-items: center; gap: 16px; margin-top: 8px; }
+.sp-ggl h1 { margin: 0 0 6px; font: 800 28px/1.15 var(--font-display); letter-spacing: -0.03em; color: var(--text-strong); text-wrap: balance; }
+.sp-ggl > p { margin: 12px 0 0; font-size: 15px; line-height: 1.55; color: var(--text-body); max-width: 62ch; }
+.sp-ggl .ak { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.sp-zakl { border-bottom: 1px solid var(--line); border-top: 1px solid var(--line); }
+.sp-post { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 0 14px; padding: 16px 20px 10px; border-bottom: 1px solid var(--line); }
+.sp-post h3 { margin: 8px 0 0; font: 700 18px/1.3 var(--font-display); letter-spacing: -0.018em; color: var(--text-strong); text-wrap: balance; }
+.sp-post h3 + p { margin-top: 4px; }
+.sp-post p.duza { font-size: 16px; color: var(--text); }
+.sp-post p { max-width: 68ch; }
+.sp-post .sp-grupa { margin: 0 0 -14px; }
+.sp-mod { padding: 14px 20px; border-bottom: 1px solid var(--line); background: var(--surface); }
+.sp-mod h2 { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; margin: 0 0 6px; font: 700 15px/1.3 var(--font-display); color: var(--text-strong); }
+.sp-mod h2 small { font: 450 12.5px/1.4 var(--font-sans); color: var(--text-muted); }
+.sp-mod .w { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 8px 0; }
+.sp-mod .w b { flex: 1; min-width: 120px; font-size: 14.5px; color: var(--text-strong); }
+.sp-mod .w b small { display: block; font-weight: 450; font-size: 12.5px; color: var(--text-muted); }
+.sp-mod .btn { min-height: 44px; }
+.sp-mod summary { display: flex; align-items: center; justify-content: space-between; min-height: 44px; cursor: pointer; list-style: none; font-size: 14px; font-weight: 650; color: var(--text-strong); }
+.sp-mod summary::-webkit-details-marker { display: none; }
+.sp-blad { display: flex; gap: 10px; margin-top: 18px; padding: 12px 14px; border: 1px solid var(--danger); border-radius: var(--radius); font-size: 14px; line-height: 1.5; color: var(--text-body); }
+.sp-blad i { flex: none; color: var(--danger); font-size: 20px; }
+[data-theme='light'] { --danger: #b91c1c; }
+/* Biały na primary-500 w ciemnym ma 3,73:1 — jak w kodzie (v17-braki.css) bierzemy primary-600. */
+.btn.glowny { background: var(--primary-600); }
+.sp-err { display: flex; align-items: center; gap: 6px; flex-basis: 100%; font-size: 13px; font-weight: 600; color: var(--danger); }
+.sp-err i { font-size: 16px; }
+.akcje .sp-err { padding: 0 12px; }
+.sp-moja { display: flex; align-items: center; min-height: 44px; padding: 0 12px; font-size: 13px; color: var(--text-muted); }
+.rama.sp .akcja:disabled { cursor: default; }
+.sp-kompoz { flex-wrap: wrap; }
+.sp-edycja .pf { flex-basis: 100%; }
+.sp-potw span { flex: 1 1 100%; color: var(--text-strong); font-weight: 600; }
+.sp-groz, .sp-groz i { color: var(--danger) !important; }
+.sp-potw .sp-groz { border-color: var(--danger); }
+.wpis.sp-w .typ span { display: inline; }
+
+/* ───────── Strumień: wpis w grupie i uznana odpowiedź ───────── */
+.sp-wg { display: grid; gap: 8px; margin-top: 12px; padding: 14px 16px 6px; border-radius: var(--radius); border: 1px solid var(--line-2); background: var(--surface); box-shadow: var(--shadow-1); }
+.sp-wg:hover { background: var(--surface-2); }
+.sp-wg .gr { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--text-muted); }
+.sp-wg .tyt { font: 650 17px/1.35 var(--font-sans); letter-spacing: -0.01em; color: var(--text-strong); text-wrap: balance; }
+.sp-wg .dalej { display: flex; align-items: center; gap: 6px; min-height: 38px; border-top: 1px solid var(--line); font-size: 13.5px; font-weight: 600; color: var(--text-body); }
+.sp-autorp { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; border: 1.5px dashed var(--line-2); color: var(--text-muted); }
+.sp-autorp i { font-size: 24px; }
+.sp-sw a.dol { min-height: 56px; }
+.sp-sw a.dol:hover { background: var(--surface-2); }
+.sp-sw .dol .t { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.sp-sw .dol .tyt { line-height: 1.35; }
+
+@media (max-width: 1000px) {
+  .sp-pasek { display: flex; }
+  .sp-tematy-tel { display: flex; }
+}
+@media (max-width: 720px) {
+  .rama.sp .naglowek { position: static; }
+  .rama.sp .naglowek .sp-h h1 { display: block; padding: 14px 16px 2px; font-size: 23px; }
+  .sp-wstep { padding: 14px 16px; }
+  .sp-wstep p { flex-basis: 100%; }
+  .sp-wstep .btn { width: 100%; }
+  .sp-pasek { padding: 10px 16px; }
+  .sp-pyt { grid-template-columns: 40px minmax(0, 1fr) 62px; gap: 0 12px; padding: 14px 16px; }
+  .sp-pyt .tyt { font-size: 16.5px; text-wrap: pretty; }
+  .sp-pyt .ile b { font-size: 22px; }
+  .sp-pyt .ile span { font-size: 11.5px; }
+  .sp-gl, .sp-ggl { padding-left: 16px; padding-right: 16px; }
+  .sp-pytanie h1, .sp-ggl h1 { font-size: 23px; }
+  .sp-wpis h1 { font-size: 22px; }
+  .sp-odpowiedzi > h2 { padding-left: 16px; padding-right: 16px; }
+  .sp-odp, .sp-post { gap: 0 12px; padding-left: 16px; padding-right: 16px; }
+  .sp-kom { padding-left: 16px; padding-right: 16px; }
+  .sp-uznana > .swiatlo { margin: 4px 16px 0; }
+  .sp-bramka, .sp-form { margin-left: 16px; margin-right: 16px; }
+  .sp-bramka .btn { width: 100%; }
+  .sp-form.sp-blok { margin: 0; padding: 16px; }
+  .sp-kompoz { padding-left: 16px; padding-right: 16px; gap: 10px; }
+  .sp-szukaj { padding: 12px 16px; }
+  .sp-szukaj input { flex-basis: 100%; }
+  .sp-szukaj select { flex: 1; }
+  .sp-szukaj .btn span { display: none; }
+  .sp-gr { grid-template-columns: 40px minmax(0, 1fr); gap: 0 12px; padding: 14px 16px; }
+  .sp-gr .aw, .sp-gr .aw .twarz { width: 40px !important; height: 40px !important; }
+  .sp-gr .dalej { display: none; }
+  .sp-ggl .ak .btn { flex: 1; }
+  .sp-mod { padding: 14px 16px; }
+  .sp-post .akcja span, .sp-det .akcje .akcja span { display: inline; }
+  .sp-akcje-w .akcja { padding: 0 10px; }
+  /* Pięć akcji w jednym rzędzie: „Podaj dalej” zostaje ikoną (nazwa w aria-label). */
+  .sp-det .sp-akcje-w a.akcja span { display: none; }
+  .sp-stopka-tel { display: block; padding: 20px 16px; }
+}
+
+/* ───────── Duży ekran (Maciej 26.11: „też większych ekranach czyli 3440x1440”) — próg 2400, skala z szerokie.css ───────── */
+@media (min-width: 2400px) {
+  .rama.sp:not(.szeroka) { grid-template-columns: 280px minmax(0, 1356px) 360px; gap: 0 40px; }
+  .rama.sp:not(.szeroka) .bok-lepki { display: flex; }
+  /* Listy: dwie kolumny wierszy, czytane od lewej do prawej (chronologia bez zmian). */
+  .sp-dwie .sp-lista { display: grid; grid-template-columns: 1fr 1fr; align-items: stretch; }
+  .sp-dwie .sp-lista > * { align-content: start; border-right: 1px solid var(--line); }
+  .sp-dwie .sp-lista > :nth-child(even) { border-right: 0; }
+  /* Wątek i wpis: treść po lewej (przyklejona), rozmowa obok — uznaną odpowiedź widać bez przewijania. */
+  .sp-det { display: grid; grid-template-columns: minmax(0, 660px) minmax(0, 1fr); align-items: start; padding-top: 12px; }
+  .sp-det .sp-gl { position: sticky; top: 12px; border-bottom: 0; }
+  .sp-det .sp-odpowiedzi { border-left: 1px solid var(--line); min-height: calc(100vh / 1.4 - 12px); }
+  .sp-det .sp-odpowiedzi > h2 { padding-top: 12px; }
+  .sp-ggl { padding-top: 16px; }
+  /* Grupa: opis i zakładki po lewej, wpisy w JEDNEJ kolumnie obok (dwie dawały dziury przy zdjęciach). */
+  .sp-kol { display: grid; grid-template-columns: minmax(0, 520px) minmax(0, 1fr); align-items: start; }
+  .sp-kol-l { position: sticky; top: 0; }
+  .sp-kol-p { border-left: 1px solid var(--line); min-height: calc(100vh / 1.4); }
+  .sp-kol-p .sp-lista { display: block; }
+  .sp-kol-p .sp-lista > * { border-right: 0; }
+}
