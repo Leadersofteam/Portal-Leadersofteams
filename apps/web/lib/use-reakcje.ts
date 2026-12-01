@@ -14,8 +14,10 @@ function usePrzelacznik<T>(
   const router = useRouter();
   const [active, setActive] = useState(initialActive);
   const [pending, setPending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   async function toggle() {
+    setError(null);
     setPending(true);
     try {
       setActive(odczytaj(await wywolaj(active)));
@@ -23,12 +25,13 @@ function usePrzelacznik<T>(
     } catch (err) {
       // 401 = gość: kierujemy do logowania zamiast połykać kliknięcie.
       if (err instanceof ApiRequestError && err.status === 401) router.push('/logowanie');
+      else setError('Nie udało się zapisać. Spróbuj ponownie.');
     } finally {
       setPending(false);
     }
   }
 
-  return { active, pending, toggle };
+  return { active, pending, error, toggle };
 }
 
 export function useDocenienie(postId: string, initialActive: boolean, initialCount = 0) {

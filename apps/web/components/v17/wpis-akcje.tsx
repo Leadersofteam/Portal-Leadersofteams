@@ -9,6 +9,7 @@ import { useRouter } from 'next/navigation';
 import { useDocenienie, useZakladka } from '@/lib/use-reakcje';
 
 import { Ico } from './ico';
+import { Blad } from './spolecznosc-akcje';
 import type { IcoName } from './ico';
 import { Udostepnij } from './udostepnij';
 
@@ -93,6 +94,7 @@ export function AkcjeWpisu({
         <Ico n="repeat" />
       </button>
       <Udostepnij href={href} tytul={`Wpis ${autor} — Leaders of Teams`} />
+      <Blad>{d.error ?? z.error}</Blad>
     </div>
   );
 }

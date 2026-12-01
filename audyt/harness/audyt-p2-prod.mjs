@@ -24,8 +24,14 @@ const TRASY = [
   ['feed', '/feed?zakres=wszyscy'],
 ];
 const KADRY = [
-  [390, 844, 'light'], [390, 844, 'dark'], [1512, 982, 'light'], [1512, 982, 'dark'],
-  [2560, 1440, 'light'], [3440, 1440, 'light'],
+  [390, 844, 'light'],
+  [390, 844, 'dark'],
+  [1512, 982, 'light'],
+  [1512, 982, 'dark'],
+  [2560, 1440, 'light'],
+  [2560, 1440, 'dark'],
+  [3440, 1440, 'light'],
+  [3440, 1440, 'dark'],
 ];
 const wyniki = [];
 const czekaj = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -39,29 +45,56 @@ async function przejdz(s, kto, trasy) {
     await s.page.addInitScript((m) => localStorage.setItem('lot_theme', m), motyw);
     for (const [nazwa, sciezka] of trasy) {
       bledy.length = 0;
-      const r = await s.page.goto(BASE + sciezka, { waitUntil: 'load', timeout: 60000 }).catch(() => null);
+      const r = await s.page
+        .goto(BASE + sciezka, { waitUntil: 'load', timeout: 60000 })
+        .catch(() => null);
       await s.page.waitForTimeout(900);
       const baza = `${out}/${kto}-${nazwa}-${motyw}-${w}`;
       await s.page.screenshot({ path: `${baza}.png` });
       const m = await s.page.evaluate(() => {
-        const widoczny = (e) => { const q = e.getBoundingClientRect(); return q.width > 1 && q.height > 1 && getComputedStyle(e).visibility !== 'hidden'; };
+        const widoczny = (e) => {
+          const q = e.getBoundingClientRect();
+          return q.width > 1 && q.height > 1 && getComputedStyle(e).visibility !== 'hidden';
+        };
         const root = document.querySelector('.v17');
-        const el = [...(root?.querySelectorAll('a,button,input,select,textarea,summary') ?? [])].filter(widoczny);
+        const el = [
+          ...(root?.querySelectorAll('a,button,input,select,textarea,summary') ?? []),
+        ].filter(widoczny);
         return {
           v17: Boolean(root),
-          motyw: document.documentElement.dataset.theme ?? 'dark',
+          temat: document.documentElement.dataset.theme ?? 'dark',
           sw: document.documentElement.scrollWidth,
-          male: el.filter((e) => {
-            if (e.closest('.nav,.sr,[data-cel-ok],.stopka,p')) return false;
-            const q = e.getBoundingClientRect();
-            const a = getComputedStyle(e, '::after');
-            const dod = a.content !== 'none' && a.position === 'absolute' ? parseFloat(a.height) || 0 : 0;
-            return Math.max(q.height, dod) < 43.5;
-          }).map((e) => (e.getAttribute('aria-label') || e.textContent || e.tagName).trim().slice(0, 24)),
-          drobne: [...(root?.querySelectorAll('p,span,b,small,a,li,dt,dd,label') ?? [])].filter((e) => widoczny(e) && e.childElementCount === 0 && e.textContent.trim() && parseFloat(getComputedStyle(e).fontSize) < 11.5).length,
+          male: el
+            .filter((e) => {
+              if (e.closest('.nav,.sr,[data-cel-ok],.stopka,p')) return false;
+              const q = e.getBoundingClientRect();
+              const a = getComputedStyle(e, '::after');
+              const dod =
+                a.content !== 'none' && a.position === 'absolute' ? parseFloat(a.height) || 0 : 0;
+              return Math.max(q.height, dod) < 43.5;
+            })
+            .map((e) =>
+              (e.getAttribute('aria-label') || e.textContent || e.tagName).trim().slice(0, 24),
+            ),
+          drobne: [...(root?.querySelectorAll('p,span,b,small,a,li,dt,dd,label') ?? [])].filter(
+            (e) =>
+              widoczny(e) &&
+              e.childElementCount === 0 &&
+              e.textContent.trim() &&
+              parseFloat(getComputedStyle(e).fontSize) < 11.5,
+          ).length,
           h1: [...document.querySelectorAll('h1')].map((e) => e.textContent.trim().slice(0, 40)),
-          bezEtykiety: el.filter((e) => ['INPUT', 'SELECT', 'TEXTAREA'].includes(e.tagName) && !e.labels?.length && !e.getAttribute('aria-label')).length,
-          bezNazwy: el.filter((e) => ['A', 'BUTTON'].includes(e.tagName) && !(e.getAttribute('aria-label') || e.textContent.trim() || e.title)).length,
+          bezEtykiety: el.filter(
+            (e) =>
+              ['INPUT', 'SELECT', 'TEXTAREA'].includes(e.tagName) &&
+              !e.labels?.length &&
+              !e.getAttribute('aria-label'),
+          ).length,
+          bezNazwy: el.filter(
+            (e) =>
+              ['A', 'BUTTON'].includes(e.tagName) &&
+              !(e.getAttribute('aria-label') || e.textContent.trim() || e.title),
+          ).length,
         };
       });
       if (w === 390) await s.page.screenshot({ path: `${baza}-cala.png`, fullPage: true });
@@ -93,7 +126,11 @@ try {
   await przejdz(s, 'zal', TRASY);
   await czekaj(30000);
   console.log('dołączenie:', (await api(s, 'POST', `/groups/${G}/join`)).status);
-  await przejdz(s, 'czlonek', [['grupa', g], ['grupa-zadaj', `${g}/pytania?zadaj=1`], ['watek', `/watki/${T}`]]);
+  await przejdz(s, 'czlonek', [
+    ['grupa', g],
+    ['grupa-zadaj', `${g}/pytania?zadaj=1`],
+    ['watek', `/watki/${T}`],
+  ]);
 } finally {
   await czekaj(61000);
   console.log('opuszczenie grupy:', (await api(s, 'POST', `/groups/${G}/leave`)).status);
@@ -106,7 +143,21 @@ try {
   await s.browser.close();
   writeFileSync(`${out}/wyniki.json`, JSON.stringify(wyniki));
 }
-const zle = wyniki.filter((x) => x.kod !== 200 || !x.v17 || x.sw > x.w || x.bledy.length || x.bezEtykiety || x.bezNazwy || x.h1.length !== 1 || (x.w === 390 && x.male.length) || x.drobne || x.motyw !== x.motyw);
+const zle = wyniki.filter(
+  (x) =>
+    x.kod !== 200 ||
+    !x.v17 ||
+    x.sw > x.w ||
+    x.bledy.length ||
+    x.bezEtykiety ||
+    x.bezNazwy ||
+    x.h1.length !== 1 ||
+    (x.w === 390 && x.male.length) ||
+    x.drobne ||
+    x.temat !== x.motyw,
+);
 console.log(`widoków: ${wyniki.length}, z uwagami: ${zle.length}`);
 for (const x of zle)
-  console.log(`${x.kto} ${x.nazwa} ${x.motyw} ${x.w}: kod ${x.kod}${x.v17 ? '' : ' NIE-V17'} sw=${x.sw} h1=${JSON.stringify(x.h1)}${x.w === 390 && x.male.length ? ` cele=${x.male.slice(0, 6).join('|')}` : ''}${x.drobne ? ` drobne=${x.drobne}` : ''}${x.bezEtykiety ? ` bezEtykiety=${x.bezEtykiety}` : ''}${x.bezNazwy ? ` bezNazwy=${x.bezNazwy}` : ''} ${x.bledy.join(' | ')}`);
+  console.log(
+    `${x.kto} ${x.nazwa} ${x.motyw} ${x.w}: kod ${x.kod}${x.v17 ? '' : ' NIE-V17'} sw=${x.sw} h1=${JSON.stringify(x.h1)}${x.w === 390 && x.male.length ? ` cele=${x.male.slice(0, 6).join('|')}` : ''}${x.drobne ? ` drobne=${x.drobne}` : ''}${x.bezEtykiety ? ` bezEtykiety=${x.bezEtykiety}` : ''}${x.bezNazwy ? ` bezNazwy=${x.bezNazwy}` : ''} ${x.bledy.join(' | ')}`,
+  );

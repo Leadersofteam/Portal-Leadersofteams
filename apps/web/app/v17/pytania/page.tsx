@@ -117,7 +117,7 @@ export default async function PytaniaV17({
               <WierszPytania key={w.id} w={w} />
             ))}
           </div>
-          {lista.wiecej && dalej ? <Wiecej href={href(zakladka.k, dalej)} /> : null}
+          {lista.wiecej ? <Wiecej href={dalej ? href(zakladka.k, dalej) : null} /> : null}
         </>
       ) : zakladka.status === 'ANSWERED' ? (
         <Komunikat

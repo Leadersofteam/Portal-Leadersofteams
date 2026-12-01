@@ -270,7 +270,9 @@ export function WierszPytania({ w, zGrupa = true }: { w: WatekWiersz; zGrupa?: b
   );
 }
 
-export function Wiecej({ href }: { href: string }) {
+export function Wiecej({ href }: { href: string | null }) {
+  // Sufit okienka: bez zdania przycisk znikał, a lista wyglądała na kompletną.
+  if (!href) return <p className="wiecej sp-moja">Pokazujemy 200 najnowszych pozycji.</p>;
   return (
     <div className="wiecej">
       <Link className="vbtn obrys" href={href} scroll={false}>

@@ -4,8 +4,8 @@
 // Żadnej nowej akcji społecznej (ADR-004) i żadnych liczników docenień (ADR-010).
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useId, useState } from 'react';
-import type { FormEvent, ReactNode } from 'react';
+import { useId, useRef, useState } from 'react';
+import type { FormEvent, MouseEvent, ReactNode } from 'react';
 
 import { ApiRequestError, apiFetch } from '@/lib/api';
 import { useImageUpload } from '@/lib/use-image-upload';
@@ -70,7 +70,7 @@ function Akcja({
   disabled?: boolean;
   /** Przycisk rozwijający pole pod spodem. */
   rozwiniete?: boolean;
-  onClick: () => void;
+  onClick: (e: MouseEvent<HTMLButtonElement>) => void;
 }) {
   return (
     <button
@@ -220,6 +220,7 @@ export function Zglos({
   const [otwarte, setOtwarte] = useState(false);
   const [wyslane, setWyslane] = useState(false);
   const id = useId();
+  const przycisk = useRef<HTMLButtonElement | null>(null);
   const { run, error, pending, setError } = useAkcja('Nie udało się wysłać zgłoszenia.');
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -251,14 +252,24 @@ export function Zglos({
         nazwa="Zgłoś"
         etykieta={etykieta}
         rozwiniete={otwarte}
-        onClick={() => setOtwarte((o) => !o)}
+        onClick={(e) => {
+          przycisk.current = e.currentTarget;
+          setOtwarte((o) => !o);
+        }}
       />
       {otwarte ? (
         <form className="sp-wlasne sp-edycja" noValidate onSubmit={onSubmit}>
           <Pole id={id} etykieta="Powód zgłoszenia" blad={error}>
             <textarea id={id} name="reason" rows={3} maxLength={2000} />
           </Pole>
-          <button className="vbtn tekst" type="button" onClick={() => setOtwarte(false)}>
+          <button
+            className="vbtn tekst"
+            type="button"
+            onClick={() => {
+              setOtwarte(false);
+              przycisk.current?.focus();
+            }}
+          >
             Anuluj
           </button>
           <button className="vbtn glowny maly" type="submit" disabled={pending}>
@@ -372,13 +383,16 @@ export function AkcjeKomentarza({
 export function DocenWpisu({ postId, doceniony }: { postId: string; doceniony: boolean }) {
   const d = useDocenienie(postId, doceniony);
   return (
-    <Akcja
-      ikona="hands-clapping"
-      nazwa={d.active ? 'Doceniono' : 'Doceniam'}
-      wlaczona={d.active}
-      disabled={d.pending}
-      onClick={() => void d.toggle()}
-    />
+    <>
+      <Akcja
+        ikona="hands-clapping"
+        nazwa={d.active ? 'Doceniono' : 'Doceniam'}
+        wlaczona={d.active}
+        disabled={d.pending}
+        onClick={() => void d.toggle()}
+      />
+      <Blad>{d.error}</Blad>
+    </>
   );
 }
 
@@ -413,14 +427,17 @@ export function ZapiszP2({
 }) {
   const z = useZakladka(typ, id, zapisany);
   return (
-    <Akcja
-      ikona="bookmark-simple"
-      nazwa={z.active ? 'Usuń z zapisanych' : 'Zapisz'}
-      etykieta={false}
-      wlaczona={z.active}
-      disabled={z.pending}
-      onClick={() => void z.toggle()}
-    />
+    <>
+      <Akcja
+        ikona="bookmark-simple"
+        nazwa={z.active ? 'Usuń z zapisanych' : 'Zapisz'}
+        etykieta={false}
+        wlaczona={z.active}
+        disabled={z.pending}
+        onClick={() => void z.toggle()}
+      />
+      <Blad>{z.error}</Blad>
+    </>
   );
 }
 
@@ -443,6 +460,18 @@ export function WlasnyWpis({
 }) {
   const [tryb, setTryb] = useState<'' | 'edycja' | 'usun'>('');
   const { run, error, pending, router } = useAkcja('Nie udało się zapisać. Spróbuj ponownie.');
+  // Po zamknięciu edycji/potwierdzenia przycisk otwierający montuje się od nowa — oddajemy mu fokus.
+  const wroc = useRef<'edycja' | 'usun' | null>(null);
+  const zamknij = (z: 'edycja' | 'usun') => {
+    wroc.current = z;
+    setTryb('');
+  };
+  const odzyskaj = (z: 'edycja' | 'usun') => (el: HTMLButtonElement | null) => {
+    if (el && wroc.current === z) {
+      wroc.current = null;
+      el.focus();
+    }
+  };
   async function zapisz(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
@@ -455,7 +484,7 @@ export function WlasnyWpis({
         }),
       }),
     );
-    if (ok) setTryb('');
+    if (ok) zamknij('edycja');
   }
   if (tryb === 'edycja')
     return (
@@ -483,7 +512,7 @@ export function WlasnyWpis({
             defaultValue={tresc}
           />
         </Pole>
-        <button className="vbtn tekst" type="button" onClick={() => setTryb('')}>
+        <button className="vbtn tekst" type="button" onClick={() => zamknij('edycja')}>
           Anuluj
         </button>
         <button className="vbtn glowny maly" type="submit" disabled={pending}>
@@ -495,7 +524,7 @@ export function WlasnyWpis({
     return (
       <div className="sp-wlasne sp-potw" role="alert">
         <span>Usunąć wpis? Tej operacji nie można cofnąć.</span>
-        <button className="vbtn obrys maly" type="button" autoFocus onClick={() => setTryb('')}>
+        <button className="vbtn obrys maly" type="button" autoFocus onClick={() => zamknij('usun')}>
           Zostaw
         </button>
         <button
@@ -516,11 +545,21 @@ export function WlasnyWpis({
     );
   return (
     <div className="sp-wlasne">
-      <button className="vbtn obrys maly" type="button" onClick={() => setTryb('edycja')}>
+      <button
+        ref={odzyskaj('edycja')}
+        className="vbtn obrys maly"
+        type="button"
+        onClick={() => setTryb('edycja')}
+      >
         <Ico n="pencil-simple" />
         Edytuj
       </button>
-      <button className="vbtn obrys maly" type="button" onClick={() => setTryb('usun')}>
+      <button
+        ref={odzyskaj('usun')}
+        className="vbtn obrys maly"
+        type="button"
+        onClick={() => setTryb('usun')}
+      >
         <Ico n="trash" />
         Usuń wpis
       </button>
@@ -597,6 +636,7 @@ export function Moderacja({
   sklad: Array<Skladnik & { awatar: ReactNode }>;
 }) {
   const [wypros, setWypros] = useState<Skladnik | null>(null);
+  const wyprosPrzycisk = useRef<HTMLButtonElement | null>(null);
   const { run, error, pending } = useAkcja('Nie udało się wykonać akcji. Spróbuj ponownie.');
   const rola = (m: Skladnik) => {
     // Zdjęcie roli SOBIE odbiera klikającemu dostęp do panelu — pytamy.
@@ -681,7 +721,10 @@ export function Moderacja({
                       className="vbtn tekst maly"
                       type="button"
                       disabled={pending}
-                      onClick={() => setWypros(m)}
+                      onClick={(e) => {
+                        wyprosPrzycisk.current = e.currentTarget;
+                        setWypros(m);
+                      }}
                     >
                       Wyproś
                     </button>
@@ -697,7 +740,10 @@ export function Moderacja({
                 className="vbtn obrys maly"
                 type="button"
                 autoFocus
-                onClick={() => setWypros(null)}
+                onClick={() => {
+                  setWypros(null);
+                  wyprosPrzycisk.current?.focus();
+                }}
               >
                 Zostaw
               </button>

@@ -104,7 +104,7 @@ export default async function PytaniaGrupyV17({
               <WierszPytania key={w.id} w={w} zGrupa={false} />
             ))}
           </div>
-          {lista.wiecej && dalej ? <Wiecej href={`${baza}?pokaz=${dalej}`} /> : null}
+          {lista.wiecej ? <Wiecej href={dalej ? `${baza}?pokaz=${dalej}` : null} /> : null}
         </>
       ) : (
         <Komunikat

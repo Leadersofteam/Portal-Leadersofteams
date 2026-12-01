@@ -161,7 +161,9 @@ export default async function GrupaV17({
       {lista.rows.length > 0 ? (
         <>
           <div className="sp-lista">{lista.rows.map(karta)}</div>
-          {lista.wiecej && dalej ? <Wiecej href={`/grupy/${group.id}?pokaz=${dalej}`} /> : null}
+          {lista.wiecej ? (
+            <Wiecej href={dalej ? `/grupy/${group.id}?pokaz=${dalej}` : null} />
+          ) : null}
         </>
       ) : (
         <Komunikat

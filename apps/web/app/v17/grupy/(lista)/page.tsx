@@ -163,7 +163,7 @@ export default async function GrupyV17({
               </Link>
             ))}
           </div>
-          {lista.wiecej && dalej ? <Wiecej href={`/grupy?${wiecej.toString()}`} /> : null}
+          {lista.wiecej ? <Wiecej href={dalej ? `/grupy?${wiecej.toString()}` : null} /> : null}
         </>
       )}
     </Rama>
