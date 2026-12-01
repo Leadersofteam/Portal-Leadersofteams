@@ -80,7 +80,11 @@ export default async function PytaniaGrupyV17({
         <Bramka
           ikona="chats-circle"
           tytul="Chcesz zadać pytanie?"
-          opis="Pytania i odpowiedzi są dla członków grupy. Dołączenie do grupy otwartej to jedno kliknięcie."
+          opis={
+            dane.group.type === 'MODERATED'
+              ? 'Pytania i odpowiedzi są dla członków grupy. Dołączenie zatwierdza moderator.'
+              : 'Pytania i odpowiedzi są dla członków grupy. Dołączenie do grupy otwartej to jedno kliknięcie.'
+          }
         >
           {widz.ja ? null : (
             <Link className="vbtn obrys" href="/logowanie">

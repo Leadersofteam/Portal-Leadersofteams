@@ -60,6 +60,7 @@ function Akcja({
   wlaczona,
   etykieta = true,
   disabled,
+  rozwiniete,
   onClick,
 }: {
   ikona: IcoName;
@@ -67,6 +68,8 @@ function Akcja({
   wlaczona?: boolean;
   etykieta?: boolean;
   disabled?: boolean;
+  /** Przycisk rozwijający pole pod spodem. */
+  rozwiniete?: boolean;
   onClick: () => void;
 }) {
   return (
@@ -76,6 +79,7 @@ function Akcja({
       aria-label={nazwa}
       title={nazwa}
       aria-pressed={wlaczona}
+      aria-expanded={rozwiniete}
       disabled={disabled}
       onClick={onClick}
     >
@@ -242,7 +246,13 @@ export function Zglos({
     );
   return (
     <>
-      <Akcja ikona="flag" nazwa="Zgłoś" etykieta={etykieta} onClick={() => setOtwarte((o) => !o)} />
+      <Akcja
+        ikona="flag"
+        nazwa="Zgłoś"
+        etykieta={etykieta}
+        rozwiniete={otwarte}
+        onClick={() => setOtwarte((o) => !o)}
+      />
       {otwarte ? (
         <form className="sp-wlasne sp-edycja" noValidate onSubmit={onSubmit}>
           <Pole id={id} etykieta="Powód zgłoszenia" blad={error}>
@@ -336,6 +346,7 @@ export function AkcjeKomentarza({
           <Akcja
             ikona="arrow-bend-up-left"
             nazwa="Odpowiedz"
+            rozwiniete={otwarte}
             onClick={() => setOtwarte((o) => !o)}
           />
         ) : null}
@@ -484,7 +495,7 @@ export function WlasnyWpis({
     return (
       <div className="sp-wlasne sp-potw" role="alert">
         <span>Usunąć wpis? Tej operacji nie można cofnąć.</span>
-        <button className="vbtn obrys maly" type="button" onClick={() => setTryb('')}>
+        <button className="vbtn obrys maly" type="button" autoFocus onClick={() => setTryb('')}>
           Zostaw
         </button>
         <button
@@ -682,7 +693,12 @@ export function Moderacja({
           {wypros ? (
             <div className="sp-wlasne sp-potw" role="alert">
               <span>Wyprosić z grupy: {wypros.displayName}? Nie dołączy ponownie sam(a).</span>
-              <button className="vbtn obrys maly" type="button" onClick={() => setWypros(null)}>
+              <button
+                className="vbtn obrys maly"
+                type="button"
+                autoFocus
+                onClick={() => setWypros(null)}
+              >
                 Zostaw
               </button>
               <button
@@ -763,7 +779,6 @@ export function NowyWpis({ groupId, awatar }: { groupId: string; awatar: ReactNo
           required
           minLength={5}
           maxLength={140}
-          autoFocus
           placeholder="O czym chcesz porozmawiać?"
         />
       </Pole>
@@ -850,7 +865,6 @@ export function ZadajPytanie({ groupId, anuluj }: { groupId: string; anuluj: str
           required
           minLength={5}
           maxLength={200}
-          autoFocus
           placeholder="Jedno konkretne pytanie"
         />
       </Pole>

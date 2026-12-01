@@ -60,6 +60,10 @@ export default async function TematV17({ params }: { params: Promise<{ slug: str
   if (status === 404 || status === 400) notFound();
   if (!data) throw new Error('temat: API nie odpowiada');
   const nazwa = data.topic.name;
+  // Bieżący temat zawsze jest na liście i zaznaczony, także gdy nie należy do popularnych.
+  const tematy = widz.tematy.some((x) => x.slug === data.topic.slug)
+    ? widz.tematy
+    : [data.topic, ...widz.tematy.slice(0, 6)];
 
   return (
     <Rama
@@ -69,7 +73,7 @@ export default async function TematV17({ params }: { params: Promise<{ slug: str
       boczna={
         <Bok>
           <KartaMojej widz={widz} />
-          <KartaTematowP2 widz={widz} akt={data.topic.slug} />
+          <KartaTematowP2 widz={{ ...widz, tematy }} akt={data.topic.slug} />
         </Bok>
       }
     >
@@ -77,9 +81,9 @@ export default async function TematV17({ params }: { params: Promise<{ slug: str
       <div className="sp-wstep sp-temat">
         <p>Wpisy i dyskusje w grupach z tym tematem, od najnowszych.</p>
       </div>
-      {widz.tematy.length ? (
+      {tematy.length ? (
         <nav className="filtry sp-tematy-tel" data-przesuw aria-label="Inne tematy">
-          {widz.tematy.map((t) => (
+          {tematy.map((t) => (
             <Link
               key={t.slug}
               className="filtr"
@@ -136,9 +140,9 @@ export default async function TematV17({ params }: { params: Promise<{ slug: str
                         {it.groupName ?? 'Grupa'}
                       </Link>
                       {it.title ? (
-                        <h3>
+                        <h2>
                           <Link href={href}>{it.title}</Link>
-                        </h3>
+                        </h2>
                       ) : null}
                     </>
                   ) : null}

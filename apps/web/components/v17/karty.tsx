@@ -114,7 +114,8 @@ export function KartaDrabinki({
               'uznane odpowiedzi',
               'uznanych odpowiedzi',
             )}{' '}
-            domknie próg społeczności (brakuje {nf(brakSpol)} pkt).
+            {plural(Math.ceil(brakSpol / 50), 'domknie', 'domkną', 'domknie')} próg społeczności
+            (brakuje {nf(brakSpol)} pkt).
           </span>
         </div>
       ) : null}

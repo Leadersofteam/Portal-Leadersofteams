@@ -41,6 +41,15 @@ export function okienko(pokaz: string | string[] | undefined) {
 }
 const KROK = 20;
 
+/** Czas w komentarzach bez „temu” (makieta: „2 godz.”, „40 min”). */
+export const kiedyKrotko = (iso: string) => kiedy(iso).replace(/ temu$/, '');
+
+/** Temat do zaznaczenia na liście: ten, którego nazwa występuje w podanym tekście (nazwa grupy, treść wpisu). */
+export const tematZ = (widz: WidzP2, tekst: string) =>
+  widz.tematy.find((t) =>
+    tekst.toLocaleLowerCase('pl-PL').includes(t.name.toLocaleLowerCase('pl-PL')),
+  )?.slug;
+
 export const odpowiedziEtykieta = (n: number) => plural(n, 'odpowiedź', 'odpowiedzi', 'odpowiedzi');
 
 export const zdjecie = (fileId: string | null | undefined) =>
@@ -350,6 +359,7 @@ export function ZnakGrupy({
 }) {
   const slowa = nazwa.split(/\s+/).filter((x) => x.length > 1);
   const [a = nazwa, b] = slowa;
-  const skrot = b ? `${a[0]} ${b[0]}` : `${a[0] ?? ''} ${a[1] ?? ''}`;
+  // Wielkie litery są konieczne: `initials()` pomija słowa zaczynające się od małej.
+  const skrot = (b ? `${a[0]} ${b[0]}` : `${a[0] ?? ''} ${a[1] ?? ''}`).toLocaleUpperCase('pl-PL');
   return <Aw name={skrot} size={size} company industry={branza ?? nazwa} />;
 }

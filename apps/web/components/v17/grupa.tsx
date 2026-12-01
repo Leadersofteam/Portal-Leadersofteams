@@ -9,7 +9,7 @@ import { plural } from '@/lib/v17';
 
 import { Ico } from './ico';
 import { Rama } from './rama';
-import { Bok, KartaTematowP2, SkadPunkt, TypGrupy, ZnakGrupy } from './spolecznosc';
+import { Bok, KartaTematowP2, SkadPunkt, TypGrupy, ZnakGrupy, tematZ } from './spolecznosc';
 import type { WidzP2 } from './spolecznosc';
 import { Czlonek } from './spolecznosc-akcje';
 
@@ -62,7 +62,7 @@ export function RamaGrupy({
       boczna={
         <Bok>
           <SkadPunkt />
-          <KartaTematowP2 widz={widz} />
+          <KartaTematowP2 widz={widz} akt={tematZ(widz, g.name)} />
         </Bok>
       }
     >

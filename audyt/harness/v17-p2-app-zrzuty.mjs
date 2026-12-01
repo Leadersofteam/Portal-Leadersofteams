@@ -28,7 +28,7 @@ const WIDOKI = [
   ['watek-autor', `/watki/${I.watekAutor}`, 'ola'],
   ['watek-wlasna-odpowiedz', `/watki/${I.watek}`, 'iga'],
   ['watek-nie-czlonek', `/watki/${I.watek}`, 'adept'],
-  ['watek-zamkniete', `/watki/${I.watekZamkniety}`, 'ola'],
+  ['watek-zamkniete', `/watki/${I.watekZamkniety}`, null],
   ['watek-pusty', `/watki/${I.watekPusty}`, null],
   ['wpis', `/wpisy/${I.wpis}`, null],
   ['wpis-zalogowany', `/wpisy/${I.wpis}`, 'ola'],

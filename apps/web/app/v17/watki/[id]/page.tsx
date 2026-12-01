@@ -18,6 +18,7 @@ import {
   kiedy,
   loadWidz,
   odpowiedziEtykieta,
+  tematZ,
 } from '@/components/v17/spolecznosc';
 import { Czlonek, Glos, OdpowiedzWatek, Uznaj, Zglos } from '@/components/v17/spolecznosc-akcje';
 import { Aw } from '@/components/v17/znaki';
@@ -218,9 +219,11 @@ export default async function WatekV17({ params }: { params: Promise<{ id: strin
         ikona="users-three"
         tytul="Odpowiadają członkowie grupy"
         opis={
-          grupa?.group.type === 'MODERATED'
-            ? `„${nazwaGrupy}” to grupa moderowana — dołączenie zatwierdza moderator.`
-            : `„${nazwaGrupy}” to grupa otwarta — dołączysz jednym przyciskiem.`
+          czlonkostwo === 'BANNED' || czlonkostwo === 'PENDING'
+            ? `Odpowiadać w „${nazwaGrupy}” mogą tylko przyjęci członkowie.`
+            : grupa?.group.type === 'MODERATED'
+              ? `„${nazwaGrupy}” to grupa moderowana — dołączenie zatwierdza moderator.`
+              : `„${nazwaGrupy}” to grupa otwarta — dołączysz jednym przyciskiem.`
         }
       >
         <Czlonek groupId={thread.groupId} status={czlonkostwo} />
@@ -236,7 +239,7 @@ export default async function WatekV17({ params }: { params: Promise<{ id: strin
       boczna={
         <Bok>
           <SkadPunkt />
-          <KartaTematowP2 widz={widz} />
+          <KartaTematowP2 widz={widz} akt={tematZ(widz, nazwaGrupy)} />
         </Bok>
       }
     >

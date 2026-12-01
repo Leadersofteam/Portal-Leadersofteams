@@ -5,7 +5,7 @@ import { cache } from 'react';
 
 import { MentionText } from '@/components/mention-text';
 import type { QuotedPostView } from '@/components/quoted-post';
-import { Cytat } from '@/components/v17/cytat';
+import { CytatP2 } from '@/components/v17/cytat';
 import { Ico } from '@/components/v17/ico';
 import { Komunikat } from '@/components/v17/karty';
 import { Rama } from '@/components/v17/rama';
@@ -14,6 +14,8 @@ import {
   Bramka,
   KartaTematowP2,
   kiedy,
+  kiedyKrotko,
+  tematZ,
   loadWidz,
   zdjecie,
 } from '@/components/v17/spolecznosc';
@@ -127,7 +129,7 @@ export default async function WpisV17({ params }: { params: Promise<{ id: string
               <b>{c.author.displayName}</b>
             )}
             {c.author.level ? <Odznaka level={c.author.level} /> : null}
-            <span>· {kiedy(c.createdAt)}</span>
+            <span>· {kiedyKrotko(c.createdAt)}</span>
           </div>
           <p className={c.deleted ? 'usun' : undefined}>
             {c.deleted ? '[treść usunięta]' : <MentionText>{c.body}</MentionText>}
@@ -135,10 +137,10 @@ export default async function WpisV17({ params }: { params: Promise<{ id: string
           {ja && !c.deleted ? (
             <AkcjeKomentarza
               sciezka={sciezka}
-              parentId={c.id}
+              // Wątkowanie 1 poziom (ADR-010): odpowiedź na odpowiedź trafia pod ten sam komentarz nadrzędny.
+              parentId={c.parentId ?? c.id}
               maks={2000}
-              // Wątkowanie 1 poziom (ADR-010): pod odpowiedzią nie ma „Odpowiedz”.
-              odpowiadaj={!c.parentId}
+              odpowiadaj
               usunSciezka={c.isOwn ? `/social/comments/${c.id}` : null}
             />
           ) : null}
@@ -176,7 +178,7 @@ export default async function WpisV17({ params }: { params: Promise<{ id: string
               ) : null}
             </div>
           </section>
-          <KartaTematowP2 widz={widz} />
+          <KartaTematowP2 widz={widz} akt={tematZ(widz, post.body)} />
         </Bok>
       }
     >
@@ -223,7 +225,7 @@ export default async function WpisV17({ params }: { params: Promise<{ id: string
             {post.imageFileIds.length ? (
               <Zdjecia pliki={post.imageFileIds} autor={au.displayName} />
             ) : null}
-            {post.quoted ? <Cytat cytat={post.quoted} /> : null}
+            {post.quoted ? <CytatP2 cytat={post.quoted} /> : null}
             <div className="akcje sp-akcje-w">
               {ja ? (
                 <>

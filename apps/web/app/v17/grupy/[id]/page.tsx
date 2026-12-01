@@ -86,9 +86,9 @@ function WpisGrupy({
           ) : null}
           <span className="temat">{POST_TYPE_LABELS[post.type] ?? post.type}</span>
         </div>
-        <h3>
+        <h2>
           <Link href={href}>{post.title}</Link>
-        </h3>
+        </h2>
         <p>
           <MentionText>
             {post.body.length > 280 ? `${post.body.slice(0, 280)}…` : post.body}

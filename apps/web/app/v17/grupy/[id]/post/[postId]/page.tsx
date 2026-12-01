@@ -11,7 +11,8 @@ import {
   Bramka,
   KartaTematowP2,
   ZnakGrupy,
-  kiedy,
+  kiedyKrotko,
+  tematZ,
   loadWidz,
   zdjecie,
 } from '@/components/v17/spolecznosc';
@@ -88,7 +89,7 @@ export default async function WpisGrupyV17({
       <div>
         <div className="kto">
           <b>{c.authorName}</b>
-          <span>· {kiedy(c.createdAt)}</span>
+          <span>· {kiedyKrotko(c.createdAt)}</span>
         </div>
         <p className={c.deletedAt ? 'usun' : 'pre-wrap'}>
           {c.deletedAt ? '[treść usunięta]' : <MentionText>{c.body}</MentionText>}
@@ -96,9 +97,10 @@ export default async function WpisGrupyV17({
         {czlonek && !c.deletedAt ? (
           <AkcjeKomentarza
             sciezka={sciezka}
-            parentId={c.id}
+            // API: jeden poziom zagłębienia — odpowiedź na odpowiedź trafia pod komentarz nadrzędny.
+            parentId={c.parentId ?? c.id}
             maks={5000}
-            odpowiadaj={!c.parentId}
+            odpowiadaj
             usunSciezka={c.isOwn ? `/comments/${c.id}` : null}
           />
         ) : null}
@@ -120,7 +122,7 @@ export default async function WpisGrupyV17({
       sp="sp-watek"
       boczna={
         <Bok>
-          <KartaTematowP2 widz={widz} />
+          <KartaTematowP2 widz={widz} akt={tematZ(widz, nazwa)} />
         </Bok>
       }
     >
@@ -198,9 +200,11 @@ export default async function WpisGrupyV17({
               ikona="users-three"
               tytul="Komentują członkowie grupy"
               opis={
-                grupa?.group.type === 'MODERATED'
-                  ? `„${nazwa}” to grupa moderowana. Komentarz nie daje punktów.`
-                  : `„${nazwa}” to grupa otwarta. Komentarz nie daje punktów.`
+                czlonkostwo === 'BANNED' || czlonkostwo === 'PENDING'
+                  ? 'Komentują przyjęci członkowie grupy. Komentarz nie daje punktów.'
+                  : grupa?.group.type === 'MODERATED'
+                    ? `„${nazwa}” to grupa moderowana. Komentarz nie daje punktów.`
+                    : `„${nazwa}” to grupa otwarta. Komentarz nie daje punktów.`
               }
             >
               <Czlonek groupId={post.groupId} status={czlonkostwo} />

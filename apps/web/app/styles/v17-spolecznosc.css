@@ -112,7 +112,7 @@
 }
 .v17 a.sp-pyt:hover .tyt,
 .v17 a.sp-gr:hover .tyt,
-.v17 .sp-post h3 a:hover {
+.v17 .sp-post h2 a:hover {
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 3px;
@@ -698,14 +698,14 @@
   padding: 16px 20px 10px;
   border-bottom: 1px solid var(--line);
 }
-.v17 .sp-post h3 {
+.v17 .sp-post h2 {
   margin: 8px 0 0;
   font: 700 18px/1.3 var(--font-display);
   letter-spacing: -0.018em;
   color: var(--text-strong);
   text-wrap: balance;
 }
-.v17 .sp-post h3 + p {
+.v17 .sp-post h2 + p {
   margin-top: 4px;
 }
 .v17 .sp-post p.duza {
@@ -1100,21 +1100,37 @@
   }
 }
 
-/* Imię jako link w wierszu „kto” (makieta: sam tekst) — cel 44 px bez zmiany układu. */
-.v17 :where(.rama.sp) .kto a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  margin: -12px 0;
-}
+/* Imię jako link w wierszu „kto” (makieta: sam tekst) — cel 44 px pseudoelementem, bez zmiany wysokości wiersza. */
+.v17 :where(.rama.sp) .kto a,
 .v17 .sp-mod .w b a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  margin: -8px 0;
+  position: relative;
+}
+.v17 :where(.rama.sp) .kto a::after,
+.v17 .sp-mod .w b a::after {
+  content: '';
+  position: absolute;
+  inset: -12px 0;
 }
 
 /* Makieta P2: przycisk główny w primary-600 w obu motywach (różnica 12). */
 .v17 :where(.rama.sp) .vbtn.glowny {
   background: var(--primary-600);
+}
+
+/* #temat i @wzmianka w treści jak w makiecie: kolor i grubość tekstu; że to odnośnik, widać po najechaniu i fokusie. */
+.v17 :where(.rama.sp) .topic-link {
+  color: inherit;
+  font-weight: inherit;
+}
+
+@media (min-width: 721px) {
+  .v17 .sp-szukaj select {
+    max-width: 172px;
+  }
+}
+
+/* Stan pusty bez przycisków: makieta trzyma po nim miejsce pustego rzędu akcji (8 px + odstęp 10 px). */
+.v17 .rama.sp .komunikat:not(:has(.komunikat-akcje))::after {
+  content: '';
+  height: 8px;
 }
