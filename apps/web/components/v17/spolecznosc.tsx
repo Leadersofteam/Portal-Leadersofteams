@@ -338,7 +338,8 @@ export function TypGrupy({ typ }: { typ: string }) {
   );
 }
 
-export const ZnakGrupy = ({
+/** Monogram grupy jak w makiecie: litery dwóch pierwszych słów („i”, „w” pomijamy), przy jednym słowie dwie litery. */
+export function ZnakGrupy({
   nazwa,
   branza,
   size,
@@ -346,4 +347,9 @@ export const ZnakGrupy = ({
   nazwa: string;
   branza?: string;
   size: number;
-}) => <Aw name={nazwa} size={size} company industry={branza ?? nazwa} />;
+}) {
+  const slowa = nazwa.split(/\s+/).filter((x) => x.length > 1);
+  const [a = nazwa, b] = slowa;
+  const skrot = b ? `${a[0]} ${b[0]}` : `${a[0] ?? ''} ${a[1] ?? ''}`;
+  return <Aw name={skrot} size={size} company industry={branza ?? nazwa} />;
+}

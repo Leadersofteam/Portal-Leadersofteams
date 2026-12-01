@@ -1099,3 +1099,22 @@
     border-right: 0;
   }
 }
+
+/* Imię jako link w wierszu „kto” (makieta: sam tekst) — cel 44 px bez zmiany układu. */
+.v17 :where(.rama.sp) .kto a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin: -12px 0;
+}
+.v17 .sp-mod .w b a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin: -8px 0;
+}
+
+/* Makieta P2: przycisk główny w primary-600 w obu motywach (różnica 12). */
+.v17 :where(.rama.sp) .vbtn.glowny {
+  background: var(--primary-600);
+}

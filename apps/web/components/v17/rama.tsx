@@ -199,7 +199,7 @@ export function Rama({
               <span className="kto">
                 <b>Gość</b>
                 <small>
-                  <span className="tl">Zaloguj się</span>
+                  <span className={sp !== undefined ? 'cel' : 'tl'}>Zaloguj się</span>
                 </small>
               </span>
             </Link>

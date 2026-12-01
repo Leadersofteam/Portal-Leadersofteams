@@ -7,6 +7,7 @@ import { timeAgo } from '@/lib/v17';
 import type { Aktor, Wpis } from '@/lib/v17-data';
 
 import { Ico } from './ico';
+import { ZnakGrupy } from './spolecznosc';
 import { Udostepnij } from './udostepnij';
 import { Glowa } from './wpisy';
 import { Aw } from './znaki';
@@ -75,7 +76,7 @@ export function WierszWpisuGrupy({ w }: { w: Extract<Wpis, { k: 'wpisgrupy' }> }
         />
         <Link className="sp-wg" href={href}>
           <span className="gr">
-            <Aw name={w.grupa} size={24} company industry={w.grupa} />
+            <ZnakGrupy nazwa={w.grupa} size={24} />
             {w.grupa}
           </span>
           <span className="tyt">{w.tytul}</span>

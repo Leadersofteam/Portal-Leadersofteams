@@ -508,4 +508,3 @@ które zrobiłoby z niego kontener przewijania. Zmieniając rozmiar kanwy, zmier
   middleware). Bez tego API liczy wszystkich gości jako kontener web i wspólny limit 300/min pada przy małym ruchu.
 - `trustProxy: true` w Fastify bierze skrajny LEWY wpis XFF — ten, który podaje klient. Ufamy tylko sieciom prywatnym.
 - Sonda limitu logowania z VPS blokuje logowanie z adresu VPS na minutę (harness zrzutów zalogowanych).
-
