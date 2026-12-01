@@ -235,3 +235,77 @@ Liderzy w 3 kolumnach, FAQ obok nagłówka).
 7. Ekrany publiczne mają górny pasek (jak dziś), nie trzykolumnową ramę zalogowanego.
 8. Landing: „Dołącz jako Lider” w sekcji dla Liderów jest obrysowy (jedno wypełnione wezwanie w treści: „Dodaj zlecenie”).
 9. Pasek poniżej 1100 px: logo, menu i pełne pole szukania w drugim wierszu; w menu gościa „Zaloguj się” i „Dołącz” jako przyciski.
+
+## P2 społeczność — makieta (01.12, czeka na akceptację)
+
+Zdanie ekranu: **Lider przestaje wypadać na stary wygląd przy pytaniach, wpisach, grupach i tematach — i w miejscu, w którym
+odpowiada, widzi, że punkt bierze się z cudzego uznania, a nie z pisania.**
+
+Pliki: `spolecznosc.{js,css}` (na `pro.js`, `p1b.css`, `szerokie.css`, `tlo.{js,css}`). Bez `?stan=` widok gościa.
+Zrzuty: `audyt/zrzuty/v17-p2-*` — widok domyślny 390 i 1512 w obu motywach oraz 3440×1440 i 2560×1440 w jasnym; w repo ze stanów
+tylko telefon w jasnym, widoki zalogowanego także 1512 (i `watek-autor`). Komplet obu motywów odtwarza skrypt.
+Odtworzenie: `/root/scripts/vps-kolejka.sh zrzuty -- bash audyt/harness/v17-p2-zrzuty.sh`.
+
+| Plik (trasa) | Stany `?stan=` |
+|---|---|
+| `pytania.html` (`/pytania`) | dane (gość), `zalogowany`, `czekaja` (zakładka Otwarte), `rozwiazane`, `rozwiazane-pusty`, `pusty`, `ladowanie`, `blad` |
+| `watek.html` (`/watki/[id]`) | rozwiązany (gość), `zalogowany`, `doceniono`, `wlasna-odpowiedz`, `autor` (tu się uznaje), `autor-uznal`, `blad-uznania`, `nie-czlonek`, `zamkniete`, `blad-odpowiedzi`, `pusty`, `blad` |
+| `wpis.html` (`/wpisy/[id]`, `/grupy/[id]/post/[postId]`) | dane (gość), `zalogowany` (doceniony), `wlasny`, `wlasny-edycja`, `wlasny-usun`, `blad-komentarza`, `grupowy`, `grupowy-wlasny`, `grupowy-nieczlonek`, `moderator`, `pusty`, `blad` |
+| `grupy.html` (`/grupy`) | dane, `zalogowany`, `pusty`, `ladowanie`, `blad` |
+| `grupa.html` (`/grupy/[id]`, zakładka `/pytania`) | dane (gość), `zalogowany`, `pisze`, `blad-publikacji`, `moderator`, `moderator-wypros`, `oczekuje`, `wyproszony`, `blad-dolaczenia`, `pytania`, `pytania-czlonek`, `pytania-nieczlonek`, `pytania-pusty`, `zadaj`, `pusty`, `pusty-czlonek`, `blad` |
+| `grupa-nowa.html` (`/grupy/nowa`) | formularz (zalogowany — to widok domyślny i „pusty”), `bledy`, `blad`, `za-nisko`, `gosc` |
+| `temat.html` (`/tematy/[slug]`) | dane, `zalogowany`, `pusty`, `blad` |
+| `strumien-p2.html` (`/feed`) | dwa brakujące wiersze: **uznana odpowiedź** (`ANSWER_ACCEPTED`) i **wpis w grupie** (`POST_PUBLISHED`) na górze strumienia z `pro.js` |
+
+Stany `ladowanie` są tylko na listach: `loading.tsx` nigdy nad `[id]`/`[slug]`.
+
+### Formy (każdy rodzaj treści ma własną)
+
+pytanie = tytuł + licznik odpowiedzi (zielony, gdy rozwiązane) · uznana odpowiedź = **promień autor pytania → odpowiadający** ·
+grupa = znak + opis + fakty · wpis w grupie = rodzaj + tytuł · wpis portalowy = treść z autorem i poziomem.
+Karta „Skąd bierze się punkt” (reguły z `ladder/rules.ts`) stoi w prawej kolumnie; na telefonie zastępuje ją pasek.
+Duży ekran (≥ 2400): listy w 2 kolumnach; wątek, wpis i grupa: opis po lewej, rozmowa albo wpisy w jednej kolumnie obok.
+
+### Różnice wobec dzisiejszych ekranów (do akceptacji razem z makietą)
+
+1. `/pytania`: jedna chronologiczna lista z zakładkami Wszystkie · Otwarte · Rozwiązane (dziś dwie sekcje: Rozwiązane 50 i Otwarte 20). Dane strukturalne ItemList zostają dla rozwiązanych.
+2. `/pytania`: główne wezwanie „Zadaj pytanie w grupie” prowadzi do listy grup (pytanie zawsze należy do grupy).
+3. **Docenienia bez licznika** (odpowiedzi, wpisy, wpisy w grupie) — dziś „👏 Doceniam (N)”. Zostają liczby komentarzy, odpowiedzi, członków i wpisów.
+4. Uznanie: „Zaakceptuj odpowiedź” → **„Uznaj odpowiedź”**, „Zaakceptowana” → „Uznana”. Status otwartego wątku: „Czeka na uznanie” / „Bez odpowiedzi”.
+5. Wątek: link wstecz i nazwa grupy nad tytułem.
+6. Grupa: zakładki Wpisy · Pytania w jednym nagłówku; kompozytor zwinięty do wiersza („Napisz w grupie…”); „Aktualności” → „Wpisy”; „post” → „wpis”.
+7. Moderator grupy: prośby o dołączenie nad listą, skład zwinięty.
+8. Listy: „Następna strona” → „Pokaż więcej”.
+9. Menu: grupy podświetlają „Pytania” (osobnej pozycji „Grupy” rama V17 nie ma).
+10. `/grupy/nowa` dla gościa i przy poziomie poniżej 2: komunikat zamiast formularza, który kończy się błędem.
+11. Potwierdzenia w miejscu przed „Usuń wpis” i „Wyproś” (bez okien modalnych).
+12. Ciemny motyw: przycisk główny w `--primary-600` (kontrast AA; kod V17 robi to już dziś).
+13. Strumień na telefonie: oba nowe wiersze pokazują podpis rodzaju (P0 pokazuje samą ikonę).
+14. Strumień: uznana odpowiedź pokazuje „do +50 pkt” i bezimiennego autora pytania; wpis w grupie ma tylko akcję „Udostępnij”.
+15. Wpis na telefonie: „Podaj dalej” to sama ikona (pięć akcji w jednym rzędzie).
+
+### Braki pól w API (makieta ich NIE pokazuje albo mówi mniej)
+
+| Gdzie | Brakuje | Skutek w makiecie |
+|---|---|---|
+| wątek, listy pytań, wpisy i komentarze w grupie | poziom, uchwyt i zdjęcie autora (tylko `authorName`) | same inicjały, bez pierścienia, szczebelków i linku do profilu — „kto dał światło” nie ma tu poziomu |
+| `getThread` | czas uznania, przyznane punkty, status karencji | „do +50 pkt”, bez „dojrzewa za N dni” |
+| `getThread` | nazwa grupy | z `/groups/:id`, które strona już woła |
+| lista pytań | liczniki i `total`, autor uznanej odpowiedzi, fragment treści, branża; filtr po branży i „moje grupy” | zakładki bez liczb, „Pokaż więcej” bez „N z M” |
+| lista grup i `getGroup` | członkostwo widza na liście, „moje grupy”, założyciel i moderatorzy (dla nie-moderatora) | brak „Dołączono” na liście, brak gospodarza w nagłówku |
+| feed `ANSWER_ACCEPTED` | autor pytania, fragment odpowiedzi, przyznane punkty | wiersz mówi tylko: kto, które pytanie, „do +50 pkt” |
+| feed `POST_PUBLISHED` | fragment treści, rodzaj, liczba komentarzy, zdjęcia | grupa + tytuł |
+| `/topics/:slug` | kursor (limit 30), komentarze | bez „Pokaż więcej” |
+
+Pod odpowiedzią API zna tylko oddanie głosu (bez cofnięcia), stąd nieaktywne „Doceniono”.
+
+Licznik „4 komentarze” liczy widoczne wiersze (usunięte też), jak dziś. Zdjęcia we wpisach zastępuje rysowana okładka.
+
+### Pytania do właściciela (nie rozstrzygnięte w makiecie)
+
+**1. Zmiana uznanej odpowiedzi.** Autor może uznać inną; w `ladder` nie znaleziono cofnięcia punktów za poprzednią (do sprawdzenia
+przed kodem — to reguła punktów, nie wygląd). Makieta nie obiecuje ani cofnięcia, ani jego braku.
+
+**2. Głos za odpowiedź.** Kod przyznaje **+10 pkt za kwalifikowany głos „Doceniam”** pod odpowiedzią (`ANSWER_UPVOTED_QUALIFIED`), więc karta „Skąd bierze się
+punkt” mówi o tym prawdę jednym wierszem. Jeśli zasada ma brzmieć „punkt tylko za uznaną odpowiedź”, to zmiana reguł (osobna
+decyzja, nie ta paczka) — wtedy znika też ten wiersz (`skadPunkt()` w `spolecznosc.js`).

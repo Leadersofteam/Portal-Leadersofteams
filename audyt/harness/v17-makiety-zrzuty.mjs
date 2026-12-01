@@ -1,5 +1,5 @@
 // Zrzuty makiet V17 PRO Portalu z lokalnego pliku (bez serwera, bez logowania) — 1512 + 390 × jasny + ciemny. Kopia narzędzia z LoT App.
-// Użycie: node audyt/harness/v17-makiety-zrzuty.mjs <plik.html> <nazwa> [stan…] [--out katalog] [--pelna] [--cel 56] [--duzy|--tylko-duzy]
+// Użycie: node audyt/harness/v17-makiety-zrzuty.mjs <plik.html> <nazwa> [stan…] [--out katalog] [--pelna] [--cel 56] [--duzy|--tylko-duzy] [--kontrolny]
 //   stan = wartość ?stan= w makiecie (np. pusty, ladowanie, blad, jak-poszlo); bez stanów = widok domyślny.
 // Wynik: <out>/v17-<nazwa>[-<stan>]-<jasny|ciemny>-<1512|390>.png (+ -390-ekran.png = tylko pierwszy ekran telefonu)
 // oraz raport: scrollWidth na 390 (musi = 390) i liczba celów dotyku < 44 px w widocznych przyciskach/linkach.
@@ -34,6 +34,9 @@ if (pelna) args.splice(args.indexOf('--pelna'), 1);
 // --duzy (alias --ultra): dodatkowo 3440×1440 w jasnym (Maciej 26.11: „też większych ekranach”). --tylko-duzy: sam 3440.
 const tylkoDuzy = args.includes('--tylko-duzy');
 if (tylkoDuzy) args.splice(args.indexOf('--tylko-duzy'), 1);
+// --kontrolny: dodatkowo 2560×1440 w jasnym (próg dużego ekranu 2400, kontrola między 1512 a 3440).
+const kontrolny = args.includes('--kontrolny');
+if (kontrolny) args.splice(args.indexOf('--kontrolny'), 1);
 const flagaDuzy = args.find((x) => x === '--duzy' || x === '--ultra');
 const duzy = Boolean(flagaDuzy);
 if (flagaDuzy) args.splice(args.indexOf(flagaDuzy), 1);
@@ -57,6 +60,7 @@ for (const stan of stany.length ? stany : ['']) {
           [390, 844, 2],
         ];
     if ((duzy || tylkoDuzy) && motyw === 'jasny') ekrany.push([3440, 1440, 1]);
+    if (kontrolny && motyw === 'jasny') ekrany.push([2560, 1440, 1]);
     for (const [w, h, dsf] of ekrany) {
       const ctx = await b.newContext({
         viewport: { width: w, height: h },
