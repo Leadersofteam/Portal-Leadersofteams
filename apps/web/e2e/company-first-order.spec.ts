@@ -18,8 +18,8 @@ test('gość: opis potrzeby → konto i firma → szkic wraca → publikacja', a
     .getByLabel(/Opis potrzeby/)
     .fill('Szukamy Lidera, który uporządkuje nasz proces ofertowania i wdroży rytm tygodniowy.');
   await page.getByLabel('Branża').selectOption({ label: 'IT i programowanie' });
-  await page.getByLabel('Budżet od (zł)').fill('2000');
-  await page.getByLabel('Budżet do (zł)').fill('4000');
+  await page.getByLabel(/^Budżet od/).fill('2000');
+  await page.getByLabel(/^Budżet do/).fill('4000');
   await page.getByRole('button', { name: 'Dalej: konto i firma' }).click();
 
   // 2) Rejestracja z jednym dodatkowym polem — nazwą firmy.
@@ -36,12 +36,17 @@ test('gość: opis potrzeby → konto i firma → szkic wraca → publikacja', a
   await expect(page.getByTestId('draft-restored')).toBeVisible();
   await expect(page.getByLabel(/Tytuł/)).toHaveValue(`Automatyzacja ofertowania ${stamp}`);
   await expect(page.getByLabel('Firma zlecająca')).toContainText(`Kwiatkowscy E2E ${stamp}`);
+  // V17: zalogowana firma ma dwa kroki (potrzeba → budżet i poziom); budżet z kroku gościa wraca w szkicu.
+  // Adres sprawdzamy BEZ „nowe” — wzorzec [a-z0-9]+ łapał też /zlecenia/nowe i zielenił niezapisany szkic.
   await expect(async () => {
+    const dalej = page.getByRole('button', { name: 'Dalej: budżet i poziom' });
+    if (await dalej.isVisible().catch(() => false))
+      await dalej.click({ timeout: 1_500 }).catch(() => {});
     await page
       .getByRole('button', { name: 'Zapisz szkic zlecenia' })
       .click({ timeout: 1_500 })
       .catch(() => {});
-    await expect(page).toHaveURL(/\/zlecenia\/[a-z0-9]+$/, { timeout: 3_000 });
+    await expect(page).toHaveURL(/\/zlecenia\/(?!nowe$)[a-z0-9]+$/, { timeout: 3_000 });
   }).toPass({ timeout: 30_000 });
 
   // 4) Publikacja ze strony zlecenia — sukces to POZYTYWNY ślad statusu.
@@ -63,10 +68,10 @@ test('gość: opis potrzeby → konto i firma → szkic wraca → publikacja', a
 
 test('fala 2: Firma jest akcją główną, /szukam-wykonawcy to 308 na /dla-firm', async ({ page }) => {
   await page.goto('/');
-  const hero = page.locator('.hero-cta').first();
+  const hero = page.locator('.p-hero .cta');
   // Pierwszy przycisk hero (wypełniony) prowadzi do formularza zlecenia.
-  await expect(hero.locator('a.btn').first()).toHaveAttribute('href', '/zlecenia/nowe');
-  await expect(hero.locator('a.btn').first()).toHaveText('Dodaj zlecenie');
+  await expect(hero.getByRole('link').first()).toHaveAttribute('href', '/zlecenia/nowe');
+  await expect(hero.getByRole('link').first()).toHaveText('Dodaj zlecenie');
 
   const res = await page.request.get('/szukam-wykonawcy', { maxRedirects: 0 });
   expect(res.status()).toBe(308);

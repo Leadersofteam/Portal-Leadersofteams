@@ -114,13 +114,15 @@ test('ścieżka krytyczna: rejestracja → zlecenie → oferta → cykl → ocen
   }).toPass({ timeout: 30_000 });
 
   await companyPage.getByLabel('Firma zlecająca').selectOption({ label: companyName });
-  await companyPage.getByLabel('Tytuł (min. 5 znaków)').fill(orderTitle);
+  await companyPage.getByLabel(/^Tytuł/).fill(orderTitle);
   await companyPage.getByLabel('Branża').selectOption({ label: 'IT i programowanie' });
   await companyPage
-    .getByLabel('Opis potrzeby (min. 20 znaków)')
+    .getByLabel(/^Opis potrzeby/)
     .fill('Potrzebujemy zbudować prosty panel administracyjny w Next.js. Zakres do ustalenia.');
-  await companyPage.getByLabel('Budżet od (zł)').fill('4000');
-  await companyPage.getByLabel('Budżet do (zł)').fill('8000');
+  // V17: zalogowana firma ma dwa kroki — potrzeba, potem budżet i poziom.
+  await companyPage.getByRole('button', { name: 'Dalej: budżet i poziom' }).click();
+  await companyPage.getByLabel(/^Budżet od/).fill('4000');
+  await companyPage.getByLabel(/^Budżet do/).fill('8000');
   await companyPage.getByRole('button', { name: 'Zapisz szkic zlecenia' }).click();
   // Czekamy na stronę SZCZEGÓŁÓW (nagłówek = tytuł zlecenia) — glob `**/zlecenia/**`
   // złapałby przedwcześnie `/zlecenia/nowe`, więc kotwiczymy się na treści detalu.

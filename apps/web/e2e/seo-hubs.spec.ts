@@ -6,9 +6,12 @@ import { expect, test } from '@playwright/test';
 test('hub branżowy: nagłówek z nazwą branży, chipy branż, wejścia siostrzane', async ({ page }) => {
   await page.goto('/uslugi/branza/marketing');
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Marketing');
-  const chips = page.getByRole('list', { name: 'Branże' });
+  const chips = page.getByRole('navigation', { name: 'Branże' });
   await expect(chips).toBeVisible();
-  await expect(chips.getByRole('link', { name: 'Marketing' })).toHaveClass(/active/);
+  await expect(chips.getByRole('link', { name: 'Marketing' })).toHaveAttribute(
+    'aria-current',
+    'true',
+  );
   await expect(
     page.getByRole('main').getByRole('link', { name: /Otwarte zlecenia: Marketing/ }),
   ).toBeVisible();
@@ -18,7 +21,8 @@ test('hub branżowy: nagłówek z nazwą branży, chipy branż, wejścia siostrz
   // `/zlecenia/nowe` dla gościa oddawało 200 z przekierowaniem (PL2).
   await page.goto('/uslugi/branza/nie-ma-takiej-branzy');
   await expect(page.getByRole('heading', { name: /404/ })).toBeVisible();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveCount(0);
+  // Jedyny nagłówek to ten z 404 (ekran V17 P5) — nie nagłówek pustego hubu.
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/^404/);
 });
 
 test('listy główne linkują do hubów chipami branż', async ({ page }) => {

@@ -3,8 +3,8 @@ import { expect, test } from '@playwright/test';
 import { decydujWyglad } from '../lib/v17-routing';
 
 // Decyzja flagi wyglądu V17 (middleware). Web nie ma vitesta, a to czysta funkcja — Playwright
-// uruchamia ją bez przeglądarki i bez stacku. Pilnuje obietnicy: P0 i P1 domyślnie ON, „off” je wyłącza,
-// trasy bez makiety zostają w starym wyglądzie.
+// uruchamia ją bez przeglądarki i bez stacku. Pilnuje obietnicy: zaakceptowane ekrany domyślnie ON, „off” je
+// wyłącza, trasy bez makiety zostają w starym wyglądzie.
 
 test.describe('flaga wyglądu V17', () => {
   test('P0: /feed bez flagi → v17', () => {
@@ -43,22 +43,17 @@ test.describe('flaga wyglądu V17', () => {
     '/dla-firm',
   ];
 
-  test('reszta P1: bez flagi i z „off” zostają dzisiejsze ekrany', () => {
+  test('reszta P1: domyślnie ON (także ze starym ciasteczkiem), „off” wyłącza', () => {
     for (const p of OPTIN) {
-      expect(decydujWyglad(p, null, undefined).rewrite, p).toBe(false);
+      for (const cookie of [undefined, 'v17', 'v17p6']) {
+        expect(decydujWyglad(p, null, cookie).rewrite, `${p} ${cookie}`).toBe(true);
+      }
       expect(decydujWyglad(p, null, 'off').rewrite, p).toBe(false);
       expect(decydujWyglad(p, 'off', 'v17').rewrite, p).toBe(false);
     }
   });
 
-  test('reszta P1: ?wyglad=v17 i ciasteczko v17 włączają', () => {
-    for (const p of OPTIN) {
-      expect(decydujWyglad(p, 'v17', undefined), p).toEqual({ rewrite: true, set: 'v17' });
-      expect(decydujWyglad(p, null, 'v17').rewrite, p).toBe(true);
-    }
-  });
-
-  test('reszta P1: opt-in nie łapie tras bez makiety', () => {
+  test('reszta P1: trasy bez makiety zostają w starym wyglądzie', () => {
     for (const p of ['/zlecenia/branza', '/uslugi/branza', '/porownanie', '/firma', '/oferty']) {
       expect(decydujWyglad(p, 'v17', 'v17').rewrite, p).toBe(false);
     }
@@ -79,7 +74,7 @@ test.describe('indeksowanie ekranów V17', () => {
   });
 });
 
-// P6 + P5 (strona główna, dokumenty, logowanie) — osobny opt-in; bez niego użytkownik widzi dzisiejsze ekrany.
+// P6 + P5 (strona główna, dokumenty, logowanie) — domyślnie ON od 01.12.
 const P6 = [
   '/',
   '/start',
@@ -92,49 +87,27 @@ const P6 = [
   '/reset-hasla',
 ];
 
-test.describe('opt-in v17p6', () => {
-  test('bez opt-inu żaden adres P6 nie jest przepisywany', () => {
-    for (const p of P6) {
-      for (const cookie of [undefined, 'v17', 'off']) {
-        expect(decydujWyglad(p, null, cookie).rewrite, `${p} ${cookie}`).toBe(false);
-      }
-    }
-  });
-
-  test('?wyglad=v17p6 i ciasteczko prowadzą na /v17p6; P0 i P1 zostają włączone', () => {
-    expect(decydujWyglad('/', 'v17p6', undefined)).toEqual({
-      rewrite: true,
-      cel: '/v17p6',
-      set: 'v17p6',
-    });
+test.describe('strony publiczne P6', () => {
+  test('adresy P6 domyślnie prowadzą na /v17p6; „off” wyłącza', () => {
+    expect(decydujWyglad('/', null, undefined)).toEqual({ rewrite: true, cel: '/v17p6' });
     for (const p of P6.slice(1)) {
-      expect(decydujWyglad(p, null, 'v17p6').cel, p).toBe(`/v17p6${p}`);
+      for (const cookie of [undefined, 'v17', 'v17p6']) {
+        expect(decydujWyglad(p, null, cookie).cel, `${p} ${cookie}`).toBe(`/v17p6${p}`);
+      }
+      expect(decydujWyglad(p, null, 'off').rewrite, p).toBe(false);
     }
-    expect(decydujWyglad('/feed', null, 'v17p6')).toEqual({ rewrite: true });
-    expect(decydujWyglad('/liderzy', null, 'v17p6').rewrite).toBe(false);
-  });
-
-  test('?wyglad=off i ?wyglad=v17 zdejmują opt-in', () => {
     expect(decydujWyglad('/logowanie', 'off', 'v17p6')).toEqual({ rewrite: false, set: 'off' });
-    expect(decydujWyglad('/logowanie', 'v17', 'v17p6')).toEqual({ rewrite: false, set: 'v17' });
+    expect(decydujWyglad('/liderzy', null, undefined).rewrite).toBe(false);
   });
 
-  test('bez flagi dzisiejsze ekrany; z flagą nowe', async ({ page: bezFlagi, browser }) => {
-    let page = bezFlagi;
-    for (const p of ['/', '/logowanie', '/regulamin', '/nie-ma-takiej-strony']) {
-      await page.goto(p);
-      await expect(page.locator('.site-header'), p).toBeVisible();
-      await expect(page.locator('.v17p'), p).toHaveCount(0);
+  test('bez flagi nowe ekrany; „off” przywraca stare', async ({ page: bezFlagi, browser }) => {
+    for (const p of ['/', '/logowanie', '/rejestracja', '/regulamin', '/nie-ma-takiej-strony']) {
+      await bezFlagi.goto(p);
+      await expect(bezFlagi.locator('.v17p'), p).toBeVisible();
+      await expect(bezFlagi.locator('.site-header'), p).toBeHidden();
     }
-    // Świeży kontekst: strony ISR mają stale-while-revalidate, więc przeglądarka raz pokazałaby kopię sprzed opt-inu.
-    page = await (await browser.newContext()).newPage();
-    await page.goto('/logowanie?wyglad=v17p6');
-    await expect(page.locator('.v17p')).toBeVisible();
-    await expect(page.locator('.site-header')).toBeHidden();
-    for (const p of ['/', '/regulamin', '/rejestracja', '/reset-hasla', '/nie-ma-takiej-strony']) {
-      await page.goto(p);
-      await expect(page.locator('.v17p'), p).toBeVisible();
-    }
+    // Świeży kontekst: strony ISR mają stale-while-revalidate, więc przeglądarka raz pokazałaby kopię sprzed „off”.
+    const page = await (await browser.newContext()).newPage();
     await page.goto('/?wyglad=off');
     await expect(page.locator('.site-header')).toBeVisible();
     await expect(page.locator('.v17p')).toHaveCount(0);
@@ -142,7 +115,7 @@ test.describe('opt-in v17p6', () => {
 
   test('telefon: menu i arkusz „Utwórz” mają styl i dają się zamknąć', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto('/?wyglad=v17p6');
+    await page.goto('/');
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
     // Prerender widzi ścieżkę /v17p6/…, przeglądarka publiczną — aktywny slot nie może zginąć.
     await page.goto('/logowanie');
@@ -168,7 +141,7 @@ test.describe('opt-in v17p6', () => {
   });
 
   test('strona główna P6: bez noindex, canonical na /', async ({ request }) => {
-    const res = await request.get('/', { headers: { cookie: 'lot_wyglad=v17p6' } });
+    const res = await request.get('/');
     const html = await res.text();
     expect(html).toContain('v17p-landing');
     expect(html).not.toContain('noindex');
@@ -182,7 +155,7 @@ test.describe('opt-in v17p6', () => {
     // Ogólny zoom ram V17 (v17-szerokie.css) nie może dołożyć się do rozmiarów strony głównej.
     await page.setViewportSize({ width: 3440, height: 1440 });
     for (const [adres, zoom] of [
-      ['/?wyglad=v17p6', '1'],
+      ['/', '1'],
       ['/logowanie', '1.3'],
     ] as const) {
       await page.goto(adres);

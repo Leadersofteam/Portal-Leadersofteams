@@ -1,11 +1,9 @@
 // Decyzja „czy przepisać żądanie na /v17/…” — czysta funkcja, żeby middleware i test
 // (e2e/v17-routing.spec.ts) używały tego samego kodu.
 //
-// P0 („Światło”: feed, profil, drabinka) jest domyślnie włączone od 25.11, P1 („Rynek”: zlecenia, usługi) od 26.11
-// (Maciej: „Tak, włącz P1”). Jedno wyjście awaryjne dla obu: `?wyglad=off`. Kolejna paczka V17 przed akceptacją dostaje
-// OSOBNĄ listę z opt-inem — dopisana tutaj byłaby publiczna od razu po wdrożeniu.
-// Reszta P1 („formularze, branże, wątki, firma”, makieta zaakceptowana 27.11) stoi na V17_OPTIN_ROUTES: działa tylko
-// po `?wyglad=v17` (ciasteczko), bez flagi widać dzisiejsze ekrany. Włączenie dla wszystkich = osobna decyzja Macieja.
+// Wszystkie zaakceptowane ekrany V17 są domyślnie włączone: „Światło” od 25.11, „Rynek” od 26.11, a od 01.12 także reszta
+// Rynku i strony publiczne P6+P5 (Maciej: „Tak, włącz oba”). Jedno wyjście awaryjne: `?wyglad=off` (ciasteczko).
+// Kolejna paczka V17 przed akceptacją dostaje OSOBNĄ listę z opt-inem — dopisana tutaj byłaby publiczna od razu po wdrożeniu.
 
 export const V17_ROUTES = [
   /^\/feed$/,
@@ -17,7 +15,8 @@ export const V17_ROUTES = [
   /^\/uslugi\/(?!nowa$|branza$)[^/]+$/,
 ];
 
-export const V17_OPTIN_ROUTES = [
+/** Reszta Rynku: formularze, branże, wątki, porównanie, firma. */
+export const V17_RYNEK_ROUTES = [
   /^\/zlecenia\/nowe$/,
   /^\/zlecenia\/branza\/[^/]+$/,
   /^\/uslugi\/nowa$/,
@@ -31,9 +30,7 @@ export const V17_OPTIN_ROUTES = [
   /^\/dla-firm$/,
 ];
 
-// P6 (strona główna, /start, dokumenty, wypis) i P5 (logowanie, rejestracja, hasło) czekają na akceptację
-// wdrożonego wyglądu: WYŁĄCZNIE opt-in `?wyglad=v17p6` (ciasteczko lot_wyglad=v17p6). Bez niego te adresy
-// zostają w dzisiejszym wyglądzie. Włączenie dla wszystkich = przenieść listę do domyślnej decyzji.
+/** P6 (strona główna, /start, dokumenty, wypis) i P5 (logowanie, rejestracja, hasło) — osobne drzewo `/v17p6`. */
 export const V17P6_ROUTES = [
   /^\/$/,
   /^\/start$/,
@@ -46,6 +43,7 @@ export const V17P6_ROUTES = [
   /^\/reset-hasla$/,
 ];
 
+// `v17` i `v17p6` to dawne opt-iny: zapisane ciasteczka i linki nadal działają i znaczą to samo co brak flagi.
 export type WygladFlaga = 'v17' | 'off' | 'v17p6';
 
 export interface WygladDecyzja {
@@ -64,14 +62,11 @@ export function decydujWyglad(
 ): WygladDecyzja {
   const set: WygladFlaga | undefined =
     query === 'v17' || query === 'off' || query === 'v17p6' ? query : undefined;
-  const efektywna = set ?? cookie;
   const dodatek = set ? { set } : {};
-  if (efektywna === 'v17p6' && V17P6_ROUTES.some((re) => re.test(path))) {
+  if ((set ?? cookie) === 'off') return { rewrite: false, ...dodatek };
+  if (V17P6_ROUTES.some((re) => re.test(path))) {
     return { rewrite: true, cel: path === '/' ? '/v17p6' : `/v17p6${path}`, ...dodatek };
   }
-  // P0 i P1: domyślnie ON, wyłącza tylko jawne „off” (opt-in P6 ich nie gasi). Reszta Rynku: tylko jawne „v17”.
-  const rewrite =
-    (efektywna !== 'off' && V17_ROUTES.some((re) => re.test(path))) ||
-    (efektywna === 'v17' && V17_OPTIN_ROUTES.some((re) => re.test(path)));
+  const rewrite = [...V17_ROUTES, ...V17_RYNEK_ROUTES].some((re) => re.test(path));
   return { rewrite, ...dodatek };
 }

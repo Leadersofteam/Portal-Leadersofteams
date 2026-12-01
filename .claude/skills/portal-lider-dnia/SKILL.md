@@ -64,6 +64,17 @@ Pomiar 22.11: 14 osieroconych wolumenów po bazach próbnych w jeden dzień (3 G
 - **Zanim zlecisz „napisz X”, sprawdź w kodzie i na prodzie, czy X już nie stoi** (26.11: P1 był wdrożony, a prompt kazał go pisać).
 - Włączenie lub wdrożenie ekranu P0 (domyślnie ON) publikuje odstępstwa od razu — pytanie o odstępstwa PRZED rebuildem web.
 
+## 3b. Lekcje 26.11–01.12 (obowiązkowe w prompcie każdej sesji)
+
+- Bramka: `bash infra/skrypty/bramka-pelna.sh`; wdrożenie: `bash infra/skrypty/wdroz.sh`; pomiar: `audyt/harness/pomiar-prod.mjs`.
+  Żadnych testów z bazą dev poza blokadą `budowa`.
+- Sędziowie oceniają też widok ZALOGOWANEGO i ciemny motyw, nie tylko gościa (`pomiar-prod.mjs --zalogowany`).
+- Każda szerokość: 390, 1512, 2560 i 3440 (Maciej 26.11). Próg dużego ekranu 2400 px, plik `v17-szerokie.css`.
+- Przed włączeniem paczki dla wszystkich: porównaj stare i nowe ekrany pod kątem SEO (title, canonical, robots, og:image,
+  JSON-LD) — 26.11 znalazło tak `noindex` na publicznych stronach.
+- Zgoda na wdrożenie ≠ akceptacja odstępstw; obie zapisuj osobno w tabeli programu, z cytatem.
+- Sesja-dziecko melduje „wdrożone”? Sprawdź sam tagi powrotne i prod (28.11 handoff wymieniał nieistniejące obrazy).
+
 ## 4. Zamknięcie dnia: warunek, nie życzenie
 
 `stan-galezi.sh` musi pokazać czubek wypchnięty i zero gałęzi sesji „do zamknięcia” z dzisiaj; brief `docs/SESJA-NASTEPNA.md` zmieniony dziś.

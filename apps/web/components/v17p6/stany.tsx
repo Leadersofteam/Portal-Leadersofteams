@@ -1,10 +1,9 @@
 'use client';
 
-// 404 i błąd w V17 P6. Pliki not-found/error są wspólne dla obu wyglądów i nie przechodzą przez rewrite,
-// więc wybór pada w przeglądarce (bez cookies() — nie wolno popsuć prerenderu). Bez opt-inu: dzisiejszy ekran.
+// 404 i błąd w V17 P6 — jeden wygląd dla wszystkich (od 01.12). Pliki not-found/error nie przechodzą przez rewrite,
+// a wcześniejszy wybór w przeglądarce przez chwilę pokazywał stary ekran, więc go nie ma (także przy `?wyglad=off`).
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
-import type { ReactNode } from 'react';
+import { useEffect } from 'react';
 
 import { przywrocMotyw } from '@/components/v17/error-ekranu';
 import { Ico } from '@/components/v17/ico';
@@ -12,18 +11,8 @@ import { Ico } from '@/components/v17/ico';
 import { DrabinaArt, StanIkona } from './czesci';
 import { RamaPubliczna } from './rama';
 
-function useOptIn() {
-  const [p6, setP6] = useState(false);
-  useEffect(() => {
-    if (!/(?:^|; )lot_wyglad=v17p6(?:;|$)/.test(document.cookie)) return;
-    przywrocMotyw();
-    setP6(true);
-  }, []);
-  return p6;
-}
-
-export function Stan404({ dzis }: { dzis: ReactNode }) {
-  if (!useOptIn()) return dzis;
+export function Stan404() {
+  useEffect(przywrocMotyw, []);
   return (
     <RamaPubliczna>
       <div className="pelny-stan">
@@ -38,8 +27,8 @@ export function Stan404({ dzis }: { dzis: ReactNode }) {
   );
 }
 
-export function StanBledu({ dzis, reset }: { dzis: ReactNode; reset: () => void }) {
-  if (!useOptIn()) return dzis;
+export function StanBledu({ reset }: { reset: () => void }) {
+  useEffect(przywrocMotyw, []);
   return (
     <RamaPubliczna>
       <div className="pelny-stan" role="alert">

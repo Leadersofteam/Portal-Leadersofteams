@@ -23,6 +23,17 @@ a compose nadaje alias równy nazwie usługi — przez co staging-web rozwiązyw
 kontener PRODUKCYJNY i pokazywał dane produkcji. Staging używa dziś aliasu `api-staging`.
 Dokładając usługę widoczną z obu projektów, nadaj jej alias unikalny w skali serwera.
 
+## Bez migracji: jeden skrypt (od 01.12)
+
+```bash
+bash infra/skrypty/wdroz.sh web        # albo: web api
+```
+
+Taguje obraz powrotny `portal-<x>:przed-MMDD-HHMM` PRZED budową, buduje pod kolejką (2 próby — `next/font` bywa chwilowy),
+startuje, sprawdza healthz i logi. **`po-budowie` zostawia jeden obraz powrotny na aplikację** — po drugim wdrożeniu dnia
+starszy tag znika; w HANDOFF wpisuj tylko tag, który istnieje (`docker images | grep przed-`). Po wdrożeniu pomiar:
+`/root/scripts/vps-kolejka.sh zrzuty -- node audyt/harness/pomiar-prod.mjs [--zalogowany]`.
+
 ## Staging
 
 ```bash

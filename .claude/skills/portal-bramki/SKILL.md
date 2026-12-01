@@ -8,6 +8,20 @@ description: Pełna weryfikacja zmiany w Portalu LoT przed commitem — format, 
 Zielony wynik w tym repo potrafi kłamać na trzy różne sposoby. Ten skill jest po to,
 żeby żaden z nich nie przeszedł.
 
+## Jednym poleceniem (od 01.12)
+
+```bash
+bash infra/skrypty/bramka-pelna.sh            # cały cykl pod kolejką `budowa`, wynik: WYNIK: API n/n · e2e n/n
+bash infra/skrypty/bramka-pelna.sh -- e2e/v17-routing.spec.ts   # powtórka wybranych e2e
+```
+
+Skrypt trzyma bazę dev, vitest, build, e2e i `docker stop` pod JEDNĄ blokadą — nie puszczaj testów z bazą pod `lekkie`
+ani `zrzuty` (27.11 sesje równoległe przerywały sobie przebiegi). Skrypty pomocnicze trzymaj w repo, nie w scratchpadzie
+(01.12 scratchpad zniknął i „przebieg” niczego nie uruchomił). Stan na 01.12: **API 257, e2e 55**.
+
+Zmieniasz etykietę albo układ ekranu → przejrzyj `grep -rn '<stara etykieta>' apps/web/e2e`. Wzorce adresów w testach
+zawężaj (`/zlecenia\/(?!nowe$)…/`), inaczej test zieleni się na złej stronie.
+
 ## Kolejność (nie skracaj)
 
 ```bash
