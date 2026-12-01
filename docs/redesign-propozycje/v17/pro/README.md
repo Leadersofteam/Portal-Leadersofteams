@@ -63,6 +63,9 @@ wynikają z **brakującego pola w API** albo z decyzji o prywatności i są **zn
 | Profil — linki „Wszystkie 41” / „Wszystkie 37” | link do pełnej listy realizacji i ocen | brak linku; Oś światła kończy się „Pokaż więcej · N z M” (tekst) | nie ma jeszcze stron pełnych list |
 | Okładki realizacji i usług | wzór zależny od branży HVAC/PV/elektryka… | wzór dla rozpoznanych branż, dla pozostałych neutralny „obwód” | makieta znała tylko branże instalacyjne; słownik branż Portalu jest szerszy |
 
+Odstępstwa P0 z tabeli programu (`docs/PROGRAM-V17-PORTAL.md`): **przyjęte 01.12** („Akceptuję poza 2 brakami”); brak wpisu w grupie
+i uznanej odpowiedzi w strumieniu nie przyjęty — forma powstaje w makiecie P2.
+
 ## Poprawki z kodu (26.11, P1 „Rynek” — zgodność z makietą)
 
 | Miejsce | Makieta | Kod | Powód |
