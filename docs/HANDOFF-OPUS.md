@@ -1,5 +1,17 @@
 # Handoff dla Claude Code — stan projektu i plan sprintów
 
+> **🟢 2026-12-01 ~21:50 UTC — V17 P2 DOMYŚLNIE DLA WSZYSTKICH na prodzie (kod `5caa4fa`, tylko web, bez migracji).**
+> Decyzja Macieja: „Włącz nowe widoki dla całego portalu i dopracuj audytem” (to zgoda na włączenie, NIE akceptacja odstępstw P2 — wiersze
+> „czeka”). Audyt na prodzie 184 widoki × (gość, zalogowany, członek) × 390/1512/2560/3440 × jasny/ciemny: 0 błędów JS, 0 przewijania w bok,
+> 0 celów <44 px na 390; recenzent 7,6/10, jedno P1 („Załóż grupę” główny dla poziomu <2) naprawione. Naprawione: ikona komentarza w strumieniu
+> (zastana kolizja `.odp`), błąd docenienia/zakładki widoczny, fokus wraca po zamknięciu potwierdzeń, zdanie po 200 pozycjach, „Nowy w Portalu”.
+> Bramka: API 260/260; e2e pierwszy przebieg 23 padły na timeoutach (VPS PSI 90 %), powtórka zawężona 49/50, ostatni test przeszedł osobno.
+> Prod: `/pytania` bez flagi ma `v17/pytania`, `?wyglad=off` nie; `/feed` bez flagi ma „Uznana odpowiedź”; `/watki/nie-ma` 404; og:image z wymiarami,
+> canonicale `/grupy` i `/tematy/…`, jeden h1. Powrót: `portal-web:przed-1201-2145` (= poprzedni prod `9cbb6d5`).
+> **Zastane/niezałatwione:** tytuł wątku `cmt4y7ldl001hpr013hksaq1n` urwany na 120 znakach (dane; poprawka wymaga zgody); sieć tła przechodzi
+> przez podpisy nawigacji przy 2560 (`tlo-siec.tsx`); monogramy <11,5 px (aria-hidden); „Opuść grupę” dominuje nad „Napisz” i „Dołącz” pod
+> odpowiedzią wątku (układ makiety — do decyzji); pas „Inne tematy” przy jednym temacie.
+
 > **🟡 2026-12-01 ~17:40 UTC — P2: przygotowane włączenie dla wszystkich, NIEWDROŻONE (gałąź `claude/v17-p2-kod-f589c5`, `7d8e59b`).**
 > Routing P2 domyślnie ON, wiersze strumienia dla wszystkich, SEO (og:image, jeden h1, zastane canonicale `/grupy` i `/tematy` na stronę
 > główną). Audyt na prodzie przerwany po części gościa (limit kontekstu, decyzja Macieja) — robi go nowa sesja. Pełna bramka po tym

@@ -5,6 +5,19 @@ rozpoznać **po objawie**, zanim się zdiagnozuje przyczynę.
 
 ---
 
+## 01.12 — audyt P2 i włączenie dla wszystkich
+
+- **`.v17 .odp` (formularze Rynku: `margin-top:18px; display:grid`) łapał też `.akcja.odp` — ikonę komentarza w strumieniu.** Zsuwała się o 9 px
+  względem reszty akcji; wyłapał ją recenzent na zrzucie, nie test. Nazwy klas z krótkim, „naturalnym” słowem (`odp`, `st`, `d`) są wspólne
+  dla wszystkich plików CSS V17 — dopisując selektor sprawdź `grep -n "\.odp\b" app/styles/`.
+- **`wdroz.sh` z worktree nie przejdzie bez trzech plików spoza gita:** `infra/.env`, `infra/.env.prod`, `infra/prod.override.yml` (leżą tylko
+  w `/docker/portal-staging/infra`). Każda próba pali tag powrotny i 2× budowę. Podlinkuj `ln -s` PRZED wdrożeniem i usuń po.
+- **e2e przy PSI cpu ~90 % daje fałszywe czerwone:** 23 testy padły na timeoutach 90 s (strony ładują się minutami), szybkie zielone. Nie
+  poprawiaj kodu — poczekaj na `/proc/pressure/cpu` avg60 < 60 % i powtórz zawężone do padłych plików (`bash infra/e2e.sh e2e/a.spec.ts …`).
+  Pojedynczy `v17-routing.spec.ts:137` padał też pierwszy raz po spadku obciążenia (zimna kompilacja) i przeszedł przy powtórzeniu.
+- Harness `audyt/harness/audyt-p2-prod.mjs` porównywał motyw sam ze sobą (zawsze zielony) — naprawione; dochodzi ciemny na 2560/3440.
+  4 zrzuty 404 w pierwszym przebiegu = okno wdrożenia innej sesji, nie błąd tras.
+
 ## 01.12 — paczka V17 P2
 
 - **`vps-kolejka budowa` bez `docker build` staje się „lekkie”** — `bramka-pelna.sh` nie wyklucza się wtedy z inną bramką ani
