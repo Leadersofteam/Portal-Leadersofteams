@@ -236,7 +236,7 @@ Liderzy w 3 kolumnach, FAQ obok nagłówka).
 8. Landing: „Dołącz jako Lider” w sekcji dla Liderów jest obrysowy (jedno wypełnione wezwanie w treści: „Dodaj zlecenie”).
 9. Pasek poniżej 1100 px: logo, menu i pełne pole szukania w drugim wierszu; w menu gościa „Zaloguj się” i „Dołącz” jako przyciski.
 
-## P2 społeczność — makieta (01.12, czeka na akceptację)
+## P2 społeczność — makieta (01.12, ZAAKCEPTOWANA 01.12: „Akceptuję P2” — razem z 15 różnicami poniżej)
 
 Zdanie ekranu: **Lider przestaje wypadać na stary wygląd przy pytaniach, wpisach, grupach i tematach — i w miejscu, w którym
 odpowiada, widzi, że punkt bierze się z cudzego uznania, a nie z pisania.**
