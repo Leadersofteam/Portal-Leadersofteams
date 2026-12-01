@@ -1,4 +1,4 @@
-/* V17 P2 „Społeczność” (opt-in ?wyglad=v17p2). Źródło: docs/redesign-propozycje/v17/pro/spolecznosc.css (zaakceptowana 01.12).
+/* V17 P2 „Społeczność” (domyślnie ON od 01.12). Źródło: docs/redesign-propozycje/v17/pro/spolecznosc.css (zaakceptowana 01.12).
    Wygenerowane (prefiks .v17, .btn → .vbtn; klocki bez „sp-” działają tylko w ramie `.rama.sp`), potem ręcznie utrzymywane. */
 .v17 :where(.rama.sp) .cel {
   display: inline-flex;
@@ -9,7 +9,8 @@
   text-underline-offset: 3px;
   text-decoration-color: var(--line-2);
 }
-.v17 .sp-h h1 {
+.v17 .sp-h h1,
+.v17 .sp-h .sp-tytul {
   margin: 0;
   padding: 18px 20px 6px;
   font: 750 21px/1.2 var(--font-display);
@@ -914,7 +915,8 @@
   .v17 .rama.sp .naglowek {
     position: static;
   }
-  .v17 .rama.sp .naglowek .sp-h h1 {
+  .v17 .rama.sp .naglowek .sp-h h1,
+  .v17 .rama.sp .naglowek .sp-h .sp-tytul {
     display: block;
     padding: 14px 16px 2px;
     font-size: 23px;

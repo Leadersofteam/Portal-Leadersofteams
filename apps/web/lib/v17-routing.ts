@@ -5,10 +5,9 @@
 // Rynku i strony publiczne P6+P5 (Maciej: „Tak, włącz oba”). Po akceptacji 01.12 stare widoki tras z poniższych list
 // zostały USUNIĘTE: `?wyglad=off` ich nie wyłącza (nie ma do czego wracać, bez rewrite'u byłoby 404). „off” działa dalej
 // tylko tam, gdzie stary widok jeszcze żyje (P2–P4, ekran offline).
+// P2 „Społeczność” też jest domyślnie włączone od 01.12 (Maciej: „Włącz nowe widoki dla całego portalu i dopracuj
+// audytem”); jej stare widoki jeszcze istnieją, więc `?wyglad=off` do nich wraca.
 // Kolejna paczka V17 przed akceptacją dostaje OSOBNĄ listę z opt-inem — dopisana tutaj byłaby publiczna od razu po wdrożeniu.
-
-/** Nagłówek żądania ustawiany przez middleware przy opt-inie P2 (czyta go `/v17/feed`). */
-export const NAGLOWEK_P2 = 'x-lot-p2';
 
 export const V17_ROUTES = [
   /^\/feed$/,
@@ -48,8 +47,7 @@ export const V17P6_ROUTES = [
   /^\/reset-hasla$/,
 ];
 
-/** P2 „Społeczność” — opt-in `?wyglad=v17p2` (makieta zaakceptowana 01.12). NIE dopisuj do list wyżej przed „tak”
- *  Macieja: byłyby publiczne od razu po wdrożeniu. Ta sama flaga włącza dwa nowe wiersze strumienia. */
+/** P2 „Społeczność” — domyślnie ON; stare widoki tych tras żyją pod `?wyglad=off`. */
 export const V17_P2_ROUTES = [
   /^\/pytania$/,
   /^\/watki\/[^/]+$/,
@@ -62,7 +60,7 @@ export const V17_P2_ROUTES = [
   /^\/tematy\/[^/]+$/,
 ];
 
-// `v17` i `v17p6` to dawne opt-iny: zapisane ciasteczka i linki nadal działają i znaczą to samo co brak flagi.
+// `v17`, `v17p6` i `v17p2` to dawne opt-iny: zapisane ciasteczka i linki nadal działają i znaczą to samo co brak flagi.
 export type WygladFlaga = 'v17' | 'off' | 'v17p6' | 'v17p2';
 
 export interface WygladDecyzja {
@@ -72,8 +70,6 @@ export interface WygladDecyzja {
   cel?: string;
   /** Ciasteczko do ustawienia na odpowiedzi (tylko gdy użytkownik jawnie zmienił wybór parametrem). */
   set?: WygladFlaga;
-  /** Opt-in paczki P2: strumień dostaje wtedy wiersze uznanej odpowiedzi i wpisu w grupie. */
-  p2?: true;
 }
 
 export function decydujWyglad(
@@ -88,11 +84,7 @@ export function decydujWyglad(
     query === 'v17' || query === 'off' || query === 'v17p6' || query === 'v17p2'
       ? query
       : undefined;
-  const flaga = set ?? cookie;
-  const dodatek = {
-    ...(set ? { set } : {}),
-    ...(flaga === 'v17p2' ? { p2: true as const } : {}),
-  };
+  const dodatek = set ? { set } : {};
   // Trasy zaakceptowane nie patrzą na flagę: mają już tylko widok V17, więc „off” sprzed roku nie może ich skierować w pustkę.
   if (V17P6_ROUTES.some((re) => re.test(path))) {
     return { rewrite: true, cel: path === '/' ? '/v17p6' : `/v17p6${path}`, ...dodatek };
@@ -102,7 +94,7 @@ export function decydujWyglad(
   if ([...V17_ROUTES, ...V17_RYNEK_ROUTES].some((re) => re.test(path))) {
     return { rewrite: true, ...przyciety, ...dodatek };
   }
-  // Niżej trasy ze starym widokiem: V17 tylko za jawnym opt-inem, więc „off” (jak brak flagi) zostawia stary.
-  const rewrite = flaga === 'v17p2' && V17_P2_ROUTES.some((re) => re.test(path));
+  // Niżej trasy ze starym widokiem: „off” (parametr albo ciasteczko) go zostawia.
+  const rewrite = (set ?? cookie) !== 'off' && V17_P2_ROUTES.some((re) => re.test(path));
   return { rewrite, ...(rewrite ? przyciety : {}), ...dodatek };
 }

@@ -5,7 +5,7 @@ import { NaglowekP2, Szkielety } from '@/components/v17/spolecznosc';
 export default function Loading() {
   return (
     <Rama aktywny="pytania" sp="sp-dwie">
-      <NaglowekP2 tytul="Grupy branżowe" />
+      <NaglowekP2 tytul="Grupy branżowe" szkic />
       <Szkielety ile={5} etykieta="Wczytywanie grup" />
     </Rama>
   );

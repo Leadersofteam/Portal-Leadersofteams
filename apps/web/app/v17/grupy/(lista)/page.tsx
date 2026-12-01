@@ -18,7 +18,11 @@ import { serverApi } from '@/lib/server-api';
 import { plural } from '@/lib/v17';
 import { okno } from '@/lib/v17-data';
 
-export const metadata = { title: 'Grupy branżowe — Leaders of Teams' };
+export const metadata = {
+  title: 'Grupy branżowe — Leaders of Teams',
+  // Zastane w starym widoku: canonical dziedziczony z layoutu wskazywał stronę główną.
+  alternates: { canonical: '/grupy' },
+};
 
 interface Grupa {
   id: string;

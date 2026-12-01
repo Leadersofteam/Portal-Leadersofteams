@@ -65,14 +65,14 @@ test('wpis portalowy: kompozytor → feed społeczności → permalink → docen
   await reader.waitForURL('**/wpisy/**');
   await expect(reader.getByText(body).first()).toBeVisible();
 
-  await reader.getByPlaceholder('Dodaj komentarz…').fill('Gratulacje — jak mierzyłeś efekt?');
-  await reader.getByRole('button', { name: 'Skomentuj' }).click();
+  await reader.getByPlaceholder('Dodaj komentarz').fill('Gratulacje — jak mierzyłeś efekt?');
+  await reader.getByRole('button', { name: 'Wyślij' }).click();
   await expect(reader.getByText('Gratulacje — jak mierzyłeś efekt?')).toBeVisible({
     timeout: 15_000,
   });
 
   await reader.getByRole('button', { name: 'Doceniam' }).click();
-  await expect(reader.getByRole('button', { name: 'Cofnij docenienie' })).toBeVisible({
+  await expect(reader.getByRole('button', { name: 'Doceniono' })).toBeVisible({
     timeout: 15_000,
   });
 
@@ -84,7 +84,7 @@ test('wpis portalowy: kompozytor → feed społeczności → permalink → docen
   // (bramka `portal-bramki` ostrzega przed tym wprost). Bez tego test padał
   // raz na kilka przebiegów na czekaniu na stan „Zapisane".
   await expect(async () => {
-    await reader.getByRole('button', { name: 'Zapisz na później' }).click({ timeout: 2_000 });
+    await reader.getByRole('button', { name: 'Zapisz', exact: true }).click({ timeout: 2_000 });
     await expect(reader.getByRole('button', { name: 'Usuń z zapisanych' })).toBeVisible({
       timeout: 3_000,
     });

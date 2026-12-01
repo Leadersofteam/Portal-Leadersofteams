@@ -11,6 +11,7 @@ import type { Prosba, Skladnik } from '@/components/v17/spolecznosc-akcje';
 import { Zdjecia } from '@/components/v17/wpis-spolecznosci';
 import { Aw } from '@/components/v17/znaki';
 import { POST_TYPE_LABELS } from '@/lib/labels';
+import { obrazOg } from '@/lib/og-obraz';
 import { serverApi } from '@/lib/server-api';
 import { plural } from '@/lib/v17';
 import { okno } from '@/lib/v17-data';
@@ -37,7 +38,7 @@ export async function generateMetadata({
       title,
       description,
       url: `/grupy/${id}`,
-      images: [`/grupy/${id}/opengraph-image`],
+      images: obrazOg(`/grupy/${id}`, 'Grupa branżowa — Leaders of Teams'),
     },
   };
 }

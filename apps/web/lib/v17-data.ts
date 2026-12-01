@@ -29,7 +29,7 @@ export type Wpis =
       doceniony: boolean;
       zapisany: boolean;
     }
-  // P2 (opt-in): feed niesie tylko autora zdarzenia i tytuł — autora pytania ani punktów nie zmyślamy.
+  // P2: feed niesie tylko autora zdarzenia i tytuł — autora pytania ani punktów nie zmyślamy.
   | {
       k: 'uznana';
       id: string;
@@ -258,7 +258,6 @@ export async function loadStrumien(
   pokaz: number,
   industry: { id: string; name?: string; slug: string } | null,
   zakres: Zakres,
-  p2 = false,
 ): Promise<Strumien> {
   const obserwowani = zakres === 'obserwowani';
   const wszystko = filtr === 'wszystko' || filtr === 'moja';
@@ -275,7 +274,7 @@ export async function loadStrumien(
   const typy = [
     ...(filtr === 'wpisy' || wszystko ? ['SOCIAL_POST_PUBLISHED'] : []),
     ...(wszystko ? ['LEVEL_ACHIEVED'] : []),
-    ...(p2 && wszystko ? ['ANSWER_ACCEPTED', 'POST_PUBLISHED'] : []),
+    ...(wszystko ? ['ANSWER_ACCEPTED', 'POST_PUBLISHED'] : []),
     ...(obserwowani && want('uslugi') ? ['LISTING_PUBLISHED'] : []),
   ];
   const publiczne = (k: Filtr) => !obserwowani && want(k);
