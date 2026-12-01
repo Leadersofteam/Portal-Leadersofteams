@@ -87,7 +87,11 @@ export default async function GrupyV17({
           Pytania, case study i pomysły w grupach. Punkty biorą się tylko z odpowiedzi: uznanej (do
           +50) albo docenionej przez członka grupy (do +10).
         </p>
-        <Link className={widz.ja ? 'vbtn glowny' : 'vbtn obrys'} href="/grupy/nowa">
+        {/* Główny tylko dla Lidera od poziomu 2 (makieta): niżej prowadzi na bramkę, nie na formularz. */}
+        <Link
+          className={(widz.moja?.level ?? 0) >= 2 ? 'vbtn glowny' : 'vbtn obrys'}
+          href="/grupy/nowa"
+        >
           <Ico n="plus" />
           Załóż grupę
         </Link>

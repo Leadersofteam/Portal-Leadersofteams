@@ -33,7 +33,7 @@ export default async function NowaGrupaV17() {
 
   if (!ja || (moja && moja.level < PROG)) {
     const brakuje = moja ? Math.max(0, wymagane.pointsRequired - moja.razem) : 0;
-    const nazwa = moja?.level ? `${moja.level} · ${LEVEL_NAMES[moja.level - 1]}` : '0 · Nowy';
+    const nazwa = moja?.level ? `${moja.level} · ${LEVEL_NAMES[moja.level - 1]}` : 'Nowy w Portalu';
     return (
       <Rama aktywny="pytania" ja={widz.rama} sp="" szeroka>
         <div className="st">

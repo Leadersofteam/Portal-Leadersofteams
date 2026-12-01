@@ -280,6 +280,9 @@ html[data-theme='light']:has(.v17) {
   grid-row: span 2;
 }
 .v17 .akcje.wpisu .akcja.odp {
+  /* `.v17 .odp` z formularzy Rynku (margin-top, grid) łapał też tę ikonę i zsuwał ją o 9 px. */
+  display: inline-flex;
+  margin-top: 0;
   width: auto;
   min-width: 44px;
   padding: 0 10px;
