@@ -24,6 +24,7 @@ for (const [width, skala] of [
 
 test('stary wygląd nie dostaje skali dużego ekranu', async ({ page }) => {
   await page.setViewportSize({ width: 3440, height: 1440 });
-  await page.goto('/regulamin?wyglad=off');
+  await page.goto('/liderzy');
+  await expect(page.locator('.site-header')).toBeVisible();
   expect(await page.evaluate(() => getComputedStyle(document.documentElement).zoom)).toBe('1');
 });

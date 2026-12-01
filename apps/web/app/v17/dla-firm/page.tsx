@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 
 import { JsonLd } from '@/components/json-ld';
@@ -16,7 +17,12 @@ import { publicApi } from '@/lib/server-api';
 import { ocenaSrednia, plural } from '@/lib/v17';
 
 // Te same metadane co na dzisiejszej stronie.
-export { metadata } from '@/app/dla-firm/page';
+export const metadata: Metadata = {
+  title: 'Dla firm — zleć pracę Liderowi | Leaders of Teams',
+  description:
+    'Opisz potrzebę i zbieraj oferty, wybierz gotową usługę z jawną ceną albo zapytaj konkretnego Lidera. Poziom i oceny Liderów są zapracowane, nie kupione. Bez prowizji.',
+  alternates: { canonical: '/dla-firm' },
+};
 
 export const revalidate = 300;
 

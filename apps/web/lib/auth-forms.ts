@@ -113,7 +113,7 @@ export function useRejestracja() {
       });
       // Świeże konto trafia do kreatora, nie do pustego panelu — na pustym
       // rynku pierwsze „co teraz?" kosztuje nas użytkownika. Kreator jest
-      // w całości pomijalny (patrz app/start/wizard.tsx). Wyjątek (PL2): Firma,
+      // w całości pomijalny (patrz app/v17p6/start/kreator.tsx). Wyjątek (PL2): Firma,
       // która przyszła z formularza potrzeby, wraca do niego — kreator pytałby
       // o to, co już wiadomo.
       router.push(dalejZlecenie ? '/zlecenia/nowe' : '/start');

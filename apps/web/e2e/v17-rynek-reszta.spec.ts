@@ -124,7 +124,7 @@ async function sprawdz(e: Ekran, gosc: Page) {
   expect.soft(bledy, `${e.nazwa}: błędy JS`).toEqual([]);
 }
 
-test('Rynek — reszta: 11 ekranów V17 na prawdziwych danych, „off” przywraca dzisiejsze', async ({
+test('Rynek — reszta: 11 ekranów V17 na prawdziwych danych, „off” ich nie wyłącza', async ({
   browser,
 }) => {
   test.setTimeout(ZRZUTY ? 600_000 : 240_000);
@@ -297,9 +297,10 @@ test('Rynek — reszta: 11 ekranów V17 na prawdziwych danych, „off” przywra
 
   const bezFlagi = await (await browser.newContext()).newPage();
   for (const url of ['/dla-firm', `/firmy/${companyId}`, '/porownanie/oferteo', '/zlecenia/nowe']) {
-    // Od 01.12 nowe ekrany są domyślne — dzisiejsze przywraca tylko „off”.
-    await bezFlagi.goto(`${url}?wyglad=off`);
-    await expect(bezFlagi.locator('.v17'), url).toHaveCount(0);
+    // Stare widoki tych tras usunięto — „off” (także zapisane w ciasteczku) dalej pokazuje V17, nie 404.
+    const res = await bezFlagi.goto(`${url}?wyglad=off`);
+    expect(res?.status(), url).toBe(200);
+    await expect(bezFlagi.locator('.v17').first(), url).toBeVisible();
   }
   // Nieistniejące adresy dają 404, nie 200 (mina loading.tsx nad segmentem dynamicznym).
   const flaga = await (await browser.newContext()).newPage();

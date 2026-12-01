@@ -1,6 +1,6 @@
 'use client';
 
-// /firma/nowa (makieta p1b: firmaNowa). Wywołanie API — to samo, co w app/firma/nowa/page.tsx.
+// /firma/nowa (makieta p1b: firmaNowa). Wywołanie API — to samo, co w dawnym widoku.
 import { isValidNip } from '@lot/contracts';
 import { useRouter } from 'next/navigation';
 import { useRef, useState } from 'react';

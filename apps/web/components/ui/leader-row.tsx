@@ -5,7 +5,7 @@ import { LevelBadge } from '@/components/ui/level-badge';
 import { levelName } from '@/lib/levels';
 
 // Wiersz Lidera na listach (/liderzy i huby branżowe PL4) — jeden komponent
-// zamiast kopii; uzasadnienie jak przy OrderRow.
+// zamiast kopii.
 export interface LeaderRowData {
   id: string;
   displayName: string;

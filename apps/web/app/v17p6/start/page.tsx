@@ -6,7 +6,10 @@ import { serverApi } from '@/lib/server-api';
 
 import { Kreator } from './kreator';
 
-export { metadata } from '@/app/start/page';
+export const metadata = {
+  title: 'Zacznij tutaj — Leaders of Teams',
+  robots: { index: false, follow: false },
+};
 
 export default async function StartV17() {
   const me = await serverApi<{ user: { id: string } | null }>('/auth/me');

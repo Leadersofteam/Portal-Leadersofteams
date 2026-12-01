@@ -3,8 +3,8 @@ import { expect, test } from '@playwright/test';
 import { decydujWyglad } from '../lib/v17-routing';
 
 // Decyzja flagi wyglądu V17 (middleware). Web nie ma vitesta, a to czysta funkcja — Playwright
-// uruchamia ją bez przeglądarki i bez stacku. Pilnuje obietnicy: zaakceptowane ekrany domyślnie ON, „off” je
-// wyłącza, trasy bez makiety zostają w starym wyglądzie.
+// uruchamia ją bez przeglądarki i bez stacku. Pilnuje obietnicy: zaakceptowane ekrany są jedynym widokiem swoich
+// tras (także z „off” — stare usunięto), trasy bez wersji V17 zostają w starym wyglądzie.
 
 test.describe('flaga wyglądu V17', () => {
   test('P0: /feed bez flagi → v17', () => {
@@ -13,9 +13,9 @@ test.describe('flaga wyglądu V17', () => {
     expect(decydujWyglad('/profil/ola', null, undefined).rewrite).toBe(true);
   });
 
-  test('P0: ?wyglad=off i ciasteczko off wyłączają', () => {
-    expect(decydujWyglad('/feed', 'off', undefined)).toEqual({ rewrite: false, set: 'off' });
-    expect(decydujWyglad('/feed', null, 'off').rewrite).toBe(false);
+  test('P0: „off” nie wyłącza — parametr tylko zapisuje ciasteczko', () => {
+    expect(decydujWyglad('/feed', 'off', undefined)).toEqual({ rewrite: true, set: 'off' });
+    expect(decydujWyglad('/feed', null, 'off').rewrite).toBe(true);
   });
 
   test('P1: /zlecenia i /uslugi bez flagi → v17', () => {
@@ -24,9 +24,14 @@ test.describe('flaga wyglądu V17', () => {
     }
   });
 
-  test('P1: ?wyglad=off i ciasteczko off wyłączają', () => {
-    expect(decydujWyglad('/zlecenia', 'off', 'v17')).toEqual({ rewrite: false, set: 'off' });
-    expect(decydujWyglad('/uslugi/x', null, 'off').rewrite).toBe(false);
+  test('P1: „off” nie wyłącza', () => {
+    expect(decydujWyglad('/zlecenia', 'off', 'v17')).toEqual({ rewrite: true, set: 'off' });
+    expect(decydujWyglad('/uslugi/x', null, 'off').rewrite).toBe(true);
+  });
+
+  test('trasy ze starym widokiem: „off” zostawia stary i zapisuje ciasteczko', () => {
+    expect(decydujWyglad('/pytania', 'off', undefined)).toEqual({ rewrite: false, set: 'off' });
+    expect(decydujWyglad('/pytania', null, 'off')).toEqual({ rewrite: false });
   });
 
   const OPTIN = [
@@ -43,13 +48,12 @@ test.describe('flaga wyglądu V17', () => {
     '/dla-firm',
   ];
 
-  test('reszta P1: domyślnie ON (także ze starym ciasteczkiem), „off” wyłącza', () => {
+  test('reszta P1: V17 przy każdym ciasteczku i parametrze', () => {
     for (const p of OPTIN) {
-      for (const cookie of [undefined, 'v17', 'v17p6']) {
+      for (const cookie of [undefined, 'v17', 'v17p6', 'off']) {
         expect(decydujWyglad(p, null, cookie).rewrite, `${p} ${cookie}`).toBe(true);
       }
-      expect(decydujWyglad(p, null, 'off').rewrite, p).toBe(false);
-      expect(decydujWyglad(p, 'off', 'v17').rewrite, p).toBe(false);
+      expect(decydujWyglad(p, 'off', 'v17').rewrite, p).toBe(true);
     }
   });
 
@@ -88,19 +92,25 @@ const P6 = [
 ];
 
 test.describe('strony publiczne P6', () => {
-  test('adresy P6 domyślnie prowadzą na /v17p6; „off” wyłącza', () => {
+  test('adresy P6 prowadzą na /v17p6 także z „off”', () => {
     expect(decydujWyglad('/', null, undefined)).toEqual({ rewrite: true, cel: '/v17p6' });
     for (const p of P6.slice(1)) {
-      for (const cookie of [undefined, 'v17', 'v17p6']) {
+      for (const cookie of [undefined, 'v17', 'v17p6', 'off']) {
         expect(decydujWyglad(p, null, cookie).cel, `${p} ${cookie}`).toBe(`/v17p6${p}`);
       }
-      expect(decydujWyglad(p, null, 'off').rewrite, p).toBe(false);
     }
-    expect(decydujWyglad('/logowanie', 'off', 'v17p6')).toEqual({ rewrite: false, set: 'off' });
+    expect(decydujWyglad('/logowanie', 'off', 'v17p6')).toEqual({
+      rewrite: true,
+      cel: '/v17p6/logowanie',
+      set: 'off',
+    });
     expect(decydujWyglad('/liderzy', null, undefined).rewrite).toBe(false);
   });
 
-  test('bez flagi nowe ekrany; „off” przywraca stare', async ({ page: bezFlagi, browser }) => {
+  test('nowe ekrany bez flagi i z „off”; /pytania z „off” w starym', async ({
+    page: bezFlagi,
+    browser,
+  }) => {
     for (const p of ['/', '/logowanie', '/rejestracja', '/regulamin', '/nie-ma-takiej-strony']) {
       await bezFlagi.goto(p);
       await expect(bezFlagi.locator('.v17p'), p).toBeVisible();
@@ -109,8 +119,13 @@ test.describe('strony publiczne P6', () => {
     // Świeży kontekst: strony ISR mają stale-while-revalidate, więc przeglądarka raz pokazałaby kopię sprzed „off”.
     const page = await (await browser.newContext()).newPage();
     await page.goto('/?wyglad=off');
+    await expect(page.locator('.v17p')).toBeVisible();
+    // Ciasteczko „off” zostało — usunięte trasy dalej mają V17, a trasa ze starym widokiem stary.
+    expect((await page.goto('/feed'))?.status()).toBe(200);
+    await expect(page.locator('.v17').first()).toBeVisible();
+    await page.goto('/pytania?wyglad=off');
     await expect(page.locator('.site-header')).toBeVisible();
-    await expect(page.locator('.v17p')).toHaveCount(0);
+    await expect(page.locator('.v17')).toHaveCount(0);
   });
 
   test('telefon: menu i arkusz „Utwórz” mają styl i dają się zamknąć', async ({ page }) => {

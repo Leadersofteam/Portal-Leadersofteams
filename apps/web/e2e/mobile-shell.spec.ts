@@ -137,16 +137,17 @@ test.describe('PWA', () => {
   });
 });
 
-test.describe('tabele na telefonie', () => {
-  test('/drabinka pokazuje karty na 390 px, a tabelę na desktopie', async ({ page }) => {
-    await page.setViewportSize(MOBILE);
-    await page.goto('/drabinka?wyglad=off');
-    await expect(page.locator('.rung-cards')).toBeVisible();
-    await expect(page.locator('.table-wrap.desktop-only')).toBeHidden();
-
-    await page.setViewportSize(DESKTOP);
-    await expect(page.locator('.table-wrap.desktop-only')).toBeVisible();
-    await expect(page.locator('.rung-cards')).toBeHidden();
+test.describe('Drabinka na telefonie', () => {
+  test('/drabinka mieści siedem szczebli na 390 px i na desktopie', async ({ page }) => {
+    for (const viewport of [MOBILE, DESKTOP]) {
+      await page.setViewportSize(viewport);
+      await page.goto('/drabinka');
+      await expect(page.locator('.v17 .stopnie .stopien')).toHaveCount(7);
+      await expect(page.locator('.v17 .stopnie .stopien').first()).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+        viewport.width,
+      );
+    }
   });
 });
 

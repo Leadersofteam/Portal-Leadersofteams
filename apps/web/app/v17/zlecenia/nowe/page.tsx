@@ -1,6 +1,6 @@
 import Link from 'next/link';
 
-import type { ForLeader } from '@/app/zlecenia/nowe/new-order-form';
+import type { ForLeader } from '@/lib/szkic-zlecenia';
 import { Ico } from '@/components/v17/ico';
 import { Komunikat } from '@/components/v17/karty';
 import { Rama } from '@/components/v17/rama';

@@ -29,8 +29,8 @@ const BOT_UA = /bot|crawl|spider|slurp|facebookexternalhit|preview|monitor|curl|
 
 // Flaga wyglądu V17 — wszystkie zaakceptowane ekrany są DOMYŚLNIE WŁĄCZONE (ostatnie 01.12.2026). Reguły:
 // lib/v17-routing.ts (czysta funkcja, testowana w e2e/v17-routing.spec.ts). `?wyglad=off` zapisuje ciasteczko „off”
-// (rok) — stary wygląd jako awaryjne wyjście; `?wyglad=v17` zdejmuje opt-out. Wycofanie dla wszystkich = zmienić
-// warunek w decydujWyglad i przebudować web.
+// (rok) — działa już tylko na trasach, które mają jeszcze stary widok; `?wyglad=v17` zdejmuje opt-out. Wycofanie
+// ekranu z usuniętym starym widokiem = rollback obrazu web (skill portal-awaria), nie flaga.
 // DLACZEGO rewrite w middleware, a nie cookies() na stronach: odczyt cookies w page.tsx
 // uczyniłby dynamiczną /drabinkę nawet z wyłączoną flagą (mina PD1 — patrz lib/server-api.ts).
 const V17_FLAG = 'lot_wyglad';
@@ -47,7 +47,7 @@ export function middleware(request: NextRequest) {
   // klik w logo pokazywał zalogowanemu stronę z „Zaloguj się" w stopce,
   // co wyglądało jak wylogowanie, choć sesja żyła.
   //
-  // DLACZEGO tu, a nie w `app/page.tsx`: odczyt cookies na stronie zabiłby
+  // DLACZEGO tu, a nie na stronie głównej (`app/v17p6/page.tsx`): odczyt cookies na stronie zabiłby
   // prerender landingu (PD1 zmierzył koszt — patrz `lib/server-api.ts`).
   // Sprawdzamy OBECNOŚĆ cookie, nie ważność — walidacja wymagałaby Redisa,
   // a martwy cookie i tak kończy w /panel → redirect('/logowanie'), bez pętli

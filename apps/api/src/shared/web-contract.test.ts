@@ -85,7 +85,7 @@ function normalizeApiPath(path: string): string {
 
 // Zbieramy WSZYSTKIE literały zaczynające się od `/`, a nie tylko argumenty
 // `apiFetch`/`serverApi`. Powód jest sprawdzony w kodzie, nie teoretyczny:
-// `app/zlecenia/[id]/page.tsx` podaje ścieżkę PROPSEM (`<ActionButton path={…}>`),
+// `app/v17/zlecenia/[id]/page.tsx` podaje ścieżkę PROPSEM (`<ActionButton path={…}>`),
 // więc szukanie po nazwie funkcji przegapiłoby cały cykl życia zlecenia —
 // osiem tras, które w interfejsie są klikalnymi przyciskami.
 const STRING_LITERAL_RE = /(['"`])(\/[^'"`\n]*)\1/g;
@@ -124,6 +124,11 @@ const EXCEPTIONS = new Map<string, string>([
     'POST /analytics/hit',
     'Woła middleware Next surowym fetch-em pod `${apiUrl}/api/v1/analytics/hit` — ' +
       'nie przez apiFetch i nie literałem zaczynającym się od `/`.',
+  ],
+  [
+    'GET /listings/tags/popular',
+    'BRAK w V17, nie martwa trasa: chipy popularnych tagów miał tylko stary katalog /uslugi (usunięty ' +
+      '01.12; V17 obsługuje `?tag=`, chipów makieta nie ma). Zdjąć wyjątek, gdy chipy wrócą z makietą.',
   ],
   // PATCH /listings/:x zdjęte z wyjątków 2026-08-21 (PD3): edycja usługi ma UI
   // (/uslugi/[slug]/edytuj + „Edytuj" w panelu) — strażnik znowu pilnuje trasy.
@@ -179,14 +184,16 @@ describe('analityka nadąża za stronami', () => {
   // Biała lista `KNOWN_PATHS` była za kodem o dwa sprinty: siedem istniejących
   // stron wpadało do wiadra `/inne`, w tym `/reset-hasla` — czyli dokładnie ten
   // sygnał, którego szukamy przy pierwszej mili.
-  const pages = walk(join(WEB_DIR, 'app'))
+  const files = walk(join(WEB_DIR, 'app'))
     .filter((f) => f.endsWith(`${sep}page.tsx`))
     .map((f) => f.slice(join(WEB_DIR, 'app').length + 1, -'/page.tsx'.length))
-    // Grupy tras `(lista)` nie są częścią adresu. `/v17/*` i `/v17p6/*` to wersje ekranów za flagą wyglądu:
-    // middleware robi rewrite, więc analityka liczy ORYGINALNY adres (/feed, /drabinka, /profil/…).
-    .filter((route) => !/^v17(p6)?(\/|$)/.test(route))
+    // Grupy tras `(lista)` nie są częścią adresu. `/v17/*` i `/v17p6/*` to drzewa pod rewrite'em middleware:
+    // analityka liczy ORYGINALNY adres, więc obcinamy przedrostek. Pomijać ich nie wolno — dla większości
+    // tras to od 01.12 JEDYNE pliki page.tsx.
+    .map((route) => route.replace(/^v17(p6)?(\/|$)/, ''))
     .map((route) => route.replace(/(^|\/)\([^)]+\)(?=\/|$)/g, '').replace(/^\//, ''))
     .map((route) => (route === 'page.tsx' || route === '' ? '/' : `/${route}`));
+  const pages = [...new Set(files)];
 
   it('znaleziono strony', () => {
     expect(pages.length).toBeGreaterThan(30);

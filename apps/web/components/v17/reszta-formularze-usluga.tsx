@@ -1,14 +1,14 @@
 'use client';
 
 // /uslugi/nowa i /uslugi/[slug]/edytuj (makieta p1b: formUslugi). Payload i wywołania API — te same,
-// co w app/uslugi/listing-form.tsx, razem z ponowieniem publikacji zapisanego szkicu.
+// co w dawnym formularzu, razem z ponowieniem publikacji zapisanego szkicu.
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 
-import type { ListingInitial } from '@/app/uslugi/listing-form';
 import { ApiRequestError, apiFetch } from '@/lib/api';
+import type { ListingInitial } from '@/lib/usluga-formularz';
 
 import { Info, Pole } from './formy';
 import { Ico } from './ico';

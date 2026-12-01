@@ -1,3 +1,5 @@
+import { SITE_URL } from '@/lib/site';
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
@@ -9,11 +11,31 @@ import { RamaPubliczna } from '@/components/v17/reszta-publiczne-rama';
 import { hubBreadcrumbs } from '@/lib/hub';
 import { POROWNANIA, porownanie } from '@/lib/porownania';
 
-export { generateMetadata, generateStaticParams } from '@/app/porownanie/[slug]/page';
-
 // Literał: Next czyta konfigurację segmentu statycznie.
 export const revalidate = 3600;
 export const dynamicParams = false;
+
+export function generateStaticParams() {
+  return POROWNANIA.map((p) => ({ slug: p.slug }));
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const p = porownanie(slug);
+  if (!p) return { title: 'Porównanie' };
+  const title = `${p.name} a Leaders of Teams — kiedy które? | Leaders of Teams`;
+  const description = `Uczciwe porównanie: kiedy lepszy jest ${p.name}, a kiedy Leaders of Teams — marketplace B2B, w którym status Lidera trzeba zapracować.`;
+  return {
+    title,
+    description,
+    alternates: { canonical: `/porownanie/${slug}` },
+    openGraph: { title, description, url: `${SITE_URL}/porownanie/${slug}` },
+  };
+}
 
 function Kolumna({ tytul, punkty, my }: { tytul: string; punkty: string[]; my: boolean }) {
   const ikona: IcoName = my ? 'check-circle' : 'arrow-bend-up-right';

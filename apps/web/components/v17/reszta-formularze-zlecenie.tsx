@@ -1,13 +1,13 @@
 'use client';
 
 // /zlecenia/nowe (makieta p1b: zlecenieNowe). Wywołania API i szkic gościa — te same, co w
-// app/zlecenia/nowe/new-order-form.tsx; zmienia się tylko układ (kroki, podgląd, błędy przy polach).
+// dawnym formularzu; zmienił się tylko układ (kroki, podgląd, błędy przy polach).
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties, FormEvent } from 'react';
 
-import { DRAFT_KEY, type ForLeader } from '@/app/zlecenia/nowe/new-order-form';
+import { DRAFT_KEY, type ForLeader } from '@/lib/szkic-zlecenia';
 import { ApiRequestError, apiFetch } from '@/lib/api';
 import { LEVEL_NAMES } from '@/lib/levels';
 import { nf4 } from '@/lib/v17';

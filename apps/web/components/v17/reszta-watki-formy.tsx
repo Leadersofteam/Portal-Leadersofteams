@@ -1,6 +1,6 @@
 'use client';
 
-// Formularze wątków V17. Te same wywołania API co dzisiejsze reply-form.tsx / thread-actions.tsx.
+// Formularze wątków V17. Te same wywołania API co w dawnych widokach wątków.
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import type { FormEvent } from 'react';

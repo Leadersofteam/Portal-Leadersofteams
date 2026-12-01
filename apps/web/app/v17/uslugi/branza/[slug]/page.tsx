@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
@@ -8,13 +9,12 @@ import { Komunikat } from '@/components/v17/karty';
 import { Stopka } from '@/components/v17/rama';
 import { PasekBranz, UslugiBranzy } from '@/components/v17/reszta-publiczne-listy';
 import { RamaPubliczna } from '@/components/v17/reszta-publiczne-rama';
-import { hubBreadcrumbs, hubItemList } from '@/lib/hub';
+import { hubBreadcrumbs, hubItemList, hubMetadata, loadIndustries } from '@/lib/hub';
 import type { Industry } from '@/lib/hub';
 import { industryCopy } from '@/lib/industries-copy';
 import { publicApi } from '@/lib/server-api';
 
 // Te same metadane i parametry statyczne co w dzisiejszym hubie — adres i SEO nie zależą od wyglądu.
-export { generateMetadata } from '@/app/uslugi/branza/[slug]/page';
 
 // Literał: Next czyta konfigurację segmentu statycznie.
 export const revalidate = 300;
@@ -24,6 +24,21 @@ export const dynamicParams = true;
 // z pamięci podręcznej — cały build padał. Huby powstają na żądanie i dalej są w ISR.
 export function generateStaticParams(): Array<{ slug: string }> {
   return [];
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const industry = (await loadIndustries()).find((i) => i.slug === slug);
+  const name = industry?.name ?? 'Branża';
+  return hubMetadata({
+    title: `Usługi: ${name} — Liderzy z zapracowanym poziomem | Leaders of Teams`,
+    description: industryCopy(slug).uslugi,
+    path: `/uslugi/branza/${slug}`,
+  });
 }
 
 const PORCJA = 24;
