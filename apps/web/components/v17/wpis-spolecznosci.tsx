@@ -18,7 +18,7 @@ const awatar = (a: Aktor) => (a.avatarFileId ? `/api/v1/files/${a.avatarFileId}/
 const profil = (a: Aktor) => (a.handle ? `/profil/${a.handle}` : null);
 
 // Miniatura w strumieniu, pełny wariant po kliknięciu (na sieci komórkowej nie pobieramy czterech dużych obrazów).
-function Zdjecia({ pliki, autor }: { pliki: string[]; autor: string }) {
+export function Zdjecia({ pliki, autor }: { pliki: string[]; autor: string }) {
   const lista = pliki.slice(0, 4);
   return (
     <div className="zdjecia" data-ile={lista.length}>

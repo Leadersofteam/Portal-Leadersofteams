@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 
-import { decydujWyglad } from '@/lib/v17-routing';
+import { decydujWyglad, NAGLOWEK_P2 } from '@/lib/v17-routing';
 import type { WygladFlaga } from '@/lib/v17-routing';
 
 // Zliczanie odsłon (S12) — 0 zł, bez cookies, bez skryptu w przeglądarce.
@@ -29,7 +29,7 @@ const BOT_UA = /bot|crawl|spider|slurp|facebookexternalhit|preview|monitor|curl|
 
 // Flaga wyglądu V17 — wszystkie zaakceptowane ekrany są DOMYŚLNIE WŁĄCZONE (ostatnie 01.12.2026). Reguły:
 // lib/v17-routing.ts (czysta funkcja, testowana w e2e/v17-routing.spec.ts). `?wyglad=off` zapisuje ciasteczko „off”
-// (rok) — stary wygląd jako awaryjne wyjście; `?wyglad=v17` zdejmuje opt-out. Wycofanie dla wszystkich = zmienić
+// (rok) — stary wygląd jako awaryjne wyjście; `?wyglad=v17` zdejmuje opt-out, `?wyglad=v17p2` włącza paczkę P2. Wycofanie dla wszystkich = zmienić
 // warunek w decydujWyglad i przebudować web.
 // DLACZEGO rewrite w middleware, a nie cookies() na stronach: odczyt cookies w page.tsx
 // uczyniłby dynamiczną /drabinkę nawet z wyłączoną flagą (mina PD1 — patrz lib/server-api.ts).
@@ -84,11 +84,18 @@ export function middleware(request: NextRequest) {
     request.nextUrl.searchParams.get('wyglad'),
     request.cookies.get(V17_FLAG)?.value,
   );
+  // Opt-in P2 jedzie do strony nagłówkiem żądania: przy pierwszym `?wyglad=v17p2` ciasteczka jeszcze nie ma.
+  // Nagłówek od klienta zawsze usuwamy — o paczce decyduje wyłącznie middleware.
+  const naglowki = new Headers(request.headers);
+  naglowki.delete(NAGLOWEK_P2);
+  if (decyzja.p2) naglowki.set(NAGLOWEK_P2, '1');
+  const opcje = { request: { headers: naglowki } };
   const response = decyzja.rewrite
     ? NextResponse.rewrite(
         new URL(`${decyzja.cel ?? `/v17${path}`}${request.nextUrl.search}`, request.url),
+        opcje,
       )
-    : NextResponse.next();
+    : NextResponse.next(opcje);
   withFlagCookie(response, decyzja.set);
 
   const userAgent = request.headers.get('user-agent') ?? '';

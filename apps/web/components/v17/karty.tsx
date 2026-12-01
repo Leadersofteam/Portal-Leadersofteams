@@ -186,14 +186,26 @@ export function KartaZlecen({
 }
 
 /** Tematy jako NAWIGACJA (ADR-010) — kolejność z API nie przesądza o kolejności treści. */
-export function KartaTematow({ tematy }: { tematy: Array<{ name: string; slug: string }> }) {
+export function KartaTematow({
+  tematy,
+  akt,
+}: {
+  tematy: Array<{ name: string; slug: string }>;
+  /** Strona tematu: ten temat jest zaznaczony. */
+  akt?: string;
+}) {
   if (tematy.length === 0) return null;
   return (
     <section className="tematy" aria-labelledby="kt">
       <h2 id="kt">Tematy</h2>
       <div className="chipy">
         {tematy.map((t) => (
-          <Link key={t.slug} className="chip" href={`/tematy/${t.slug}`}>
+          <Link
+            key={t.slug}
+            className="chip"
+            href={`/tematy/${t.slug}`}
+            aria-current={t.slug === akt ? 'page' : undefined}
+          >
             # {t.name}
           </Link>
         ))}

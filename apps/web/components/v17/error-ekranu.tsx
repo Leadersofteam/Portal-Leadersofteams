@@ -17,7 +17,7 @@ export function przywrocMotyw() {
     const light =
       t === 'light' || (t === 'system' && matchMedia('(prefers-color-scheme: light)').matches);
     if (light) document.documentElement.dataset.theme = 'light';
-    if (/(?:^|; )lot_wyglad=v17(?:p6)?(?:;|$)/.test(document.cookie))
+    if (/(?:^|; )lot_wyglad=v17(?:p6|p2)?(?:;|$)/.test(document.cookie))
       document.documentElement.dataset.wyglad = 'v17';
   } catch {
     /* brak dostępu do storage: zostaje motyw domyślny */

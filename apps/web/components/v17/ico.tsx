@@ -90,6 +90,16 @@ import {
   SquaresFour,
   Warning,
   EnvelopeSimple,
+  Flag,
+  DoorOpen,
+  LockKey,
+  PushPin,
+  Quotes,
+  EyeSlash,
+  Prohibit,
+  ChatTeardrop,
+  ArrowSquareOut,
+  Hash,
 } from '@phosphor-icons/react/dist/ssr';
 import type { Icon } from '@phosphor-icons/react/dist/lib/types';
 
@@ -181,6 +191,16 @@ const MAP = {
   'squares-four': SquaresFour,
   warning: Warning,
   'envelope-simple': EnvelopeSimple,
+  flag: Flag,
+  'door-open': DoorOpen,
+  'lock-key': LockKey,
+  'push-pin': PushPin,
+  quotes: Quotes,
+  'eye-slash': EyeSlash,
+  prohibit: Prohibit,
+  'chat-teardrop': ChatTeardrop,
+  'arrow-square-out': ArrowSquareOut,
+  hash: Hash,
 } as const satisfies Record<string, Icon>;
 
 export type IcoName = keyof typeof MAP;
