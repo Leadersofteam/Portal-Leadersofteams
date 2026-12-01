@@ -1,38 +1,22 @@
-# Portal LOT — następna sesja (jeden ekran)
+# Portal LOT — następna sesja (brief po MAKIETA-P3, 01.12 wieczór)
 
-## Stan (zmierzony 01.12 ~22:05 UTC, Lider)
-
-- Prod web z `5caa4fa`: **P0, P1, P5/P6 i P2 w V17 dla wszystkich**. Stare widoki P0/P1/P5/P6 usunięte (`5224ead`), `?wyglad=off`
-  działa już tylko na P2–P4 i offline. Powrót: `portal-web:przed-1201-2145`. Healthz ok, wszystkie kontenery healthy, konta testowe 0.
-- `feat/v17-portal` = `234eb6f`, wypchnięta, +192 vs main, brak z main: 0. Sesje dnia scalone i zamknięte.
-- Zostały paczki **P3** (moje/panel) i **P4** (szukaj, moderacja) — bez makiet.
+## Stan (zmierzony)
+Makieta P3 „moje” gotowa: `docs/redesign-propozycje/v17/pro/` (`moje.{js,css}`, `panel*.html`, `powiadomienia.html`, `weryfikacja.html`; `firma-nowa.html` z P1 bez zmian).
+Zrzuty `audyt/zrzuty/v17-p3-*` (390/1512 oba motywy, 2560 i 3440 jasny; stany jasny 390). Harness: scrollWidth=390, 0 celów <44 px. `recenzent-wygladu`: runda 2 bez P1.
+Gałąź `claude/v17-p3-makieta-532dce`, commit 3f5db2c, wypchnięta. Apps/ nietknięte; nic nie wdrożone.
 
 ## Zadania w kolejności
-
-1. Odstępstwa P2 (`docs/PROGRAM-V17-PORTAL.md`, wiersze P2 „czeka”, 9 + 3 nowe) — lista ze zrzutami do Macieja, jedno pytanie o „Akceptuję”.
-   Po akceptacji: usunąć stare widoki P2 (`app/{pytania,watki,wpisy,grupy,tematy}`) jak `5224ead` — trasy `opengraph-image` zostają.
-2. Makieta P3 moje/panel (sesja Sonnet) → `recenzent-wygladu` → zrzuty do Macieja → akceptacja → kod za osobnym opt-inem.
-3. Makieta P4 szukaj i moderacja — ta sama procedura (może iść równolegle z P3, jedna buduje).
-4. Decyzje z audytu P2: „Opuść grupę” jako przycisk tekstowy; „Dołącz” pod pytaniem wątku; „Inne tematy” tylko przy >1 temacie;
-   sieć tła pod nawigacją przy 2560 (`tlo-siec.tsx`). Sporadyczny React #418 na `/oferty/[id]`.
+1. Lider: pokazać Maciejowi 2–4 pary (1512 jasny + 390): `v17-p3-panel`, `v17-p3-panel-firma`, `v17-p3-panel-konto-usun`, `v17-p3-powiadomienia`; jedno pytanie „Akceptuję P3?” razem z 7 odstępstwami z README (sekcja „P3 moje”).
+2. Po akceptacji: wiersz w `docs/PROGRAM-V17-PORTAL.md` (cytat + data), potem kod za osobnym opt-inem; `zgodnosc-makiety` w 4 parach.
+3. P4 (makieta szukaj i moderacja) — osobna sesja; „brak uprawnień” dla `/panel/moderacja|analityka|uzytkownicy` rozstrzyga ona.
 
 ## Czego nie robić
-
-- **Limit kontekstu 30 %** (Maciej 01.12): po przekroczeniu commit, push, brief ≤ 10 linii, świeża sesja. Wpisuj w każdy prompt sesji.
-- **Skill `portal-zamkniecie-sesji` na koniec KAŻDEJ sesji, bez wyjątku** (Maciej 01.12) — także sesje-dzieci; Lider scala briefy.
-- Nie koduj ekranu bez zaakceptowanej makiety; nowa paczka = osobny opt-in, nie dopisek do domyślnych list.
-- e2e nie puszczaj przy PSI cpu > 60 % (01.12: 23 fałszywe czerwone). Bramki po jednej — kolejka „budowa” bez docker build to „lekkie”.
-- Wdrażając z worktree podlinkuj `infra/.env`, `.env.prod`, `prod.override.yml` (MINY 01.12). `next/font` potrafi paść przy budowie — nie ponawiaj w pętli.
-- Nowy `fetch` SSR tylko przez `serverApi`/`naglowkiApi()`. `loading.tsx` nigdy nad `[id]`/`[slug]`/`[handle]`. Nie wdrażaj `main` wprost.
+- Nie kodować P3 przed „Akceptuję”. Limit kontekstu 30 %. Skill zamknięcia na koniec każdej sesji.
+- Zrzuty tylko przez `/root/scripts/vps-kolejka.sh zrzuty --` (kolejka 1 slot: czekanie ~15 min jest normalne).
 
 ## Czeka na właściciela
-
-- „Akceptuję” odstępstw P2; tytuł wątku `cmt4y7ldl001hpr013hksaq1n` urwany na 120 znakach (poprawka danych = zgoda).
-- Reguły punktów: zmiana uznanej odpowiedzi nie cofa +50 (`community/service.ts:159`); głos +10 za odpowiedź. D5 Search Console.
-- Gałęzie poza czubkiem: `claude/agitated-rubin-da3bd4`, `v17-portal-tozsamosc`, `claude/focused-shirley-01366f` — zamknąć?
-  Wchłonięte do usunięcia na GitHubie: lista ze `stan-galezi.sh`.
+- „Akceptuję P3” + odstępstwa 1–7 (README). Odstępstwo 5: potwierdzenie usunięcia konta wpisaniem e-maila — sprawdzić, czy API tego wymaga.
+- Niezweryfikowane: lista „działań” dziś nie istnieje jako jedno zapytanie (wiersze z powiadomień/szkiców/ofert); progi Drabinki z `ladder/rules.ts` niezestawione z fikturą.
 
 ## Prompt startowy
-
-Jesteś Liderem dnia Portalu LOT (Opus, /docker/portal-staging, feat/v17-portal). Skille portal-lider-dnia i portal-v17-design.
-Zacznij od pomiaru i punktu 1: odstępstwa P2 do akceptacji Macieja, potem makiety P3/P4 w sesjach Sonnet. Limit kontekstu 30 %, na koniec portal-zamkniecie-sesji.
+Repo /docker/portal-staging, gałąź feat/v17-portal po scaleniu `claude/v17-p3-makieta-532dce`. Cel: akceptacja makiety P3 i wiersz w PROGRAM-V17-PORTAL; punkt 1 briefu.
