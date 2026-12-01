@@ -502,6 +502,14 @@ które zrobiłoby z niego kontener przewijania. Zmieniając rozmiar kanwy, zmier
 - 01.12: zmiana etykiet w nowym wyglądzie łamie e2e po cichu, gdy wzorzec jest za szeroki (`/zlecenia\/[a-z0-9]+$/`
   pasował do `/zlecenia/nowe`). Zawężaj wzorce adresów i przy każdej zmianie etykiety grepuj `apps/web/e2e`.
 
+## Budowa i routing (01.12)
+
+- `next/font` `TypeError: Cannot read properties of null (reading '1')` przy budowie = chwilowa odpowiedź Google Fonts, nie kod.
+  01.12 padły tak 3 budowy z rzędu (bramka + obie próby `wdroz.sh`), czwarta i piąta przeszły. Po porażce `wdroz.sh` prod stoi
+  na starym obrazie; sprawdź to `curl`-em, zanim ponowisz.
+- `skipTrailingSlashRedirect` (socket.io): middleware widzi `/regulamin/`. Wzorce tras `^…$` muszą dostać ścieżkę bez ukośnika,
+  inaczej trasa bez starej strony daje 404.
+
 ## Limit API a SSR i proxy (01.12)
 
 - Każdy `fetch` z serwera Next do `API_INTERNAL_URL` MUSI nieść `x-forwarded-for` klienta (`naglowkiApi()` w `lib/server-api.ts`,

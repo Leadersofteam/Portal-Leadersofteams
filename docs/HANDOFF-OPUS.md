@@ -1,5 +1,13 @@
 # Handoff dla Claude Code — stan projektu i plan sprintów
 
+> **🟢 2026-12-01 ~17:59 UTC — stare widoki tras P0, P1 i P5/P6 USUNIĘTE, na prodzie (kod `5224ead`, tylko web, bez migracji).**
+> 39 plików; `?wyglad=off` działa już tylko tam, gdzie stary widok żyje (P2–P4, `/offline`). Wycofanie usuniętego ekranu =
+> rollback obrazu: `portal-web:przed-1201-1749`. Recenzent znalazł i naprawiliśmy przed wdrożeniem: `/regulamin/` itp. dawałyby 404.
+> Bramka: API 260/260, e2e 64/64 (pierwszy przebieg i pierwsze wdrożenie padły na `next/font`, patrz MINY). Prod: `/feed?wyglad=off`
+> V17, `/pytania?wyglad=off` stary, adresy z ukośnikiem 200, `og:image` profilu, usługi i zlecenia 200, healthz ok.
+> **Zastane, nienaprawione:** w V17 `/uslugi` brak chipów popularnych tagów (wyjątek w `web-contract.test.ts`); `/porownanie/*`
+> bez `og:image`; martwe style starych widoków w CSS; `/feed#composer` w V17 nie sprawdzony.
+
 > **🟢 2026-12-01 ~17:08 UTC — V17 P2 społeczność NA PRODZIE ZA OPT-INEM `?wyglad=v17p2` (`bb39435`, tylko web, bez migracji).**
 > 9 tras (pytania, wątek, wpis, grupy, nowa grupa, grupa, pytania grupy, wpis w grupie, temat) + dwa wiersze strumienia tylko przy fladze.
 > `zgodnosc-makiety` ZGODNY dla 7 ekranów; strumień: kolor monogramu grupy z nazwy (wiersz „czeka”). `recenzent-wygladu` bez P1.

@@ -9,6 +9,9 @@
 - Zaakceptowane 01.12: odstępstwa P0 (poza wierszem 109 → forma w P2), makieta P2 społeczność („Akceptuję P2”, 15 różnic w
   `docs/redesign-propozycje/v17/pro/README.md` § P2). Persona Konrad Jaworowski — wpisy zostają.
 
+- 01.12 ~18:00 UTC: web z `5224ead` (usunięte stare widoki; powrót `portal-web:przed-1201-1749`), e2e 64/64. To nadpisuje
+  niżej „`?wyglad=off` = stary wygląd” dla tras P0, P1, P5/P6.
+
 ## Zadania w kolejności
 
 Każdy ekran: 390, 1512, 2560 i **3440×1440**; sędziowie oglądają też widok zalogowanego i ciemny motyw.
@@ -17,7 +20,8 @@ Każdy ekran: 390, 1512, 2560 i **3440×1440**; sędziowie oglądają też widok
    strumienia `ANSWER_ACCEPTED`/`POST_PUBLISHED`) wg makiety `spolecznosc.{css,js}` — sesja Sonnet, za OSOBNYM opt-inem w
    `lib/v17-routing.ts`/`decydujWyglad` → `zgodnosc-makiety` 4 pary → `bramka-pelna.sh` → `wdroz.sh`. ADR-004: rozszerz
    `social/antimlm.integration.test.ts`, jeśli dochodzi akcja społeczna. „Dla wszystkich” dopiero po „tak” Macieja.
-2. Usunąć stare widoki tras już w V17 (P0, P1, P5/P6) — odblokowane akceptacją 01.12; osobny krok, z testami `?wyglad=off`.
+2. ZROBIONE 01.12 (`5224ead`, na prodzie): stare widoki P0, P1, P5/P6 usunięte, `?wyglad=off` działa tylko na P2–P4 i offline.
+   Zostało do decyzji: chipy popularnych tagów w V17 `/uslugi` (makieta), martwe style w CSS, `/feed#composer`.
 3. Potem P3 moje/panel, P4 szukaj i moderacja (makieta → akceptacja → kod).
 4. Sporadyczny React #418 na `/oferty/[id]` (test zapisuje HTML przy wystąpieniu). P2 sędziów z 26.11 (BRIEF w HANDOFF).
 
