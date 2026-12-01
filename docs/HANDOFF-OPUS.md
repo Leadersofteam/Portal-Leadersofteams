@@ -1,5 +1,18 @@
 # Handoff dla Claude Code — stan projektu i plan sprintów
 
+> **🟢 2026-12-01 ~12:20 UTC — limit API per adres klienta także dla SSR (`1f025ff`, web+api na prodzie z `ef512a3`); P0 i P2 zaakceptowane.**
+> **Zastany błąd:** render SSR (`serverApi`/`serverApiStatus`) i `/analytics/hit` z middleware szły do API bez `X-Forwarded-For` —
+> wszyscy goście dzielili jeden kubeł 300/min (i 120/min odsłon) pod adresem kontenera web `172.18.0.6` (logi prod). Web przekazuje
+> teraz nagłówek od Traefika; API `trustProxy: ['loopback','uniquelocal']` zamiast `true` (bierze adres dopisany przez Traefika,
+> nie lewy wpis klienta). Sonda: Traefik i tak nadpisuje podrobiony XFF. Po wdrożeniu: SSR w logach z adresem klienta; 12 logowań
+> z różnymi podrobionymi XFF → 10×401, 2×429. Z adresu web zostaje tylko ISR `publicApi` (odświeżenie co 5 min — celowo).
+> Bramka API 260/260 (3 nowe testy limitera), e2e 55. Powrót: `portal-web:przed-1201-1210`, `portal-api:przed-1201-1210`.
+> **Decyzje Macieja 01.12:** odstępstwa P0 — „Akceptuję poza 2 brakami” (brak wpisu w grupie i uznanej odpowiedzi w strumieniu
+> NIE przyjęty → forma w makiecie P2); wpisy persony Konrad Jaworowski — „Zostają”; makieta P2 społeczność — „Akceptuję P2”
+> (scalona `40af1bf`, 15 różnic wobec dzisiejszych ekranów w README makiety).
+> **Zastana dziura w punktach (czeka na Macieja):** zmiana uznanej odpowiedzi nie cofa +50 za poprzednią
+> (`community/service.ts:159` → nowe `ANSWER_ACCEPTED`, brak `REVERSED`). Prod: 2 uznania, żaden wątek z dwoma.
+
 > **🟢 2026-12-01 ~10:20 UTC — strona główna, logowanie, stany (P6+P5) i reszta Rynku DLA WSZYSTKICH (`9deac76`, web).**
 > Maciej: „Tak, włącz oba”. `?wyglad=off` przywraca stary wygląd; dawne `?wyglad=v17`/`v17p6` znaczą to samo co brak flagi.
 > 404 i błąd bez przełącznika w przeglądarce. Przed włączeniem porównanie SEO starych i nowych ekranów (title, canonical,

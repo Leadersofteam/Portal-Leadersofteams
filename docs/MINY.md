@@ -501,3 +501,11 @@ które zrobiłoby z niego kontener przewijania. Zmieniając rozmiar kanwy, zmier
   powtarzalne trzymaj w repo (`infra/skrypty/`), a wynik czytaj z linii `WYNIK:`, nie z kodu wyjścia kolejki.
 - 01.12: zmiana etykiet w nowym wyglądzie łamie e2e po cichu, gdy wzorzec jest za szeroki (`/zlecenia\/[a-z0-9]+$/`
   pasował do `/zlecenia/nowe`). Zawężaj wzorce adresów i przy każdej zmianie etykiety grepuj `apps/web/e2e`.
+
+## Limit API a SSR i proxy (01.12)
+
+- Każdy `fetch` z serwera Next do `API_INTERNAL_URL` MUSI nieść `x-forwarded-for` klienta (`naglowkiApi()` w `lib/server-api.ts`,
+  middleware). Bez tego API liczy wszystkich gości jako kontener web i wspólny limit 300/min pada przy małym ruchu.
+- `trustProxy: true` w Fastify bierze skrajny LEWY wpis XFF — ten, który podaje klient. Ufamy tylko sieciom prywatnym.
+- Sonda limitu logowania z VPS blokuje logowanie z adresu VPS na minutę (harness zrzutów zalogowanych).
+
