@@ -54,7 +54,7 @@
     let glowne = '', rob = '';
     if (STAN === 'pusty') {
       rob = sek('d1', 'Do zrobienia', '', 'Nic teraz nie czeka na Twoją reakcję. Gdy ktoś odpowie na zlecenie, zapyta o usługę albo oceni pracę, zobaczysz to tutaj.') +
-        sek('d2', 'Jeśli chcesz coś zacząć', w('chats-circle', 'Zadaj pytanie w swojej grupie', 'Uznana odpowiedź jest jedynym sposobem na punkty społeczności', '', 'Pytania', { h: link('pytania') }) + w('clipboard-text', 'Zobacz otwarte zlecenia w swojej branży', 'Instalacje sanitarne · 14 otwartych', '', 'Zlecenia', { h: link('zlecenia') }), '');
+        sek('d2', 'Jeśli chcesz coś zacząć', w('chats-circle', 'Zadaj pytanie w swojej grupie', 'Punkt społeczności daje uznana odpowiedź (do +50) albo głos „Doceniam” członka grupy (do +10)', '', 'Pytania', { h: link('pytania') }) + w('clipboard-text', 'Zobacz otwarte zlecenia w swojej branży', 'Instalacje sanitarne · 14 otwartych', '', 'Zlecenia', { h: link('zlecenia') }), '');
     } else if (rola === 'nowy') {
       const k = (z, t, p, cta, h) => `<li class="mj-w"><span class="mj-ik" style="${z ? 'color:var(--success)' : ''}">${I(z ? 'check-circle' : 'circle-dashed')}</span><div class="mj-t"><b>${t}</b><small>${p}</small></div><div class="mj-p">${z ? '<span class="mj-st ok mj-t"><small>Zrobione</small></span>' : `<a class="btn obrys" href="${h}">${cta}</a>`}</div></li>`;
       rob = sek('d1', 'Trzy kroki na start', k(false, 'Uzupełnij profil Lidera', 'Branża i jedno zdanie o tym, w czym jesteś dobry', 'Uzupełnij', link('panel-profil', 'nowy')) + k(false, 'Opublikuj pierwszą usługę', 'Pakiety i widełki — Firmy szukają konkretów', 'Dodaj usługę', link('usluga-nowa')) + k(false, 'Zdobądź pierwszy szczebel', 'Zrealizowane zlecenie albo uznana odpowiedź w pytaniach grupy', 'Grupy', link('grupy')), '', `<button class="mj-link" type="button">Ukryj listę</button>`) +
@@ -73,7 +73,9 @@
       glowne = sek('d2', 'W toku', w('paper-plane-tilt', 'Oferty czekające na decyzję', '2 złożone · ostatnia: „Remont kotłowni w pensjonacie”', '', 'Moje oferty', { h: link('panel-oferty', STAN) }) + w('storefront', 'Usługi', '2 opublikowane · 1 szkic · 1 zapytanie bez odpowiedzi', '', 'Moje usługi', { h: link('panel-uslugi', STAN) }) + w('bookmark-simple', 'Zapisane', 'Wpisy i pytania, do których chcesz wrócić', '', 'Otwórz', { h: link('panel-zapisane', STAN) }), '');
     }
     const mod = staff ? sek('dm', 'Moderacja', w('shield-check', '5 otwartych spraw czeka na decyzję', 'Zgłoszenia treści i użytkowników', 'od 3 dni', 'Przejdź do moderacji', { pilne: true, h: 'moderacja.html' }) + (rola === 'admin' ? w('users-three', 'Użytkownicy i role', 'Zmiana roli, blokady, historia', '', 'Użytkownicy', { h: 'uzytkownicy.html' }) + w('chart-line', 'Ruch z ostatnich 14 dni', 'Dla zespołu, nie dla użytkowników; liczby zbiorcze bez imion', '', 'Ruch', { h: 'analityka.html' }) : ''), '') : '';
-    strona('panel', 'Dziś', powit + weryf + mod + rob + glowne, { bok: firma ? bokFirmy : bokLidera(), lista });
+    const drab = rola === 'lider' || staff ? `<div class="mj-tel"><a class="pasek-drabinki" href="${link('drabinka')}">${aw(P.ola, 40, true)}<span class="t"><b>Specjalista · 770 pkt</b><small>730 do „Ekspert” · +150 dojrzewa</small></span>${I('caret-right')}</a></div>` : '';
+    const stronaTel = firma ? `<div class="mj-tel">${sek('dt', 'Twoja firma', w('buildings', 'Hotel Nad Zatoką', 'Hotelarstwo · Sopot', '', 'Profil firmy', { h: link('firma') }), '')}</div>` : rola === 'nowy' ? '' : `<div class="mj-tel">${sek('dt', 'Twoja strona', w('user-circle', 'Profil publiczny', '@ola-wrzos · 12 obserwujących', '', 'Zobacz', { h: link('profil') }) + w('paper-plane-tilt', 'Zaproś Lidera', 'Zaproszenie nie daje punktów ani prowizji', '', 'Zaproś', { h: link('panel-zapros', STAN) }), '')}</div>`;
+    strona('panel', 'Dziś', powit + weryf + mod + rob + drab + glowne + stronaTel, { bok: firma ? bokFirmy : bokLidera(), lista });
   }
 
   // ═════════ /panel/uslugi ═════════

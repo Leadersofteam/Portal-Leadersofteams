@@ -1,6 +1,6 @@
 /* P3 „Moje” (01.12.2026): panel, powiadomienia, weryfikacja. Ładowane po pro.css, rynek.css, p1b.css, przed szerokie.css.
    Zasada: lista działań, nie pulpit. Jedna liczba na wiersz co najwyżej, zero KPI, zero „serii”, bursztyn tylko przy punktach od drugiej osoby. */
-.mj-stopka-tel { display: none; }
+.mj-stopka-tel, .mj-tel { display: none; }
 .mj-zak { border-bottom: 1px solid var(--line); }
 .mj-zak.zakladki a { min-height: 48px; }
 .mj-wstep { margin: 0; padding: 4px 20px 14px; font-size: 14.5px; line-height: 1.5; color: var(--text-muted); max-width: 64ch; }
@@ -85,3 +85,5 @@ a.mj-w:hover { background: var(--surface-2); }
 .mj-lista-w .mj-w { padding-left: 0; padding-right: 0; }
 @media (max-width: 720px) { .dolny { background: var(--surface); backdrop-filter: none; } }
 @media (prefers-reduced-motion: reduce) { .mj-przel button::after { transition: none; } }
+@media (max-width: 1000px) { .mj-tel { display: block; } .mj-tel .pasek-drabinki { display: flex; margin: 12px 16px 0; } }
+@media (max-width: 720px) { .mj-hist .kw { grid-column: 2; text-align: left; margin-top: 6px; } }
