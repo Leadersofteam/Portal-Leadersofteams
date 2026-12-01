@@ -309,3 +309,46 @@ przed kodem — to reguła punktów, nie wygląd). Makieta nie obiecuje ani cofn
 **2. Głos za odpowiedź.** Kod przyznaje **+10 pkt za kwalifikowany głos „Doceniam”** pod odpowiedzią (`ANSWER_UPVOTED_QUALIFIED`), więc karta „Skąd bierze się
 punkt” mówi o tym prawdę jednym wierszem. Jeśli zasada ma brzmieć „punkt tylko za uznaną odpowiedź”, to zmiana reguł (osobna
 decyzja, nie ta paczka) — wtedy znika też ten wiersz (`skadPunkt()` w `spolecznosc.js`).
+
+## P4 szukaj, katalog i moderacja — makieta (01.12, czeka na recenzenta i akceptację)
+
+Pliki: `szukaj.html`, `liderzy.html`, `moderacja.html`, `analityka.html`, `uzytkownicy.html` na `pro.css` + `katalog.{css,js}` (rama i klocki z P2). Zrzuty: `audyt/harness/v17-p4-zrzuty.sh` → `audyt/zrzuty/v17-p4-*`.
+„X przestaje robić Y”: wyszukiwarka przestaje być pustym formularzem z pięcioma osobnymi listami bez pojęcia o kolejności; katalog Liderów przestaje wyglądać jak lista CRM; moderator i admin dostają narzędzia w tej samej gramatyce co reszta Portalu.
+
+### Ekrany i stany (`?stan=`)
+
+| Ekran | Dziś (kod) | Stany makiety |
+|---|---|---|
+| `/szukaj` | formularz + zakładki Usługi/Liderzy/Zlecenia/Wpisy/Pytania z licznikami (po 8 na zakładkę, bez „więcej”) | gość (domyślny), `zalogowany`, `liderzy`, `zlecenia`, `wpisy`, `pytania`, `krotka` (< 2 znaków), `brak`, `ladowanie`, `blad` |
+| `/liderzy` | chipy branż + filtr + lista, kursor „Wczytaj więcej”, notka przy rzadkim katalogu | gość, `zalogowany`, `filtr`, `rzadki`, `brak`, `ladowanie`, `blad` |
+| `/panel/moderacja` (MODERATOR, ADMIN) | sprawy OPEN: zgłoszenia treści i sygnały antyfraudowe, akcje Ukryj / Zwolnij / Odrzuć / Zamknij | domyślny (4 rodzaje spraw), `pusta`, `zapisuje`, `blad-akcji`, `ladowanie`, `blad`, `brak-uprawnien`, `gosc` |
+| `/panel/analityka` (MODERATOR, ADMIN) | lejek 14 dni, doby, ścieżki; „świadomie SUROWY” | domyślny, `pusta`, `ladowanie`, `blad`, `brak-uprawnien`, `gosc` |
+| `/panel/uzytkownicy` (ADMIN) | lista + szukaj, nadaj/odbierz moderatora | domyślny, `potwierdz`, `zapisuje`, `blad-zmiany`, `brak`, `ladowanie`, `blad`, `brak-uprawnien`, `gosc` |
+
+### Świadome decyzje
+
+- **Kolejność = chronologia, bez rankingu (ADR-010).** Usługi w wynikach: od najnowszych (tak jest w API, `sort: 'newest'`). Katalog Liderów: od najnowszych profili (API: `createdAt desc`). Makieta mówi to wprost jednym zdaniem nad listą. Poziom Lidera to odznaka, nie miejsce.
+- **Poziom i ocena w wierszu Lidera to Drabinka i oceny po zleceniach (ADR-004)** — brak „aktywności”, „ostatnio online”, liczby wpisów, wyświetleń.
+- **Analityka zostaje surowa:** liczby, doby jako wiersze, ścieżki. Zero wykresów, procentów, „vs. wczoraj”. To dane operacyjne, panel nie jest widokiem użytkownika. Lejek liczy pracę, nie wpisy.
+- **Moderacja:** treść zgłoszona widoczna w sprawie, „Odrzuć punkty” jedyna akcja w kolorze ostrzegawczym (nieodwracalna), „Zamknij bez działania” zawsze obok. Zasada „moderator nie dopisuje punktów” w prawej kolumnie.
+- **Telefon 390:** wiersze w jednej kolumnie, cena/budżet pod treścią, przyciski akcji na całą szerokość, w poziomie tylko zakładki wyników.
+
+### Różnice wobec dzisiejszych ekranów (ODSTĘPSTWA — do akceptacji razem z makietą)
+
+1. **Szukaj: pole wyszukiwania ma ikonę lupy i 48 px wysokości; zakładki w stylu P2 (`.zakladki`) zamiast „search-tabs”.**
+2. **Szukaj/Liderzy: zdanie o kolejności nad listą** („Od najnowszych … Bez rankingu popularności”) — nowy tekst.
+3. **Szukaj: podświetlenie frazy w tytule/opisie (`<mark>`), tylko tłem** — nowe.
+4. **Szukaj: wynik Wpisy i Pytania z awatarem i metadanymi** (autor, grupa, status pytania) — dziś wpis ma sam fragment; status i grupa wątku są w API (`threads: id, title, status`) tylko częściowo: **grupy w wyniku API nie zwraca** (brak pola → w kodzie wiersz bez nazwy grupy albo rozszerzenie API; do decyzji).
+5. **Liderzy: trust strip (ocena, liczba ocen, zrealizowane zlecenia) w wierszu katalogu** — dziś w `/liderzy` jest tylko ocena; `completedOrders` jest w wyniku wyszukiwania Liderów, w katalogu `/leaders` **nie ma** (rozszerzenie API albo makieta bez tej linii).
+6. **Liderzy: branża w wierszu i chipy z P1** zamiast osobnego „IndustryChips”; filtr zawsze widoczny poza stanem „rzadki” (dziś zwijany `CollapsibleFilters`).
+7. **Moderacja: brak uprawnień pokazuje ekran „Ten widok jest dla moderatorów” zamiast cichego przekierowania do `/panel`** (to samo w analityce i użytkownikach); gość: „Zaloguj się”.
+8. **Moderacja: stan „zapisuje” i „błąd akcji”** — dziś `ResolveButtons` pokazuje błąd lokalnie; tu jawny komunikat w sprawie.
+9. **Moderacja: pusta lista bez emoji 🎉**, z ikoną i skrótem „Zobacz ruch”.
+10. **Użytkownicy: potwierdzenie przed zmianą roli** („zostanie wylogowany wszędzie”) — dziś zmiana działa po jednym kliknięciu mimo skutku ubocznego.
+11. **Użytkownicy: awatar i poziom w wierszu** — `AdminUserListItem` nie niesie poziomu ani zdjęcia: w makiecie awatar to inicjały; **poziom nie jest pokazywany w wierszu** (tylko inicjały i rola).
+
+### Braki pól w API (makieta ich NIE pokazuje albo mówi mniej)
+
+- Wyniki szukania: brak nazwy grupy przy pytaniu, brak awatara autora wpisu/pytania.
+- `/leaders`: brak `completedOrders`.
+- `/admin/users`: brak poziomu i zdjęcia.
