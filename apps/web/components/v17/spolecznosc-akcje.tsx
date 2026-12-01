@@ -554,7 +554,7 @@ export function NarzedziaModeratora({
         }
       >
         <Ico n="push-pin" />
-        {przypiety ? 'Odepnij' : 'Przypnij w grupie'}
+        {przypiety ? 'Odepnij' : 'Przypnij'}
       </button>
       {mozeUkryc ? (
         <button
