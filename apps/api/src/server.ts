@@ -75,7 +75,12 @@ export async function buildServer(config: AppConfig): Promise<AppContext> {
 
   const app = Fastify({
     loggerInstance: logger as unknown as FastifyBaseLogger,
-    trustProxy: true,
+    // Ufamy tylko pośrednikom z sieci prywatnych (Traefik, kontener web, loopback).
+    // proxy-addr idzie wtedy po X-Forwarded-For od prawej i zatrzymuje się na pierwszym
+    // adresie spoza nich — to adres klienta dopisany przez Traefika. Przy `true` brał
+    // skrajny LEWY wpis, który klient może podać sam; dziś Traefik nadpisuje nagłówek
+    // (sonda 01.12), ale limitery logowania nie mogą wisieć na jednej konfiguracji proxy.
+    trustProxy: ['loopback', 'uniquelocal'],
   });
 
   await app.register(helmet);
@@ -86,7 +91,7 @@ export async function buildServer(config: AppConfig): Promise<AppContext> {
   });
   await app.register(rateLimit, {
     global: true,
-    max: config.NODE_ENV === 'test' ? 10_000 : 300,
+    max: config.RATE_LIMIT_MAX ?? (config.NODE_ENV === 'test' ? 10_000 : 300),
     timeWindow: '1 minute',
     redis,
     nameSpace: 'rl:',

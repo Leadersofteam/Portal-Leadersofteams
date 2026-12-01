@@ -42,6 +42,9 @@ const envSchema = z.object({
     .int()
     .positive()
     .default(5 * 1024 * 1024),
+  // Globalny limit zapytań na adres klienta na minutę. Pusty = 300 (w testach 10 000).
+  // Zmienna istnieje, żeby test limitera mógł zbudować serwer z małym progiem.
+  RATE_LIMIT_MAX: z.coerce.number().int().positive().optional(),
 });
 
 export type AppConfig = z.infer<typeof envSchema> & {

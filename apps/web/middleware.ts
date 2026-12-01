@@ -107,9 +107,15 @@ export function middleware(request: NextRequest) {
   // (shared/analytics.ts — tam też jest bariera pamięciowa).
   const referrer = request.headers.get('referer') ?? undefined;
   const utm = request.nextUrl.searchParams.get('utm_source') ?? undefined;
+  const xff = request.headers.get('x-forwarded-for');
   void fetch(`${apiUrl}/api/v1/analytics/hit`, {
     method: 'POST',
-    headers: { 'content-type': 'application/json' },
+    // Adres klienta od Traefika — inaczej wszystkie odsłony liczą się w jeden kubeł
+    // limitu 120/min (adres kontenera web) i przy ruchu licznik gubi wejścia (01.12).
+    headers: {
+      'content-type': 'application/json',
+      ...(xff ? { 'x-forwarded-for': xff } : {}),
+    },
     body: JSON.stringify({ path: request.nextUrl.pathname, referrer, utm }),
     signal: AbortSignal.timeout(500),
     cache: 'no-store',
