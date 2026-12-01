@@ -10,7 +10,12 @@ import { LEVEL_NAMES } from '@/lib/levels';
 import { serverApi } from '@/lib/server-api';
 import { nf } from '@/lib/v17';
 
-export const metadata = { title: 'Załóż grupę — Leaders of Teams' };
+export const metadata = {
+  title: 'Załóż grupę — Leaders of Teams',
+  alternates: { canonical: '/grupy/nowa' },
+  // Formularz za logowaniem — nie ma czego indeksować (stary widok przekierowywał gościa).
+  robots: { index: false, follow: true },
+};
 
 // Próg z API (groups/service.ts, GROUP_CREATION_MIN_LEVEL) — bramkę i tak egzekwuje serwer.
 const PROG = 2;
@@ -33,6 +38,7 @@ export default async function NowaGrupaV17() {
       <Rama aktywny="pytania" ja={widz.rama} sp="" szeroka>
         <div className="st">
           {wstecz}
+          <h1 className="sr">Załóż grupę</h1>
           {ja ? (
             <Komunikat
               ikona="lock-simple"

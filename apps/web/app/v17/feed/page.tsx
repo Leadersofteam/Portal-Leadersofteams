@@ -1,4 +1,3 @@
-import { headers } from 'next/headers';
 import Link from 'next/link';
 
 import { FeedOfflineSnapshot } from '@/components/feed-offline-snapshot';
@@ -18,7 +17,6 @@ import { Aw, Miernik } from '@/components/v17/znaki';
 import type { LevelRule } from '@/lib/levels';
 import { serverApi } from '@/lib/server-api';
 import { nf } from '@/lib/v17';
-import { NAGLOWEK_P2 } from '@/lib/v17-routing';
 import { levelsOrFallback, progress } from '@/lib/v17';
 import { FILTRY, loadJa, loadMojaDrabinka, loadObserwowanych, loadStrumien } from '@/lib/v17-data';
 import type { Filtr, Zakres } from '@/lib/v17-data';
@@ -53,8 +51,6 @@ export default async function FeedV17({
   const wybrany = ZAKRESY.find(([k]) => k === sp.zakres)?.[0];
 
   const ja = await loadJa();
-  // Opt-in P2 (`?wyglad=v17p2`) — middleware przekazuje go nagłówkiem. Strona i tak jest dynamiczna (cookies).
-  const p2 = (await headers()).get(NAGLOWEK_P2) === '1';
   // Gość: cała społeczność. Zalogowany bez jawnego wyboru: „Obserwowani”, chyba że nikogo nie obserwuje —
   // wtedy pierwszy widok byłby pusty (ta sama reguła co w starym /feed, PL1).
   const obserwowanych = ja ? await loadObserwowanych() : 0;
@@ -85,7 +81,7 @@ export default async function FeedV17({
   const [moja, levels, strumien, tematy, zlecenia] = await Promise.all([
     ja ? loadMojaDrabinka() : null,
     serverApi<{ levels: LevelRule[] }>('/ladder/levels'),
-    loadStrumien(filtr, pokaz, branza, zakres, p2),
+    loadStrumien(filtr, pokaz, branza, zakres),
     serverApi<{ topics: Array<{ name: string; slug: string }> }>('/topics/popular'),
     serverApi<{
       orders: Array<{

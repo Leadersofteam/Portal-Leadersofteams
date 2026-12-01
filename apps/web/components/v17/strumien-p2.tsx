@@ -1,4 +1,4 @@
-// Dwa wiersze strumienia z paczki P2 (makieta spolecznosc.js: wierszUznana / wierszWpisGrupy). Tylko przy opt-inie.
+// Dwa wiersze strumienia z paczki P2 (makieta spolecznosc.js: wierszUznana / wierszWpisGrupy).
 // Feed nie niesie autora pytania ani przyznanych punktów → bezimienny autor i „do +50 pkt” (różnica 14).
 import Link from 'next/link';
 

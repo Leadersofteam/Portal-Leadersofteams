@@ -322,11 +322,30 @@ export function Szkielety({ ile, etykieta }: { ile: number; etykieta: string }) 
 }
 
 /** Nagłówek listy P2 (bez przyklejania na telefonie). */
-export function NaglowekP2({ tytul, children }: { tytul: string; children?: ReactNode }) {
+export function NaglowekP2({
+  tytul,
+  dopowiedzenie,
+  szkic = false,
+  children,
+}: {
+  tytul: string;
+  /** Ciąg dalszy tytułu tylko dla czytników i wyszukiwarek (makieta pokazuje krótszy). */
+  dopowiedzenie?: string;
+  /** Szkielet ładowania: bez `h1`, bo strumieniowany HTML miałby dwa. */
+  szkic?: boolean;
+  children?: ReactNode;
+}) {
   return (
     <div className="naglowek">
       <div className="sp-h">
-        <h1>{tytul}</h1>
+        {szkic ? (
+          <p className="sp-tytul">{tytul}</p>
+        ) : (
+          <h1>
+            {tytul}
+            {dopowiedzenie ? <span className="sr"> {dopowiedzenie}</span> : null}
+          </h1>
+        )}
       </div>
       {children}
     </div>

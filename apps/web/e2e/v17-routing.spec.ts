@@ -30,6 +30,7 @@ test.describe('flaga wyglądu V17', () => {
   });
 
   test('trasy ze starym widokiem: „off” zostawia stary i zapisuje ciasteczko', () => {
+    expect(decydujWyglad('/pytania/', null, undefined).cel).toBe('/v17/pytania');
     expect(decydujWyglad('/pytania', 'off', undefined)).toEqual({ rewrite: false, set: 'off' });
     expect(decydujWyglad('/pytania', null, 'off')).toEqual({ rewrite: false });
   });
@@ -206,8 +207,8 @@ test.describe('strony publiczne P6', () => {
   });
 });
 
-// P2 „Społeczność” — za opt-inem `?wyglad=v17p2` do osobnego „tak” Macieja.
-test.describe('opt-in P2', () => {
+// P2 „Społeczność” — domyślnie ON od 01.12; stare widoki jeszcze istnieją, więc „off” do nich wraca.
+test.describe('P2 domyślnie włączone', () => {
   const P2 = [
     '/pytania',
     '/watki/abc',
@@ -220,54 +221,29 @@ test.describe('opt-in P2', () => {
     '/tematy/hvac',
   ];
 
-  test('bez flagi i ze starymi flagami: stary wygląd, bez nagłówka p2', () => {
+  test('bez flagi i z dawnymi opt-inami (także v17p2) → V17', () => {
     for (const p of P2) {
-      for (const cookie of [undefined, 'v17', 'v17p6']) {
-        const d = decydujWyglad(p, null, cookie);
-        expect(d.rewrite, `${p} ${cookie}`).toBe(false);
-        expect(d.p2, `${p} ${cookie}`).toBeUndefined();
+      for (const cookie of [undefined, 'v17', 'v17p6', 'v17p2']) {
+        expect(decydujWyglad(p, null, cookie), `${p} ${cookie}`).toEqual({ rewrite: true });
       }
     }
   });
 
-  test('?wyglad=v17p2 i ciasteczko włączają, parametr zapisuje ciasteczko', () => {
-    for (const p of P2) {
-      expect(decydujWyglad(p, 'v17p2', undefined), p).toEqual({
-        rewrite: true,
-        set: 'v17p2',
-        p2: true,
-      });
-      expect(decydujWyglad(p, null, 'v17p2'), p).toEqual({ rewrite: true, p2: true });
-    }
-  });
-
-  test('/pytania?wyglad=off → brak rewrite; /pytania z ciasteczkiem v17p2 → rewrite', () => {
-    expect(decydujWyglad('/pytania', 'off', undefined).rewrite).toBe(false);
-    expect(decydujWyglad('/pytania', null, 'v17p2').rewrite).toBe(true);
-  });
-
-  test('„off” wygrywa, a ?wyglad=v17 zdejmuje opt-in', () => {
+  test('„off” zostawia stary widok, a ?wyglad=v17 zdejmuje opt-out', () => {
     for (const p of P2) {
       expect(decydujWyglad(p, 'off', 'v17p2'), p).toEqual({ rewrite: false, set: 'off' });
       expect(decydujWyglad(p, null, 'off').rewrite, p).toBe(false);
-      expect(decydujWyglad(p, 'v17', 'v17p2').rewrite, p).toBe(false);
+      expect(decydujWyglad(p, 'v17', 'off'), p).toEqual({ rewrite: true, set: 'v17' });
     }
   });
 
-  test('„off” na trasie bez starego widoku: V17 bez nagłówka p2', () => {
-    expect(decydujWyglad('/feed', 'off', 'v17p2')).toEqual({ rewrite: true, set: 'off' });
+  test('?wyglad=v17p2 dalej zapisuje ciasteczko', () => {
+    expect(decydujWyglad('/pytania', 'v17p2', undefined)).toEqual({ rewrite: true, set: 'v17p2' });
   });
 
-  test('flaga p2 nie psuje pozostałych paczek, strumień dostaje p2', () => {
-    expect(decydujWyglad('/feed', null, 'v17p2')).toEqual({ rewrite: true, p2: true });
-    expect(decydujWyglad('/feed', null, undefined).p2).toBeUndefined();
-    expect(decydujWyglad('/', null, 'v17p2').cel).toBe('/v17p6');
-    expect(decydujWyglad('/zlecenia/nowe', null, 'v17p2').rewrite).toBe(true);
-  });
-
-  test('trasy poza paczką zostają w starym wyglądzie', () => {
+  test('trasy poza paczką nie są przepisywane', () => {
     for (const p of ['/grupy/a/b', '/watki', '/wpisy', '/tematy', '/watki/a/opengraph-image']) {
-      expect(decydujWyglad(p, 'v17p2', undefined).rewrite, p).toBe(false);
+      expect(decydujWyglad(p, null, undefined).rewrite, p).toBe(false);
     }
   });
 });

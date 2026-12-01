@@ -14,6 +14,7 @@ import {
 import type { WatekWiersz } from '@/components/v17/spolecznosc';
 import { ZadajPytanie } from '@/components/v17/spolecznosc-akcje';
 import { FIRST_POINT } from '@/lib/levels';
+import { obrazOg } from '@/lib/og-obraz';
 import { okno } from '@/lib/v17-data';
 
 export async function generateMetadata({
@@ -35,7 +36,7 @@ export async function generateMetadata({
       title,
       description,
       url: `/grupy/${id}/pytania`,
-      images: [`/grupy/${id}/opengraph-image`],
+      images: obrazOg(`/grupy/${id}`, 'Grupa branżowa — Leaders of Teams'),
     },
   };
 }

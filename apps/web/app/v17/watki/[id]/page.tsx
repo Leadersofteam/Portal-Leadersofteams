@@ -24,6 +24,7 @@ import { Czlonek, Glos, OdpowiedzWatek, Uznaj, Zglos } from '@/components/v17/sp
 import { Aw } from '@/components/v17/znaki';
 import { threadQaJsonLd } from '@/lib/jsonld';
 import { FIRST_POINT } from '@/lib/levels';
+import { obrazOg } from '@/lib/og-obraz';
 import { serverApi, serverApiStatus } from '@/lib/server-api';
 import { ddmm } from '@/lib/v17';
 
@@ -76,13 +77,12 @@ export async function generateMetadata({
     title,
     description,
     alternates: { canonical: `/watki/${id}` },
-    // Obraz OG generuje trasa starego widoku (middleware jej nie przepisuje, a /v17/* jest poza robotami).
     openGraph: {
       type: 'article',
       title,
       description,
       url: `/watki/${id}`,
-      images: [`/watki/${id}/opengraph-image`],
+      images: obrazOg(`/watki/${id}`, 'Pytanie Q&A — Leaders of Teams'),
     },
   };
 }

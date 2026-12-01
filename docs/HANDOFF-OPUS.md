@@ -1,5 +1,10 @@
 # Handoff dla Claude Code — stan projektu i plan sprintów
 
+> **🟡 2026-12-01 ~17:40 UTC — P2: przygotowane włączenie dla wszystkich, NIEWDROŻONE (gałąź `claude/v17-p2-kod-f589c5`, `7d8e59b`).**
+> Routing P2 domyślnie ON, wiersze strumienia dla wszystkich, SEO (og:image, jeden h1, zastane canonicale `/grupy` i `/tematy` na stronę
+> główną). Audyt na prodzie przerwany po części gościa (limit kontekstu, decyzja Macieja) — robi go nowa sesja. Pełna bramka po tym
+> commicie nie biegła. Sprostowanie do wpisu niżej: dla P2 po poprawce dużego ekranu pełnej bramki też nie powtarzałem (tylko CSS).
+
 > **🟢 2026-12-01 ~17:08 UTC — V17 P2 społeczność NA PRODZIE ZA OPT-INEM `?wyglad=v17p2` (`bb39435`, tylko web, bez migracji).**
 > 9 tras (pytania, wątek, wpis, grupy, nowa grupa, grupa, pytania grupy, wpis w grupie, temat) + dwa wiersze strumienia tylko przy fladze.
 > `zgodnosc-makiety` ZGODNY dla 7 ekranów; strumień: kolor monogramu grupy z nazwy (wiersz „czeka”). `recenzent-wygladu` bez P1.

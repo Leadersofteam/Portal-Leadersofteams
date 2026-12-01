@@ -76,7 +76,12 @@ export function RamaGrupy({
             <div className="w">
               <ZnakGrupy nazwa={g.name} branza={g.industry?.name} size={64} />
               <div>
-                <h1>{g.name}</h1>
+                <h1>
+                  {g.name}
+                  {zakladka === 'pytania' ? (
+                    <span className="sr"> — pytania i mentoring</span>
+                  ) : null}
+                </h1>
                 <div className="pod">
                   <TypGrupy typ={g.type} />
                   <span>{g.industry?.name ?? 'Przekrojowa'}</span>

@@ -5,7 +5,7 @@ import { NaglowekP2, Szkielety } from '@/components/v17/spolecznosc';
 export default function Loading() {
   return (
     <Rama aktywny="pytania" sp="sp-dwie">
-      <NaglowekP2 tytul="Pytania i odpowiedzi" />
+      <NaglowekP2 tytul="Pytania i odpowiedzi" szkic />
       <Szkielety ile={6} etykieta="Wczytywanie pytań" />
     </Rama>
   );

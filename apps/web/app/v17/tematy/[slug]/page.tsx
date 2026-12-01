@@ -50,6 +50,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return {
     title: `#${name} — Leaders of Teams`,
     description: `Rozmowy Liderów oznaczone tematem #${name} na Leaders of Teams.`,
+    alternates: { canonical: `/tematy/${data?.topic.slug ?? slug}` },
   };
 }
 

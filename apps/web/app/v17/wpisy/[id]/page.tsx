@@ -30,6 +30,7 @@ import {
 import { Udostepnij } from '@/components/v17/udostepnij';
 import { Zdjecia } from '@/components/v17/wpis-spolecznosci';
 import { Aw, Odznaka } from '@/components/v17/znaki';
+import { obrazOg } from '@/lib/og-obraz';
 import { serverApiStatus } from '@/lib/server-api';
 import { plural } from '@/lib/v17';
 
@@ -89,7 +90,7 @@ export async function generateMetadata({
       title,
       description,
       url: `/wpisy/${id}`,
-      images: [`/wpisy/${id}/opengraph-image`],
+      images: obrazOg(`/wpisy/${id}`, 'Wpis w Leaders of Teams'),
     },
   };
 }

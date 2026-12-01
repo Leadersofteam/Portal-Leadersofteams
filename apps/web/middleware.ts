@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 
-import { decydujWyglad, NAGLOWEK_P2 } from '@/lib/v17-routing';
+import { decydujWyglad } from '@/lib/v17-routing';
 import type { WygladFlaga } from '@/lib/v17-routing';
 
 // Zliczanie odsłon (S12) — 0 zł, bez cookies, bez skryptu w przeglądarce.
@@ -85,18 +85,11 @@ export function middleware(request: NextRequest) {
     request.nextUrl.searchParams.get('wyglad'),
     request.cookies.get(V17_FLAG)?.value,
   );
-  // Opt-in P2 jedzie do strony nagłówkiem żądania: przy pierwszym `?wyglad=v17p2` ciasteczka jeszcze nie ma.
-  // Nagłówek od klienta zawsze usuwamy — o paczce decyduje wyłącznie middleware.
-  const naglowki = new Headers(request.headers);
-  naglowki.delete(NAGLOWEK_P2);
-  if (decyzja.p2) naglowki.set(NAGLOWEK_P2, '1');
-  const opcje = { request: { headers: naglowki } };
   const response = decyzja.rewrite
     ? NextResponse.rewrite(
         new URL(`${decyzja.cel ?? `/v17${path}`}${request.nextUrl.search}`, request.url),
-        opcje,
       )
-    : NextResponse.next(opcje);
+    : NextResponse.next();
   withFlagCookie(response, decyzja.set);
 
   const userAgent = request.headers.get('user-agent') ?? '';

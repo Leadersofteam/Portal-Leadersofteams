@@ -1,42 +1,37 @@
-# Portal LOT — następna sesja (jeden ekran)
+# Portal LOT — następna sesja (jeden ekran) — zakres P2 społeczność (Lider scala z resztą)
 
-## Stan (zmierzony 01.12 ~12:20 UTC)
+## Stan (zmierzony 01.12 ~17:40 UTC)
 
-- Prod: web i api z `ef512a3` (`feat/v17-portal`): limit API per adres klienta także dla SSR. V17 dla wszystkich: strumień,
-  profil, Drabinka, Rynek, strona główna, logowanie i stany, układ 3440. `?wyglad=off` = stary wygląd.
-  Powrót: `portal-web:przed-1201-1210`, `portal-api:przed-1201-1210`.
-- Bramki 01.12: API 260/260, e2e 55. `stan-galezi.sh`: brak z main 0, wypchnięta.
-- Zaakceptowane 01.12: odstępstwa P0 (poza wierszem 109 → forma w P2), makieta P2 społeczność („Akceptuję P2”, 15 różnic w
-  `docs/redesign-propozycje/v17/pro/README.md` § P2). Persona Konrad Jaworowski — wpisy zostają.
+- Prod P2: za opt-inem `?wyglad=v17p2` od `bb39435` (powrót wtedy `portal-web:przed-1201-1702`; sesja B wdraża po mnie — tag sprawdź
+  `docker images`). Konta testowe `test-pomiar-*`/`test-audyt-*` aktywne: 0.
+- Gałąź `claude/v17-p2-kod-f589c5` = `feat/v17-portal` `5224ead` + commity niewdrożone i nie w `feat`: `7d8e59b` (P2 domyślnie ON,
+  SEO, skrypty audytu) + zamknięcie sesji. Typy, lint i testy czystej funkcji routingu zielone; PEŁNA bramka po `7d8e59b` nie biegła.
+- Maciej 01.12 (przez Lidera): „Włącz nowe widoki dla całego portalu i dopracuj audytem”. 9 wierszy odstępstw P2 nadal „czeka”.
 
 ## Zadania w kolejności
 
-Każdy ekran: 390, 1512, 2560 i **3440×1440**; sędziowie oglądają też widok zalogowanego i ciemny motyw.
-
-1. Kod P2 społeczność (`/pytania`, `/watki/[id]`, `/wpisy/[id]`, `/grupy`, `/grupy/[id]`, `/grupy/nowa`, `/tematy/[slug]` + dwa wiersze
-   strumienia `ANSWER_ACCEPTED`/`POST_PUBLISHED`) wg makiety `spolecznosc.{css,js}` — sesja Sonnet, za OSOBNYM opt-inem w
-   `lib/v17-routing.ts`/`decydujWyglad` → `zgodnosc-makiety` 4 pary → `bramka-pelna.sh` → `wdroz.sh`. ADR-004: rozszerz
-   `social/antimlm.integration.test.ts`, jeśli dochodzi akcja społeczna. „Dla wszystkich” dopiero po „tak” Macieja.
-2. Usunąć stare widoki tras już w V17 (P0, P1, P5/P6) — odblokowane akceptacją 01.12; osobny krok, z testami `?wyglad=off`.
-3. Potem P3 moje/panel, P4 szukaj i moderacja (makieta → akceptacja → kod).
-4. Sporadyczny React #418 na `/oferty/[id]` (test zapisuje HTML przy wystąpieniu). P2 sędziów z 26.11 (BRIEF w HANDOFF).
+1. Audyt P2 na prodzie z `?wyglad=v17p2` (390/1512/2560/3440, jasny i ciemny, gość i zalogowany):
+   `/root/scripts/vps-kolejka.sh zrzuty -- node audyt/harness/audyt-p2-prod.mjs <katalog> <wątek> <wpis> <grupa> <temat>`
+   (ID: `cmtic3b8i000gls010jd4dv6e cmtnemrsq000cnj015tjhw7ha cmspv9467000t6pct0f2krxl5 dziennikwyprawy`; NIGDY nie przerywaj po
+   rejestracji — konto usuwa się na końcu) → skill `audyt-ux-wspolny` + agent `recenzent-wygladu`; popraw P1/P2.
+2. SEO po poprawkach: `python3 audyt/harness/seo-porownanie.py https://leadersofteams.pl <flaga nowego> <flaga starego|-> trasy…`.
+3. Po sygnale Lidera (wdrożenie B sprawdzone): `bramka-pelna.sh` → `wdroz.sh web` → curl: `/pytania` bez flagi ma chunk `v17/pytania`,
+   `?wyglad=off` nie ma, `/feed` bez flagi ma „Uznana odpowiedź”. Wiersz decyzji z cytatem w `PROGRAM-V17-PORTAL.md`.
+4. P2 recenzenta niezrobione: błąd zakładki/docenienia połykany (`lib/use-reakcje.ts`), powrót fokusu po zamknięciu potwierdzeń,
+   komunikat po 200 pozycjach. Sporadyczny React #418 (także P2; zostawia ciemny motyw w jasnym) — przyczyna nieznana.
 
 ## Czeka na właściciela
 
-- Reguła punktów: zmiana uznanej odpowiedzi NIE cofa +50 za poprzednią (`community/service.ts:159`). Cofać? (prod: 0 przypadków)
-- ADR-004 („Ostatnie światło”, głos za odpowiedź). D5 Search Console: zgłosić sitemapę.
-- Gałęzie poza czubkiem: `claude/agitated-rubin-da3bd4`, `v17-portal-tozsamosc`, `claude/focused-shirley-01366f` — zamknąć?
-  Wchłonięte do usunięcia na GitHubie: lista ze `stan-galezi.sh`. Workflow `deploy-staging.yml` sprzeczny z „ręcznie”.
+- 9 odstępstw P2 w tabeli programu (+ dopisz wiersze: dopowiedzenia H1 tylko dla czytników po `7d8e59b`).
+- Reguły punktów z README makiety: zmiana uznanej odpowiedzi, głos +10.
 
 ## Czego nie robić
 
-- Nie koduj ekranu bez zaakceptowanej makiety; nowej paczki nie dopisuj do domyślnych list bez „tak”.
-- Nowy `fetch` z serwera Next do API bez `naglowkiApi()` (adres klienta) — wraca wspólny limit (MINY 01.12).
-- Testów z bazą dev nie puszczaj poza `bramka-pelna.sh`. Skryptów nie trzymaj w scratchpadzie.
-- Nie wdrażaj `main` wprost. Reguł punktowych nie ruszać bez rozmowy. `loading.tsx` nigdy nad `[id]`/`[slug]`/`[handle]`.
-- Przy pilnym wdrożeniu LOT App zwalniaj kolejkę `budowa` (01.12 prośba Macieja).
+- Nie usuwaj starych widoków P2 ani tras `app/{watki,wpisy,grupy}/[id]/opengraph-image.tsx` (V17 odwołuje się do nich po adresie).
+- Nie wdrażaj bez sygnału Lidera; bramki po jednej (kolejka nie wyklucza ich na bazie dev — MINY 01.12 P2).
+- `loading.tsx` nigdy nad `[id]`/`[slug]`; nowy `fetch` SSR tylko przez `serverApi`. Reguł punktowych nie ruszać.
 
 ## Prompt startowy
 
-Jesteś Liderem dnia Portalu LOT (Opus, `/docker/portal-staging`, `feat/v17-portal`). Skille `portal-lider-dnia` (§3b)
-i `portal-v17-design`. Punkt 1 briefu: kod P2 społeczność za osobnym opt-inem (sesja Sonnet), potem usunięcie starych widoków.
+Jesteś świeżą sesją „P2 audyt i włączenie” w Portalu LOT (worktree z `claude/v17-p2-kod-f589c5`). Zacznij od punktu 1 briefu
+`docs/SESJA-NASTEPNA.md`; limit kontekstu 30 %, na koniec zawsze skill `portal-zamkniecie-sesji`.

@@ -86,7 +86,7 @@ export default async function PytaniaV17({
           )}
         />
       ) : null}
-      <NaglowekP2 tytul="Pytania i odpowiedzi">
+      <NaglowekP2 tytul="Pytania i odpowiedzi" dopowiedzenie="Liderów">
         <nav className="zakladki" data-przesuw aria-label="Status pytań">
           {ZAKLADKI.map((z) => (
             <Link
