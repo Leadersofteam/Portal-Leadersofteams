@@ -1,0 +1,121 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+
+import { RamaGrupy, getGrupa, wymagajGrupy } from '@/components/v17/grupa';
+import { Komunikat } from '@/components/v17/karty';
+import {
+  Bramka,
+  PasekPunktu,
+  Wiecej,
+  WierszPytania,
+  loadWidz,
+  okienko,
+} from '@/components/v17/spolecznosc';
+import type { WatekWiersz } from '@/components/v17/spolecznosc';
+import { ZadajPytanie } from '@/components/v17/spolecznosc-akcje';
+import { FIRST_POINT } from '@/lib/levels';
+import { okno } from '@/lib/v17-data';
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}): Promise<Metadata> {
+  const { id } = await params;
+  const { data } = await getGrupa(id);
+  const name = data?.group.name ?? 'Grupa';
+  const title = `Pytania i odpowiedzi — ${name} | Leaders of Teams`;
+  const description = `Wątki Q&A i mentoring w grupie ${name}. Zadaj pytanie, pomóż innym Liderom i zdobywaj punkty w Drabince.`;
+  return {
+    title,
+    description,
+    alternates: { canonical: `/grupy/${id}/pytania` },
+    openGraph: {
+      type: 'website',
+      title,
+      description,
+      url: `/grupy/${id}/pytania`,
+      images: [`/grupy/${id}/opengraph-image`],
+    },
+  };
+}
+
+export default async function PytaniaGrupyV17({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const { id } = await params;
+  const sp = await searchParams;
+  const { pokaz, dalej } = okienko(sp.pokaz);
+  const dane = await wymagajGrupy(id);
+  const gid = dane.group.id;
+  const [widz, lista] = await Promise.all([
+    loadWidz(),
+    okno<WatekWiersz>(`/groups/${gid}/threads`, 'threads', pokaz),
+  ]);
+  if (lista.blad && lista.rows.length === 0) throw new Error('pytania grupy: API nie odpowiada');
+  const status = dane.viewer.membershipStatus;
+  const czlonek = status === 'ACTIVE';
+  const baza = `/grupy/${gid}/pytania`;
+  const zadaje = czlonek && sp.zadaj === '1';
+
+  return (
+    <RamaGrupy
+      dane={dane}
+      widz={widz}
+      zakladka="pytania"
+      akcje={
+        czlonek && !zadaje ? (
+          <Link className="vbtn glowny" href={`${baza}?zadaj=1`}>
+            Zadaj pytanie
+          </Link>
+        ) : null
+      }
+    >
+      {zadaje ? <ZadajPytanie groupId={gid} anuluj={baza} /> : null}
+      {!czlonek && status !== 'BANNED' ? (
+        <Bramka
+          ikona="chats-circle"
+          tytul="Chcesz zadać pytanie?"
+          opis={
+            dane.group.type === 'MODERATED'
+              ? 'Pytania i odpowiedzi są dla członków grupy. Dołączenie zatwierdza moderator.'
+              : 'Pytania i odpowiedzi są dla członków grupy. Dołączenie do grupy otwartej to jedno kliknięcie.'
+          }
+        >
+          {widz.ja ? null : (
+            <Link className="vbtn obrys" href="/logowanie">
+              Zaloguj się
+            </Link>
+          )}
+        </Bramka>
+      ) : null}
+      <PasekPunktu>
+        Uznana odpowiedź: <b>do +{FIRST_POINT.answerAcceptedPoints} pkt</b> dla odpowiadającego.
+      </PasekPunktu>
+      {lista.rows.length > 0 ? (
+        <>
+          <div className="sp-lista">
+            {lista.rows.map((w) => (
+              <WierszPytania key={w.id} w={w} zGrupa={false} />
+            ))}
+          </div>
+          {lista.wiecej && dalej ? <Wiecej href={`${baza}?pokaz=${dalej}`} /> : null}
+        </>
+      ) : (
+        <Komunikat
+          ikona="chats-circle"
+          tytul="W tej grupie nie ma jeszcze pytań"
+          opis={
+            czlonek
+              ? 'Zadaj pierwsze — odpowiadają członkowie grupy.'
+              : 'Pytania zadają i odpowiadają na nie członkowie grupy.'
+          }
+        />
+      )}
+    </RamaGrupy>
+  );
+}

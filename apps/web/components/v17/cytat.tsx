@@ -3,7 +3,7 @@
 import Link from 'next/link';
 
 import type { QuotedPostView } from '@/components/quoted-post';
-import { timeAgo } from '@/lib/v17';
+import { ddmm, timeAgo } from '@/lib/v17';
 
 import { Aw, Odznaka } from './znaki';
 
@@ -39,5 +39,30 @@ export function Cytat({ cytat, klikalny = true }: { cytat: QuotedPostView; klika
     </Link>
   ) : (
     <div className="bcyt">{srodek}</div>
+  );
+}
+
+/** Cytat na stronie wpisu (makieta P2 `.sp-cytat`): awatar w osobnej kolumnie, „imię · data”, tekst obok. */
+export function CytatP2({ cytat }: { cytat: QuotedPostView }) {
+  if (!cytat.available)
+    return (
+      <div className="sp-cytat">
+        <span>Cytowany wpis nie jest już dostępny.</span>
+      </div>
+    );
+  const imie = cytat.author?.displayName ?? 'Użytkownik';
+  return (
+    <Link className="sp-cytat" href={`/wpisy/${cytat.id}`}>
+      <Aw
+        name={imie}
+        size={28}
+        src={cytat.author?.avatarFileId ? `/api/v1/files/${cytat.author.avatarFileId}/thumb` : null}
+      />
+      <span>
+        <b>{imie}</b> {cytat.createdAt ? <small>· {ddmm(cytat.createdAt)}</small> : null}
+        <br />
+        <span className="pre-wrap">{cytat.body}</span>
+      </span>
+    </Link>
   );
 }

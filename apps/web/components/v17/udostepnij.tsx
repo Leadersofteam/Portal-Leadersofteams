@@ -9,10 +9,13 @@ export function Udostepnij({
   href,
   tytul,
   klasa = 'akcja',
+  podpis = false,
 }: {
   href: string;
   tytul: string;
   klasa?: string;
+  /** Pokazuje słowo obok ikony. */
+  podpis?: boolean;
 }) {
   const [ok, setOk] = useState(false);
   async function onClick() {
@@ -37,6 +40,7 @@ export function Udostepnij({
       title={ok ? 'Skopiowano link' : 'Udostępnij'}
     >
       <Ico n="share-network" />
+      {podpis ? <span>{ok ? 'Skopiowano' : 'Udostępnij'}</span> : null}
     </button>
   );
 }

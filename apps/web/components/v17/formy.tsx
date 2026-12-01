@@ -30,7 +30,7 @@ export function Pole({
       </label>
       {children}
       {blad ? (
-        <span className="err" id={`${id}-e`}>
+        <span className="err" id={`${id}-e`} role="alert">
           <Ico n="warning-circle" />
           {blad}
         </span>

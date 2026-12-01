@@ -179,3 +179,69 @@ test.describe('strony publiczne P6', () => {
     }
   });
 });
+
+// P2 „Społeczność” — za opt-inem `?wyglad=v17p2` do osobnego „tak” Macieja.
+test.describe('opt-in P2', () => {
+  const P2 = [
+    '/pytania',
+    '/watki/abc',
+    '/wpisy/abc',
+    '/grupy',
+    '/grupy/nowa',
+    '/grupy/abc',
+    '/grupy/abc/pytania',
+    '/grupy/abc/post/xyz',
+    '/tematy/hvac',
+  ];
+
+  test('bez flagi i ze starymi flagami: stary wygląd, bez nagłówka p2', () => {
+    for (const p of P2) {
+      for (const cookie of [undefined, 'v17', 'v17p6']) {
+        const d = decydujWyglad(p, null, cookie);
+        expect(d.rewrite, `${p} ${cookie}`).toBe(false);
+        expect(d.p2, `${p} ${cookie}`).toBeUndefined();
+      }
+    }
+  });
+
+  test('?wyglad=v17p2 i ciasteczko włączają, parametr zapisuje ciasteczko', () => {
+    for (const p of P2) {
+      expect(decydujWyglad(p, 'v17p2', undefined), p).toEqual({
+        rewrite: true,
+        set: 'v17p2',
+        p2: true,
+      });
+      expect(decydujWyglad(p, null, 'v17p2'), p).toEqual({ rewrite: true, p2: true });
+    }
+  });
+
+  test('/pytania?wyglad=off → brak rewrite; /pytania z ciasteczkiem v17p2 → rewrite', () => {
+    expect(decydujWyglad('/pytania', 'off', undefined).rewrite).toBe(false);
+    expect(decydujWyglad('/pytania', null, 'v17p2').rewrite).toBe(true);
+  });
+
+  test('„off” wygrywa, a ?wyglad=v17 zdejmuje opt-in', () => {
+    for (const p of P2) {
+      expect(decydujWyglad(p, 'off', 'v17p2'), p).toEqual({ rewrite: false, set: 'off' });
+      expect(decydujWyglad(p, null, 'off').rewrite, p).toBe(false);
+      expect(decydujWyglad(p, 'v17', 'v17p2').rewrite, p).toBe(false);
+    }
+  });
+
+  test('„off” na trasie bez starego widoku: V17 bez nagłówka p2', () => {
+    expect(decydujWyglad('/feed', 'off', 'v17p2')).toEqual({ rewrite: true, set: 'off' });
+  });
+
+  test('flaga p2 nie psuje pozostałych paczek, strumień dostaje p2', () => {
+    expect(decydujWyglad('/feed', null, 'v17p2')).toEqual({ rewrite: true, p2: true });
+    expect(decydujWyglad('/feed', null, undefined).p2).toBeUndefined();
+    expect(decydujWyglad('/', null, 'v17p2').cel).toBe('/v17p6');
+    expect(decydujWyglad('/zlecenia/nowe', null, 'v17p2').rewrite).toBe(true);
+  });
+
+  test('trasy poza paczką zostają w starym wyglądzie', () => {
+    for (const p of ['/grupy/a/b', '/watki', '/wpisy', '/tematy', '/watki/a/opengraph-image']) {
+      expect(decydujWyglad(p, 'v17p2', undefined).rewrite, p).toBe(false);
+    }
+  });
+});

@@ -94,6 +94,7 @@ export function Rama({
   offline = false,
   boczna,
   reszta = false,
+  sp,
   children,
 }: {
   aktywny: MenuKlucz;
@@ -105,9 +106,11 @@ export function Rama({
   boczna?: ReactNode;
   /** Ekrany „Rynek — reszta” (makieta p1b): klasa `rs` (duży ekran) i rama gościa bez Powiadomień, Profilu i „Utwórz”. */
   reszta?: boolean;
+  /** P2 „Społeczność” (makieta spolecznosc.js): klasy ramy `sp …`, rama gościa jak w p1b, stopka pod treścią na telefonie. */
+  sp?: string;
   children: ReactNode;
 }) {
-  const goscP1b = reszta && ja === null;
+  const goscP1b = (reszta || sp !== undefined) && ja === null;
   const menu = goscP1b ? MENU.filter(([k]) => k !== 'powiadomienia' && k !== 'profil') : MENU;
   const profilHref = ja?.handle ? `/profil/${ja.handle}` : '/panel';
   const tresc = (
@@ -146,7 +149,7 @@ export function Rama({
           </>
         ) : null}
       </header>
-      <div className={`rama${szeroka ? ' szeroka' : ''}`}>
+      <div className={`rama${sp !== undefined ? ` sp ${sp}` : ''}${szeroka ? ' szeroka' : ''}`}>
         <nav className="nav" aria-label="Nawigacja główna">
           <Link className="znak" href="/feed">
             <Znak />
@@ -196,7 +199,7 @@ export function Rama({
               <span className="kto">
                 <b>Gość</b>
                 <small>
-                  <span className="tl">Zaloguj się</span>
+                  <span className={sp !== undefined ? 'cel' : 'tl'}>Zaloguj się</span>
                 </small>
               </span>
             </Link>
@@ -214,6 +217,11 @@ export function Rama({
         </nav>
         <div className="kolumna" id="tresc" role="main">
           {children}
+          {sp !== undefined && !szeroka ? (
+            <div className="sp-stopka-tel">
+              <Stopka />
+            </div>
+          ) : null}
         </div>
         {boczna ?? null}
       </div>

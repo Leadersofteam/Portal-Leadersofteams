@@ -1,5 +1,14 @@
 # Handoff dla Claude Code — stan projektu i plan sprintów
 
+> **🟢 2026-12-01 ~17:08 UTC — V17 P2 społeczność NA PRODZIE ZA OPT-INEM `?wyglad=v17p2` (`bb39435`, tylko web, bez migracji).**
+> 9 tras (pytania, wątek, wpis, grupy, nowa grupa, grupa, pytania grupy, wpis w grupie, temat) + dwa wiersze strumienia tylko przy fladze.
+> `zgodnosc-makiety` ZGODNY dla 7 ekranów; strumień: kolor monogramu grupy z nazwy (wiersz „czeka”). `recenzent-wygladu` bez P1.
+> Bramka: pełna API 259/260 i e2e 59/60 (limit zapytań w teście + sporadyczny React #418 na `/zapytania`), powtórki zielone
+> (API 260/260; `v17-rynek-reszta` raz przekroczył 240 s przy load 8, potem przeszedł). Prod: `/pytania` bez flagi 0 chunków V17 P2,
+> z flagą 5; `/watki/nie-ma` 404; `/feed` nowe wiersze tylko z flagą. Powrót: `portal-web:przed-1201-1702` (to P2 sprzed poprawki
+> dużego ekranu; obraz sprzed P2 usunięty przez `po-budowie` — wyłączenie P2 = nie dawać flagi). Staging pominięty (stoi od 3 dni).
+> „Dla wszystkich” dopiero po „tak” Macieja. Zrzuty lokalne: `bash audyt/harness/v17-p2-app-zrzuty.sh`.
+
 > **🟢 2026-12-01 ~12:20 UTC — limit API per adres klienta także dla SSR (`1f025ff`, web+api na prodzie z `ef512a3`); P0 i P2 zaakceptowane.**
 > **Zastany błąd:** render SSR (`serverApi`/`serverApiStatus`) i `/analytics/hit` z middleware szły do API bez `X-Forwarded-For` —
 > wszyscy goście dzielili jeden kubeł 300/min (i 120/min odsłon) pod adresem kontenera web `172.18.0.6` (logi prod). Web przekazuje

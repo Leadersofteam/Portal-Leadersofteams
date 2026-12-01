@@ -29,6 +29,26 @@ export type Wpis =
       doceniony: boolean;
       zapisany: boolean;
     }
+  // P2 (opt-in): feed niesie tylko autora zdarzenia i tytuł — autora pytania ani punktów nie zmyślamy.
+  | {
+      k: 'uznana';
+      id: string;
+      at: string;
+      lider: Aktor;
+      branza: string | null;
+      watekId: string;
+      tytul: string;
+    }
+  | {
+      k: 'wpisgrupy';
+      id: string;
+      at: string;
+      autor: Aktor;
+      branza: string | null;
+      grupaId: string;
+      grupa: string;
+      tytul: string;
+    }
   | {
       k: 'awans';
       id: string;
@@ -193,6 +213,8 @@ export interface Strumien {
 
 interface Okno<T> {
   rows: T[];
+  /** Odpowiedź pierwszej strony — na pola spoza listy (np. przypięty wpis grupy). */
+  pierwsza?: Record<string, unknown>;
   wiecej: boolean;
   blad: boolean;
 }
@@ -202,7 +224,7 @@ const pusteOkno = { rows: [], wiecej: false, blad: false };
 // Źródło czytamy stronami po kursorze, aż uzbieramy `win` PASUJĄCYCH wierszy. Samo `limit=50`
 // zatrzymywało „Pokaż więcej” na 50 (przycisk martwy), a filtr po stronie web (branża) zostawiał dziury
 // w chronologii. Limit stron to bezpiecznik, nie funkcja — po nim źródło zgłasza „jest więcej”.
-async function okno<T>(
+export async function okno<T>(
   url: string,
   klucz: string,
   win: number,
@@ -210,16 +232,19 @@ async function okno<T>(
 ): Promise<Okno<T>> {
   const rows: T[] = [];
   let cursor: string | null = null;
+  let pierwsza: Record<string, unknown> | undefined;
   for (let strona = 0; strona < 8; strona++) {
     const res: ({ nextCursor: string | null } & Record<string, unknown>) | null = await serverApi(
       `${url}${url.includes('?') ? '&' : '?'}limit=50${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ''}`,
     );
     if (!res) return { rows, wiecej: rows.length > 0, blad: true };
+    pierwsza ??= res;
     rows.push(...(res[klucz] as T[]).filter(pasuje));
     cursor = res.nextCursor;
     if (!cursor || rows.length >= win) break;
   }
-  return { rows: rows.slice(0, win), wiecej: Boolean(cursor) || rows.length > win, blad: false };
+  const wiecej = Boolean(cursor) || rows.length > win;
+  return { rows: rows.slice(0, win), pierwsza, wiecej, blad: false };
 }
 
 /** Ile osób widz obserwuje — decyduje o domyślnej zakładce. */
@@ -233,6 +258,7 @@ export async function loadStrumien(
   pokaz: number,
   industry: { id: string; name?: string; slug: string } | null,
   zakres: Zakres,
+  p2 = false,
 ): Promise<Strumien> {
   const obserwowani = zakres === 'obserwowani';
   const wszystko = filtr === 'wszystko' || filtr === 'moja';
@@ -249,6 +275,7 @@ export async function loadStrumien(
   const typy = [
     ...(filtr === 'wpisy' || wszystko ? ['SOCIAL_POST_PUBLISHED'] : []),
     ...(wszystko ? ['LEVEL_ACHIEVED'] : []),
+    ...(p2 && wszystko ? ['ANSWER_ACCEPTED', 'POST_PUBLISHED'] : []),
     ...(obserwowani && want('uslugi') ? ['LISTING_PUBLISHED'] : []),
   ];
   const publiczne = (k: Filtr) => !obserwowani && want(k);
@@ -314,6 +341,28 @@ export async function loadStrumien(
         komentarze: r.post.comments,
         doceniony: r.post.viewerAppreciated,
         zapisany: r.post.viewerBookmarked,
+      });
+    const tekst = (k: string) => (typeof r.meta[k] === 'string' ? (r.meta[k] as string) : '');
+    if (r.type === 'ANSWER_ACCEPTED' && tekst('threadId') && tekst('threadTitle'))
+      all.push({
+        k: 'uznana',
+        id: r.id,
+        at: r.createdAt,
+        lider,
+        branza,
+        watekId: tekst('threadId'),
+        tytul: tekst('threadTitle'),
+      });
+    if (r.type === 'POST_PUBLISHED' && tekst('groupId') && tekst('title'))
+      all.push({
+        k: 'wpisgrupy',
+        id: r.subjectId,
+        at: r.createdAt,
+        autor: lider,
+        branza,
+        grupaId: tekst('groupId'),
+        grupa: tekst('groupName'),
+        tytul: tekst('title'),
       });
     const szczebel = Number(r.meta.level ?? 0);
     if (r.type === 'LEVEL_ACHIEVED' && szczebel >= 1 && szczebel <= 7)

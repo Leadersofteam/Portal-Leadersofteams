@@ -11,12 +11,15 @@ import type { Wpis } from '@/lib/v17-data';
 import { Ico } from './ico';
 import type { IcoName } from './ico';
 import { Udostepnij } from './udostepnij';
+import { WierszUznanej, WierszWpisuGrupy } from './strumien-p2';
 import { WierszAwansu, WierszWpisu } from './wpis-spolecznosci';
 import { Aw, Odznaka, Okladka, rodzajZBranzy } from './znaki';
 
 export const TYP: Record<Wpis['k'], [string, IcoName, string]> = {
   wpis: ['Wpis', 'article', 'var(--text-muted)'],
   awans: ['Awans', 'ladder', 'var(--text-muted)'],
+  uznana: ['Uznana odpowiedź', 'seal-check', 'var(--t-realizacja)'],
+  wpisgrupy: ['Wpis w grupie', 'users-three', 'var(--text-muted)'],
   zlecenie: ['Zlecenie', 'clipboard-text', 'var(--t-zlecenie)'],
   pytanie: ['Pytanie', 'chats-circle', 'var(--t-pytanie)'],
   realizacja: ['Realizacja', 'seal-check', 'var(--t-realizacja)'],
@@ -110,6 +113,8 @@ export function WierszStrumienia({
   const czas = timeAgo(w.at);
   if (w.k === 'wpis') return <WierszWpisu w={w} zalogowany={zalogowany} />;
   if (w.k === 'awans') return <WierszAwansu w={w} />;
+  if (w.k === 'uznana') return <WierszUznanej w={w} />;
+  if (w.k === 'wpisgrupy') return <WierszWpisuGrupy w={w} />;
   if (w.k === 'zlecenie') {
     const href = `/zlecenia/${w.id}`;
     return (
