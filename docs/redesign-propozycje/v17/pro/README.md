@@ -309,3 +309,48 @@ przed kodem — to reguła punktów, nie wygląd). Makieta nie obiecuje ani cofn
 **2. Głos za odpowiedź.** Kod przyznaje **+10 pkt za kwalifikowany głos „Doceniam”** pod odpowiedzią (`ANSWER_UPVOTED_QUALIFIED`), więc karta „Skąd bierze się
 punkt” mówi o tym prawdę jednym wierszem. Jeśli zasada ma brzmieć „punkt tylko za uznaną odpowiedź”, to zmiana reguł (osobna
 decyzja, nie ta paczka) — wtedy znika też ten wiersz (`skadPunkt()` w `spolecznosc.js`).
+
+## P3 moje — makieta (01.12, czeka na recenzenta i akceptację Macieja)
+
+Zdanie ekranu: **Lider przestaje oglądać zlepek starych ekranów „Baza wspinacza”, a zaczyna od listy „co mam dziś zrobić” — oferta
+przyjęta, zapytanie, ocena do wystawienia, szkic do dokończenia — i jednego miejsca na wszystko, co jego.**
+
+Pliki: `moje.{js,css}` (na `pro.js`, `p1b.css`, `szerokie.css`, `tlo.{js,css}`); `firma-nowa.html` (`/v17/firma/nowa`) jest z P1
+i **tu nie jest dublowana** — wchodzi do zrzutów P3 bez zmian. Rola = `?stan=` (`firma`, `nowy`, `moderator`, `admin`), domyślnie Lider.
+Zrzuty: `audyt/zrzuty/v17-p3-*`; odtworzenie: `/root/scripts/vps-kolejka.sh zrzuty -- bash audyt/harness/v17-p3-zrzuty.sh`.
+
+| Plik (trasa) | Stany `?stan=` |
+|---|---|
+| `panel.html` (`/panel` „Dziś”) | Lider (domyślny), `firma`, `nowy` (3 kroki), `moderator`, `admin`, `niezweryfikowany`, `pusty`, `ladowanie`, `blad` |
+| `panel-uslugi.html` (`/panel/uslugi`) | dane, `pusty`, `brak-profilu`, `ladowanie`, `blad` |
+| `panel-oferty.html` (`/panel/oferty`) | dane, `pusty`, `wycofanie` (potwierdzenie), `ladowanie`, `blad` |
+| `panel-zlecenia.html` (`/panel/zlecenia`, firma) | dane, `firma`, `pusty`, `brak-firmy`, `ladowanie`, `blad` |
+| `panel-zapisane.html`, `panel-ulubione.html` | dane, `pusty`, `ladowanie`, `blad` |
+| `panel-punkty.html` (`/panel/punkty`) | dane, `pusty`, `ladowanie`, `blad` |
+| `panel-konto.html` (`/panel/konto`) | dane, `firma`, `usun` (potwierdzenie), `usuwanie-blad`, `dane-gotowe`, `ladowanie`, `blad` |
+| `panel-profil.html` (`/panel/profil`) | dane, `nowy`, `bledy`, `ladowanie`, `blad` |
+| `panel-zapros.html` (`/panel/zapros`) | dane, `wyslano`, `bledy`, `ladowanie`, `blad` |
+| `powiadomienia.html` (`/powiadomienia`) | dane (filtr działa), `przeczytane`, `pusty`, `ladowanie`, `blad` |
+| `weryfikacja.html` (`/weryfikacja`) | `ok` (domyślny), `sprawdzam`, `zly-token`, `zly-token-gosc`, `brak-tokenu`, `blad` |
+
+Poza P3: `/panel/moderacja`, `/panel/analityka`, `/panel/uzytkownicy` to P4 (w „Dziś” moderatora i admina są tylko linki do nich).
+„Brak uprawnień” dla tych tras rozstrzyga makieta P4; dziś kod przekierowuje po cichu na `/panel`.
+
+### Świadome decyzje
+- **Lista działań składa się z istniejących danych** (powiadomienia, szkice usług/zleceń, oferty, onboarding) — nie powstaje endpoint „zadania”.
+- **Zero KPI i serii:** brak wykresów, „dzienników aktywności”, liczników wyświetleń; liczby tylko jako opis wiersza („3 oferty”).
+- **Punkty tylko od drugiej osoby:** historia w `/panel/punkty` pokazuje, kto je dał; „Zaproś Lidera” wprost mówi „0 pkt, 0 prowizji”;
+  trzy kroki startowe „nowego” mają zdanie, że nie dają punktów (ADR-004).
+- **Jedna rama panelu:** zakładki Dziś · Profil · Usługi · Oferty · Zapisane · Punkty · Konto (Firma: Dziś · Zlecenia firmy · Zapisane · Konto).
+  Zakładki w poziomie to `data-przesuw`; reszta mieści się w 390 px.
+
+### Odstępstwa od kodu (ODSTĘPSTWO — do zaakceptowania)
+| # | Różnica względem dzisiejszego kodu | Uzasadnienie |
+|---|---|---|
+| 1 | `/panel` zamiast „Bazy wspinacza” (ProgressRail, kafle przycisków) to lista działań; Drabinka przesunięta do prawej kolumny | „lista działań, nie pulpit KPI” (program P3) |
+| 2 | Wiersze „Do zrobienia” są wyprowadzone z powiadomień i szkiców; dziś kod nie łączy ich w jedną listę | jedna kolejka zamiast pięciu ekranów; wymaga małego zapytania w SSR |
+| 3 | Zakładki panelu na każdym ekranie `/panel/*` | dziś ekrany są luźne, bez wspólnej nawigacji |
+| 4 | `/powiadomienia`: filtr rodzaju (po stronie klienta) i licznik „X nowych” w zdaniu | dziś płaska lista; filtr jest czysto kliencki |
+| 5 | `/panel/konto`: potwierdzenie usunięcia konta wpisaniem adresu e-mail | dziś osobny komponent; sprawdzić, czy API tego wymaga (inaczej zostaje dotychczasowe potwierdzenie) |
+| 6 | `/weryfikacja` w ramie strony (górny pasek, tło sieci), z przyciskiem „Wyślij nowy link” dla zalogowanego | dziś goły `main` |
+| 7 | `/panel/oferty`: wycofanie jako potwierdzenie w ramie V17 (dziś `ConfirmButton`) | forma, nie funkcja |
