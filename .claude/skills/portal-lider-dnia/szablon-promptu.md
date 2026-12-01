@@ -42,5 +42,7 @@ Mierzalne: „SELECT … zwraca ≥ 1 wiersz ze statusem X”, „nowy hash bund
 <format_raportu>
 Pierwsze zdanie = wynik. Zrobione (z dowodem) / Czeka na właściciela / Niezweryfikowane (obowiązkowo, nawet pusta).
 Na koniec: commity po ścieżkach, gałąź wypchnięta (bez scalania do main, bez force-push), raport ≤ 10 linii.
+Ostatni krok ZAWSZE, bez wyjątku: skill `portal-zamkniecie-sesji` (Maciej 01.12) — sesja-dziecko pisze brief na swojej gałęzi, Lider scala briefy w jeden.
+Limit kontekstu 30 %: po przekroczeniu commit, push, brief ≤ 10 linii, koniec (Maciej 01.12).
 </format_raportu>
 ```
