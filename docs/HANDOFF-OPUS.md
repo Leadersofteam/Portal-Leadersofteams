@@ -1,5 +1,12 @@
 # Handoff dla Claude Code — stan projektu i plan sprintów
 
+> **🔵 2026-12-01 — kontrola opt-inów na żywo (prod bez zmian, `a6f6311`).** Konta testowe, telefon: rejestracja → kreator →
+> panel, złe i dobre hasło, reset (adres nieistniejący) — działa w starym wyglądzie i w `v17p6`; zalogowany na nowych ekranach
+> przy 390 i 3440 bez błędów JS i przewijania w bok; 3 konta usunięte (SELECT: 0 `test-*`). Jedno przejście starego wariantu
+> utknęło na `goto` przy obciążeniu ~7, powtórka przeszła (czasy 0,4–1,2 s).
+> **Sprostowanie:** obrazów `przed-v17p6-2811` NIE MA (usunęło je sprzątanie po budowie) — powrót tylko przez flagę
+> (`?wyglad=off`) albo przebudowę wcześniejszego commita. Poprawka EACCES ISR w `infra/Dockerfile.web` (niewdrożona).
+
 > **🟢 2026-11-28 ~01:20 UTC — P6+P5 i reszta Rynku NA PRODZIE ZA OPT-INAMI (`a6f6311`, web + api, bez migracji).** Maciej: „Tak, wdrażaj”.
 > `?wyglad=v17p6` = strona główna, `/start`, dokumenty, logowanie i stany; `?wyglad=v17` = reszta Rynku. Jedno ciasteczko — wybór
 > jednego wyłącza drugi. Zmierzone na prodzie 14 tras × 390/1512/3440 × bez flagi / v17p6 / v17: bez flagi widok jak dotąd, 0 błędów JS,

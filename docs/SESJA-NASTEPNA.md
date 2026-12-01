@@ -1,10 +1,11 @@
 # Portal LOT — następna sesja (jeden ekran)
 
-## Stan (zmierzony 28.11 ~01:20 UTC)
+## Stan (zmierzony 01.12 ~08:45 UTC)
 
 - Prod: web i api `a6f6311` (`feat/v17-portal`). P0, P1 i układ 3440 dla wszystkich; `?wyglad=off` wraca do starego.
 - Za opt-inem: reszta Rynku (`?wyglad=v17`) oraz P6+P5 (`?wyglad=v17p6`); jedno ciasteczko, wybór jednego wyłącza drugi.
-- Powrót: `portal-web:przed-v17p6-2811`, `portal-api:przed-v17p6-2811`.
+- **Brak obrazów do powrotu** sprzed opt-inów; przed następnym wdrożeniem otaguj bieżące (`portal-{web,api}:local`).
+- Formularze i zalogowany na opt-inach sprawdzone na żywo 01.12 (HANDOFF).
 
 ## Zadania w kolejności
 
@@ -12,7 +13,8 @@ Każdy ekran: mobile first (390), 1512 i **3440×1440** (Maciej 26.11) — zrzut
 
 1. Maciej ogląda oba opt-iny na prodzie; po „tak” włączyć dla wszystkich (przedtem w 404/błędzie P6 usunąć przełącznik w przeglądarce).
 2. Sporadyczny React #418 na `/oferty/[id]` — test zapisuje HTML i DOM sprzed hydracji przy następnym wystąpieniu.
-3. Limit API 300/min wspólny dla SSR (MINY 26.11). EACCES cache ISR hubów branż.
+3. Limit API 300/min wspólny dla SSR (MINY 26.11). EACCES ISR: poprawka w `infra/Dockerfile.web`, po wdrożeniu web
+   sprawdź w logach brak „Failed to update prerender cache”.
 4. P2 z sędziów: „Moja branża” bez profilu przepuszcza wszystko; ciche błędy akcji wpisu i wylogowania; `.akcja` 40 px; hexy tła.
 5. Stare widoki `/feed`, `/drabinka`, `/profil`, `/zlecenia`, `/uslugi` usuwać dopiero po akceptacji odstępstw P0.
 
@@ -30,4 +32,4 @@ Każdy ekran: mobile first (390), 1512 i **3440×1440** (Maciej 26.11) — zrzut
 ## Prompt startowy
 
 Jesteś Liderem dnia Portalu LOT (Opus, `/docker/portal-staging`, `feat/v17-portal`). Skill `portal-lider-dnia` i `portal-v17-design`;
-punkt 1 briefu: makieta reszty P1, potem landing. Kod dopiero po mojej akceptacji.
+punkt 1 briefu: moja decyzja o włączeniu opt-inów dla wszystkich. Kod nowych ekranów dopiero po akceptacji makiety.
