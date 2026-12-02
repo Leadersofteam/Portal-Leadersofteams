@@ -1,6 +1,8 @@
 # Portal LOT — następna sesja (jeden ekran)
 
-## Stan (zmierzony 01.12 ~22:05 UTC, Lider)
+## Stan (zmierzony 02.12 ~00:05 UTC, sesja P2-STARE-WIDOKI)
+
+- **Stare widoki P2 usunięte** (`fcc7f5d`, prod web z `614111f`, bundel layout `17b9ea43…` → `52414e2742a2b5b1`). Powrót: `portal-web:przed-1201-2352`. `?wyglad=off` nie przywraca już żadnej trasy V17 (zostaje tylko /offline). Dowód: curl /pytania, /watki/<id>, /wpisy/<id>, /grupy, /grupy/<id>, /grupy/<id>/pytania, /tematy/ai (też z ukośnikiem i `?wyglad=off`) = 200 + chunki `app/v17/…`; nieistniejące [id] = 404; opengraph-image 200.
 
 - Prod web z `5caa4fa`: **P0, P1, P5/P6 i P2 w V17 dla wszystkich**. Stare widoki P0/P1/P5/P6 usunięte (`5224ead`), `?wyglad=off`
   działa już tylko na P2–P4 i offline. Powrót: `portal-web:przed-1201-2145`. Healthz ok, wszystkie kontenery healthy, konta testowe 0.
@@ -9,8 +11,6 @@
 
 ## Zadania w kolejności
 
-1. Odstępstwa P2 (`docs/PROGRAM-V17-PORTAL.md`, wiersze P2 „czeka”, 9 + 3 nowe) — lista ze zrzutami do Macieja, jedno pytanie o „Akceptuję”.
-   Po akceptacji: usunąć stare widoki P2 (`app/{pytania,watki,wpisy,grupy,tematy}`) jak `5224ead` — trasy `opengraph-image` zostają.
 2. Makieta P3 moje/panel (sesja Sonnet) → `recenzent-wygladu` → zrzuty do Macieja → akceptacja → kod za osobnym opt-inem.
 3. Makieta P4 szukaj i moderacja — ta sama procedura (może iść równolegle z P3, jedna buduje).
 4. Decyzje z audytu P2: „Opuść grupę” jako przycisk tekstowy; „Dołącz” pod pytaniem wątku; „Inne tematy” tylko przy >1 temacie;
@@ -27,7 +27,7 @@
 
 ## Czeka na właściciela
 
-- „Akceptuję” odstępstw P2; tytuł wątku `cmt4y7ldl001hpr013hksaq1n` urwany na 120 znakach (poprawka danych = zgoda).
+- (P2 zaakceptowane 01.12) tytuł wątku `cmt4y7ldl001hpr013hksaq1n` urwany na 120 znakach (poprawka danych = zgoda).
 - Reguły punktów: zmiana uznanej odpowiedzi nie cofa +50 (`community/service.ts:159`); głos +10 za odpowiedź. D5 Search Console.
 - Gałęzie poza czubkiem: `claude/agitated-rubin-da3bd4`, `v17-portal-tozsamosc`, `claude/focused-shirley-01366f` — zamknąć?
   Wchłonięte do usunięcia na GitHubie: lista ze `stan-galezi.sh`.
