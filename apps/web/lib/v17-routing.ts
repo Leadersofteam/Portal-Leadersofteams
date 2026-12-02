@@ -60,8 +60,15 @@ export const V17_P2_ROUTES = [
   /^\/tematy\/[^/]+$/,
 ];
 
+/**
+ * P3 „moje” (makieta przyjęta 02.12) — za OSOBNYM opt-inem `?wyglad=v17p3`. Stare widoki żyją, więc bez flagi
+ * i z „off” nic się nie przepisuje. Dopisuj trasę dopiero, gdy ma stronę w `app/v17` — inaczej opt-in daje 404.
+ * Moderacja, analityka i użytkownicy to P4 i tu nie należą.
+ */
+export const V17_P3_ROUTES = [/^\/panel$/];
+
 // `v17`, `v17p6` i `v17p2` to dawne opt-iny: zapisane ciasteczka i linki nadal działają i znaczą to samo co brak flagi.
-export type WygladFlaga = 'v17' | 'off' | 'v17p6' | 'v17p2';
+export type WygladFlaga = 'v17' | 'off' | 'v17p6' | 'v17p2' | 'v17p3';
 
 export interface WygladDecyzja {
   /** Czy przepisać żądanie; false = strona spod własnego adresu (trasa bez wersji V17). */
@@ -75,13 +82,17 @@ export interface WygladDecyzja {
 export function decydujWyglad(
   adres: string,
   query: string | null,
-  _cookie: string | undefined,
+  cookie: string | undefined,
 ): WygladDecyzja {
   // `skipTrailingSlashRedirect` (next.config, dla socket.io) przepuszcza `/regulamin/` do middleware. Bez obcięcia
   // ukośnika taki adres nie pasuje do list, a starej strony już nie ma — byłoby 404 na linkach, które ktoś zapisał.
   const path = adres.replace(/(?!^)\/+$/, '');
   const set: WygladFlaga | undefined =
-    query === 'v17' || query === 'off' || query === 'v17p6' || query === 'v17p2'
+    query === 'v17' ||
+    query === 'off' ||
+    query === 'v17p6' ||
+    query === 'v17p2' ||
+    query === 'v17p3'
       ? query
       : undefined;
   const dodatek = set ? { set } : {};
@@ -92,6 +103,10 @@ export function decydujWyglad(
   // Bez `cel` middleware składa adres z surowej ścieżki, więc przy obciętym ukośniku podajemy go sami.
   const przyciety = path === adres ? {} : { cel: `/v17${path}` };
   if ([...V17_ROUTES, ...V17_RYNEK_ROUTES, ...V17_P2_ROUTES].some((re) => re.test(path))) {
+    return { rewrite: true, ...przyciety, ...dodatek };
+  }
+  // Parametr wygrywa z ciasteczkiem: `?wyglad=off` ma od razu pokazać stary widok, nie dopiero od następnego żądania.
+  if ((set ?? cookie) === 'v17p3' && V17_P3_ROUTES.some((re) => re.test(path))) {
     return { rewrite: true, ...przyciety, ...dodatek };
   }
   return { rewrite: false, ...dodatek };
