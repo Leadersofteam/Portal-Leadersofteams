@@ -3,17 +3,17 @@
 ## Stan (zmierzony 02.12 ~22:40 UTC)
 
 - `feat/v17-portal` = `59f8cb3`, wypchnięta, 0 długu wobec main. Prod bez zmian: layout `52414e2742a2b5b1`, healthz ok.
-- Makieta P4 scalona (`e4ce5e3`): recenzent 0 P1, 12 odstępstw w README makiet (sekcja P4) — zrzuty u Macieja, czeka akceptacja.
+- Makieta P4 scalona (`e4ce5e3`): recenzent 0 P1, 12 odstępstw w README makiet (sekcja P4) — 02.12 Maciej: „Akceptuję P4”.
 - Kod P3: flaga `?wyglad=v17p3` + `/panel` „Dziś” na `claude/v17-p3-kod-849bb3` (`1eca070`), NIE scalone, NIE wdrożone, bez zrzutów i sędziego.
   Sesja stanęła na 47 % kontekstu przy jednym ekranie → po 2 ekrany na sesję. Brief tej gałęzi: jej `docs/SESJA-NASTEPNA.md`.
 
 ## Zadania w kolejności
 
-1. Sesja „P3 część 2” (karta czeka; worktree OD `claude/v17-p3-kod-849bb3` — w karcie nie dało się ustawić gałęzi, sesja ma ją wciągnąć):
+1. Sesja „P3 część 2” (uruchomiona 02.12 jako local_ede18af3; worktree OD `claude/v17-p3-kod-849bb3` — w karcie nie dało się ustawić gałęzi, sesja ma ją wciągnąć):
    zrzuty `/panel?wyglad=v17p3` + `zgodnosc-makiety` 4 pary → `/panel/konto`, `/panel/profil` (odstępstwo 5 tylko jeśli API wspiera).
 2. Kolejne sesje P3 po 2 ekrany: usługi+oferty, zlecenia+zapisane/ulubione, punkty+zaproś, `/powiadomienia`+`/weryfikacja`. Potem bramka → `wdroz.sh` za opt-inem
    (dowód: `/panel` bez flagi bez `chunks/app/v17/panel`, z flagą z nim) → scalić do `feat/v17-portal`.
-3. Po akceptacji P4 przez Macieja: kod P4 za własnym opt-inem (`v17p4`), zakres jak P3.
+3. Kod P4 (makieta przyjęta 02.12) za własnym opt-inem (`v17p4`), zakres jak P3 — po P3 albo równolegle jako druga sesja.
 4. Decyzje z audytu P2: „Opuść grupę” jako przycisk tekstowy; „Dołącz” pod pytaniem wątku; „Inne tematy” tylko przy >1 temacie; sieć tła pod nawigacją przy 2560 (`tlo-siec.tsx`). Sporadyczny React #418 na `/oferty/[id]`.
 5. Pełne e2e P2 po usunięciu starych widoków, gdy PSI cpu avg60 < 60 %.
 
@@ -29,7 +29,6 @@
 
 ## Czeka na właściciela
 
-- **Akceptacja makiety P4 z 12 odstępstwami** (w tym 12: odsłony i ścieżki w analityce dla moderatora/admina — ADR-010).
 - Odstępstwa kodu `/panel` P3 (5 wierszy w `docs/PROGRAM-V17-PORTAL.md`, sekcja „Kod P3” na gałęzi P3) — po zrzutach.
 - Tytuł wątku `cmt4y7ldl001hpr013hksaq1n` urwany na 120 znakach (poprawka danych = zgoda). Reguły punktów: zmiana uznanej odpowiedzi nie cofa +50; głos +10. D5 Search Console.
 - Gałęzie poza czubkiem: `claude/agitated-rubin-da3bd4`, `v17-portal-tozsamosc`, `claude/focused-shirley-01366f` — zamknąć?
@@ -37,4 +36,4 @@
 ## Prompt startowy
 
 Jesteś Liderem dnia Portalu LOT (Opus, /docker/portal-staging, feat/v17-portal). Skille portal-lider-dnia i portal-v17-design.
-Pomiar, potem punkt 1 briefu (P3 część 2 od gałęzi `claude/v17-p3-kod-849bb3`) i odpowiedź Macieja o P4. Limit kontekstu 30 %, na koniec portal-zamkniecie-sesji.
+Pomiar, potem punkt 1 briefu (P3 część 2 od gałęzi `claude/v17-p3-kod-849bb3`) ; kod P4 za opt-inem v17p4. Limit kontekstu 30 %, na koniec portal-zamkniecie-sesji.
