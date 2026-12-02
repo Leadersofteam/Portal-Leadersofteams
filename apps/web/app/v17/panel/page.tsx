@@ -6,10 +6,10 @@ import { redirect } from 'next/navigation';
 import type { SessionUser } from '@lot/contracts';
 
 import { Ico } from '@/components/v17/ico';
-import { KartaDrabinki } from '@/components/v17/karty';
 import { Sekcja, Wiersz, ZakladkiPanelu } from '@/components/v17/moje';
 import type { Dzialanie } from '@/components/v17/moje';
 import { BanerAdresu, UkryjListe } from '@/components/v17/moje-akcje';
+import { BokPanelu } from '@/components/v17/moje-bok';
 import { Rama, Stopka } from '@/components/v17/rama';
 import { jaRamy } from '@/components/v17/reszta-formularze';
 import { Aw } from '@/components/v17/znaki';
@@ -33,30 +33,35 @@ interface Zlecenie {
   title: string;
   status: string;
   offersCount: number;
+  createdAt?: string;
 }
 interface Usluga {
   id: string;
   slug: string;
   title: string;
   status: string;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 // Tylko powiadomienia, po których ktoś ma coś ZROBIĆ. Awans i nowa ocena to wiadomości — zostają w /powiadomienia.
 function zPowiadomienia(n: Powiadomienie): Omit<Dzialanie, 'href' | 'czas' | 'nowe'> | null {
-  const t = (k: string) => (typeof n.payload[k] === 'string' ? ` „${n.payload[k] as string}”` : '');
+  const w = (k: string) => (typeof n.payload[k] === 'string' ? (n.payload[k] as string) : '');
+  // Cudzysłów tylko w tytułach; opis niesie samą nazwę (jak w makiecie).
+  const t = (k: string) => (w(k) ? ` „${w(k)}”` : '');
   switch (n.type) {
     case 'offer_accepted':
       return {
         ikona: 'handshake',
         tytul: `Firma przyjęła Twoją ofertę`,
-        opis: `${t('orderTitle').trim() || 'Zlecenie'} — ustalcie szczegóły w rozmowie`,
+        opis: `${w('orderTitle') || 'Zlecenie'} — ustalcie szczegóły w rozmowie`,
         cta: 'Otwórz rozmowę',
       };
     case 'offer_message':
       return {
         ikona: 'chat-teardrop-text',
         tytul: 'Nowa wiadomość w rozmowie o ofercie',
-        opis: t('orderTitle').trim() || 'Rozmowa o ofercie',
+        opis: w('orderTitle') || 'Rozmowa o ofercie',
         cta: 'Odpowiedz',
       };
     case 'offer_submitted':
@@ -77,7 +82,7 @@ function zPowiadomienia(n: Powiadomienie): Omit<Dzialanie, 'href' | 'czas' | 'no
       return {
         ikona: 'chat-teardrop-text',
         tytul: 'Nowa wiadomość w zapytaniu o usługę',
-        opis: t('listingTitle').trim() || 'Rozmowa o usłudze',
+        opis: w('listingTitle') || 'Rozmowa o usłudze',
         cta: 'Odpowiedz',
       };
     case 'order_delivered':
@@ -90,8 +95,8 @@ function zPowiadomienia(n: Powiadomienie): Omit<Dzialanie, 'href' | 'czas' | 'no
     case 'order_confirmed':
       return {
         ikona: 'star',
-        tytul: 'Zlecenie potwierdzone — wystaw ocenę',
-        opis: `${t('orderTitle').trim() || 'Zlecenie'} · obie oceny publikują się naraz`,
+        tytul: 'Zlecenie potwierdzone — wystaw ocenę firmie',
+        opis: `${w('orderTitle') || 'Zlecenie'} · obie oceny publikują się naraz`,
         cta: 'Oceń',
       };
     case 'answer_received':
@@ -111,6 +116,17 @@ function zPowiadomienia(n: Powiadomienie): Omit<Dzialanie, 'href' | 'czas' | 'no
     default:
       return null;
   }
+}
+
+// Makieta: dziś i wczoraj słownie, starsze jako dd.mm.
+function kiedy(iso: string) {
+  const d = new Date(iso);
+  if (Date.now() - d.getTime() < 2 * 86_400_000) return temu(iso);
+  return d.toLocaleDateString('pl-PL', {
+    day: '2-digit',
+    month: '2-digit',
+    timeZone: 'Europe/Warsaw',
+  });
 }
 
 export default async function PanelV17() {
@@ -198,7 +214,7 @@ export default async function PanelV17() {
       dodaj({
         ...d,
         href: notificationHref(n.type, n.payload),
-        czas: temu(n.createdAt),
+        czas: kiedy(n.createdAt),
         nowe: true,
         pilne: n.type === 'offer_accepted' || n.type === 'order_delivered',
       });
@@ -210,6 +226,7 @@ export default async function PanelV17() {
       opis: 'Nie jest jeszcze widoczny dla Liderów',
       cta: 'Dokończ',
       href: `/zlecenia/${o.id}`,
+      czas: o.createdAt ? kiedy(o.createdAt) : undefined,
     });
   for (const l of listings.filter((x) => x.status === 'DRAFT'))
     dodaj({
@@ -218,6 +235,7 @@ export default async function PanelV17() {
       opis: 'Opublikuj, żeby Firmy mogły ją znaleźć',
       cta: 'Dokończ',
       href: `/uslugi/${l.slug}/edytuj`,
+      czas: l.updatedAt || l.createdAt ? kiedy((l.updatedAt ?? l.createdAt)!) : undefined,
     });
   // Jeden przycisk główny na ekran — pierwszy wiersz kolejki.
   if (doZrobienia[0]) doZrobienia[0] = { ...doZrobienia[0], glowny: true };
@@ -238,90 +256,18 @@ export default async function PanelV17() {
     .map((c) => c.createdAt)
     .filter((x): x is string => Boolean(x))
     .sort()[0];
-  const handle = social?.handle ?? null;
-  const profilHref = handle ? `/profil/${handle}` : '/panel/profil';
   const rules = levelsOrFallback(levels?.levels);
 
-  const bok = panelFirmy ? (
-    <section className="karta mj-bok-karta" aria-labelledby="mf">
-      <header>
-        <h2 id="mf">Twoja firma</h2>
-      </header>
-      <div className="wnetrze">
-        {firma ? (
-          <>
-            <div className="mj-kto">
-              <Aw name={firma.name} size={44} company />
-              <span>
-                <b>{firma.name}</b>
-              </span>
-            </div>
-            <Link className="vbtn obrys" href={`/firmy/${firma.id}`}>
-              <Ico n="buildings" />
-              Zobacz profil firmy
-            </Link>
-          </>
-        ) : (
-          <Link className="vbtn obrys" href="/firma/nowa">
-            <Ico n="buildings" />
-            Utwórz profil firmy
-          </Link>
-        )}
-        <p>
-          Chcesz też wykonywać zlecenia?{' '}
-          <Link className="mj-link" href="/panel/profil">
-            Załóż profil Lidera
-          </Link>
-        </p>
-      </div>
-    </section>
-  ) : (
-    <>
-      {moja && !nowy ? (
-        <KartaDrabinki
-          moja={moja}
-          name={ja.displayName}
-          avatarFileId={ja.avatarFileId}
-          rules={rules}
-        />
-      ) : null}
-      <section className="karta mj-bok-karta" aria-labelledby="mk">
-        <header>
-          <h2 id="mk">Twoja strona</h2>
-        </header>
-        <div className="wnetrze">
-          <div className="mj-kto">
-            <Aw
-              name={ja.displayName}
-              size={44}
-              src={ja.avatarFileId ? `/api/v1/files/${ja.avatarFileId}/thumb` : null}
-            />
-            <span>
-              <b>{ja.displayName}</b>
-              {handle ? <small>@{handle}</small> : null}
-            </span>
-          </div>
-          {social ? (
-            <p>
-              {social.followers}{' '}
-              {plural(social.followers, 'obserwujący', 'obserwujących', 'obserwujących')} ·
-              obserwujesz {social.following}
-            </p>
-          ) : null}
-          <Link className="vbtn obrys" href={profilHref}>
-            <Ico n="user-circle" />
-            Zobacz profil publiczny
-          </Link>
-          <Link className="vbtn obrys" href="/panel/zapros">
-            <Ico n="paper-plane-tilt" />
-            Zaproś Lidera
-          </Link>
-          <p>
-            <Ico n="seal-check" /> Zaproszenie nie daje punktów ani prowizji.
-          </p>
-        </div>
-      </section>
-    </>
+  const bok = (
+    <BokPanelu
+      ja={ja}
+      firma={firma}
+      panelFirmy={panelFirmy}
+      social={social}
+      moja={moja}
+      nowy={nowy}
+      rules={rules}
+    />
   );
 
   const kroki: Array<[boolean, string, string, string, string]> = [
@@ -348,6 +294,8 @@ export default async function PanelV17() {
     ],
   ];
 
+  const handle = social?.handle ?? null;
+  const profilHref = handle ? `/profil/${handle}` : '/panel/profil';
   const dojrzewa = moja ? moja.czekaRynek + moja.czekaSpol : 0;
 
   return (

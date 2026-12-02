@@ -65,7 +65,7 @@ export const V17_P2_ROUTES = [
  * i z „off” nic się nie przepisuje. Dopisuj trasę dopiero, gdy ma stronę w `app/v17` — inaczej opt-in daje 404.
  * Moderacja, analityka i użytkownicy to P4 i tu nie należą.
  */
-export const V17_P3_ROUTES = [/^\/panel$/];
+export const V17_P3_ROUTES = [/^\/panel$/, /^\/panel\/konto$/, /^\/panel\/profil$/];
 
 // `v17`, `v17p6` i `v17p2` to dawne opt-iny: zapisane ciasteczka i linki nadal działają i znaczą to samo co brak flagi.
 export type WygladFlaga = 'v17' | 'off' | 'v17p6' | 'v17p2' | 'v17p3';

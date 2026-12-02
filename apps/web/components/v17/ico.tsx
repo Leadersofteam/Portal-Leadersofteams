@@ -4,6 +4,8 @@
 // font-size elementu <i> (CSS z pro.css ustawia go per miejsce), kolor dziedziczy currentColor.
 import {
   Scales,
+  DownloadSimple,
+  UploadSimple,
   Package,
   CheckSquare,
   PaperPlaneTilt,
@@ -114,6 +116,8 @@ const MAP = {
   package: Package,
   'check-square': CheckSquare,
   'paper-plane-tilt': PaperPlaneTilt,
+  'download-simple': DownloadSimple,
+  'upload-simple': UploadSimple,
   'shield-check': ShieldCheck,
   'chart-line': ChartLine,
   'app-window': AppWindow,
