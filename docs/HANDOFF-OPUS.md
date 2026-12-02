@@ -8,6 +8,11 @@
 > poprawione przed pokazaniem. **Sprostowanie:** zrzut „wpis” w liście odstępstw P2 (poz. 4) był stroną 404 — zły id w harnessie, nie regresja.
 > Makieta P4 (`claude/v17-p4-makieta-563ef4`) w toku: Szukaj gotowe, 4 ekrany czekają na zrzuty.
 
+> **🧭 2026-12-02 ~00:05 UTC — P2-STARE-WIDOKI: stare widoki P2 usunięte (`fcc7f5d`), prod web `614111f`.**
+> `V17_P2_ROUTES` stałe jak P0/P1; SEO V17 ⊇ stare (title, canonical, OG, JSON-LD). Zastany błąd: strażnik web-contract nie widział
+> `join`/`leave` grupy (ścieżka składana ternarem w szablonie) — po usunięciu starych widoków padł; dwa literały w `spolecznosc-akcje.tsx`.
+> Nie sprawdzone: e2e pełne (PSI cpu ~90 % → puszczone tylko routing/seo-hubs/strumień, 26 ✓), zrzuty `/grupy/[id]/pytania` i `/post/[postId]`.
+
 > **🧭 2026-12-01 ~22:05 UTC — Lider dnia (Opus): P2 za opt-inem → P2 dla wszystkich; stare widoki P0/P1/P5/P6 usunięte (`5224ead`).**
 > Trzy sesje Sonnet, każde „wdrożone” sprawdzone curl-em przez Lidera; `feat/v17-portal` = `234eb6f`. Nowe zasady Macieja 01.12:
 > „Wdrażamy limit kontekstu na 30% żeby nie marnować kredytów. Od teraz.” oraz „Pamiętaj o skillu zamknięcie sesji żeby zawsze uruchamiać
