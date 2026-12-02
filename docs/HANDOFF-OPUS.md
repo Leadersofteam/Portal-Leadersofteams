@@ -1,5 +1,13 @@
 # Handoff dla Claude Code — stan projektu i plan sprintów
 
+> **🧭 2026-12-02 ~00:25 UTC — Lider dnia (Opus): odstępstwa P2 przyjęte, stare widoki P2 usunięte na prodzie, makieta P3 przyjęta.**
+> Maciej 01.12: „Akceptuję wszystkie” (12 odstępstw P2, `64c50d3`); 02.12: „Akceptuję P3” (makieta + 7 odstępstw, `c8a5e60`).
+> Stare widoki P2 usunięte (`fcc7f5d`, sesja Sonnet), prod layout `17b9ea43…` → `52414e2742a2b5b1`; sprawdzone curl-em przez Lidera:
+> `/pytania`, `/watki/[id]`, `/grupy`, `/grupy/[id]`, `/tematy/ai`, `?wyglad=off`, `/pytania/` = 200 z chunkami v17, canonical bez zmian,
+> nieistniejące `[id]` = 404 + noindex. Pełnego e2e nie puszczono (PSI cpu ~90 %). Recenzent Lidera zatrzymał P3 na P1 (brak Drabinki na 390) —
+> poprawione przed pokazaniem. **Sprostowanie:** zrzut „wpis” w liście odstępstw P2 (poz. 4) był stroną 404 — zły id w harnessie, nie regresja.
+> Makieta P4 (`claude/v17-p4-makieta-563ef4`) w toku: Szukaj gotowe, 4 ekrany czekają na zrzuty.
+
 > **🧭 2026-12-01 ~22:05 UTC — Lider dnia (Opus): P2 za opt-inem → P2 dla wszystkich; stare widoki P0/P1/P5/P6 usunięte (`5224ead`).**
 > Trzy sesje Sonnet, każde „wdrożone” sprawdzone curl-em przez Lidera; `feat/v17-portal` = `234eb6f`. Nowe zasady Macieja 01.12:
 > „Wdrażamy limit kontekstu na 30% żeby nie marnować kredytów. Od teraz.” oraz „Pamiętaj o skillu zamknięcie sesji żeby zawsze uruchamiać

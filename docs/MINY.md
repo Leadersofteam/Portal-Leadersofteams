@@ -17,6 +17,7 @@ rozpoznać **po objawie**, zanim się zdiagnozuje przyczynę.
   Pojedynczy `v17-routing.spec.ts:137` padał też pierwszy raz po spadku obciążenia (zimna kompilacja) i przeszedł przy powtórzeniu.
 - Harness `audyt/harness/audyt-p2-prod.mjs` porównywał motyw sam ze sobą (zawsze zielony) — naprawione; dochodzi ciemny na 2560/3440.
   4 zrzuty 404 w pierwszym przebiegu = okno wdrożenia innej sesji, nie błąd tras.
+  ⚠️ 02.12: id wpisu dla harnessu bierz z linku `/wpisy/…` na `/feed`, nie z `social_posts` — wpis spoza strumienia daje 404 (zrzut „wpis” był stroną 404).
 
 ## 01.12 — paczka V17 P2
 
