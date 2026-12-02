@@ -156,3 +156,15 @@ Wszystkie wiersze P2 przyjęte; stare widoki P2 do usunięcia wzorem `5224ead`.
 | P2     | `/feed`, wpisy                             | „Nie udało się zapisać. Spróbuj ponownie.” pod akcjami po nieudanym docenieniu lub zakładce                                                                                                                                                       | błąd był połykany po cichu                                                                           | przyjęte 01.12 („Akceptuję wszystkie”)                        |
 | P2     | wybrane ekrany P2                          | nagłówek H1 tylko dla czytników tam, gdzie makieta nie ma widocznego                                                                                                                                                                              | jeden H1 na stronę (SEO i czytniki)                                                                  | przyjęte 01.12 („Akceptuję wszystkie”)                        |
 | P6+P5  | rama publiczna                             | tekst zastępczy w polu szukania ciemniejszy                                                                                                                                                                                                       | kontrast w ciemnym motywie ok. 3,6:1                                                                 | przyjęte 27.11 („Przyjmuję”)                                  |
+
+## Kod P3 „moje” (02.12, gałąź claude/v17-p3-kod-849bb3) — za opt-inem `?wyglad=v17p3`, NIE wdrożony
+
+Zrobione: flaga + `/panel` „Dziś” (typecheck, lint, test routingu P3). Bez zrzutów i bez `zgodnosc-makiety`.
+
+| ODSTĘPSTWO `/panel` (do akceptacji)                                               | Powód                                                   |
+| --------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| wiersze powiadomień bez nazw firm i tytułów pytań („Firma przyjęła Twoją ofertę”) | payload ich nie niesie                                  |
+| firma: bez branży i miasta w karcie „Twoja firma”                                 | `Company` nie ma tych pól                               |
+| „3 oferty do zlecenia” bez „nowe”; „Porównaj oferty” prowadzi na stronę zlecenia  | brak licznika nowych; porównanie ofert jest na zleceniu |
+| „N otwartych zapytań” zamiast „bez odpowiedzi”                                    | API daje tylko status zapytania                         |
+| zakładki prowadzą jeszcze na stare ekrany; `/panel/ulubione` nie ma zakładki      | pozostałe ekrany P3 niezakodowane                       |

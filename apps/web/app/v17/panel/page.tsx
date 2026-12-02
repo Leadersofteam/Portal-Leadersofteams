@@ -348,7 +348,6 @@ export default async function PanelV17() {
     ],
   ];
 
-  const odProgu = moja?.level ? (rules[moja.level - 1]?.pointsRequired ?? 0) : 0;
   const dojrzewa = moja ? moja.czekaRynek + moja.czekaSpol : 0;
 
   return (
@@ -503,7 +502,7 @@ export default async function PanelV17() {
               </b>
               <small>
                 {moja.next
-                  ? `${nf(moja.next.pointsRequired - Math.max(moja.razem, odProgu))} do „${moja.next.name}”`
+                  ? `${nf(moja.next.missingPoints)} do „${moja.next.name}”`
                   : 'Najwyższy szczebel'}
                 {dojrzewa ? ` · +${nf(dojrzewa)} dojrzewa` : ''}
               </small>

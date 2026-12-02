@@ -1,38 +1,26 @@
 # Portal LOT — następna sesja (jeden ekran)
 
-## Stan (zmierzony 02.12 ~00:25 UTC, Lider)
+## Stan (zmierzony 02.12 noc)
 
-- Prod: layout `52414e2742a2b5b1`, wszystkie kontenery healthy, healthz ok. P0, P1, P2, P5, P6 dla wszystkich; stare widoki P2 usunięte (`fcc7f5d`).
-- Akceptacje: odstępstwa P2 „Akceptuję wszystkie” (01.12), makieta P3 „Akceptuję P3” (02.12) — `docs/PROGRAM-V17-PORTAL.md`.
-- Makieta P4 na gałęzi `claude/v17-p4-makieta-563ef4` (sesja makieta-p4): Szukaj 63 zrzuty; liderzy, moderacja, analityka, użytkownicy w toku.
-- RAM dostępne ~3,9 GB, swap wolny ~5 GB; PSI cpu bywało 60–90 % → e2e zawężone.
+- Gałąź `claude/v17-p3-kod-849bb3` (od 7ca5cb5): flaga `v17p3` + `/panel` „Dziś”. typecheck web 0, lint zmienionych 0, test routingu „P3” zielony.
+- NIE zrobione: zrzuty, `zgodnosc-makiety`, pełna bramka, wdrożenie. Prod bez zmian. Sesja stanęła na 47 % kontekstu.
 
 ## Zadania w kolejności
 
-1. Kod P3 „moje” (sesja Sonnet, własny worktree): ekrany z makiety `docs/redesign-propozycje/v17/pro/{panel*,powiadomienia,weryfikacja,firma-nowa}.html`
-   - 7 odstępstw (README makiet, sekcja „P3 moje”) za WŁASNYM opt-inem w `decydujWyglad` (`apps/web/middleware.ts`). Odstępstwo 5 (usuwanie
-     konta e-mailem) tylko jeśli API to wspiera. Potem `zgodnosc-makiety` w 4 parach, bramka, wdrożenie za opt-inem.
-2. Makieta P4: dokończyć zrzuty (sesja makieta-p4 albo świeża z jej gałęzi) → własny `recenzent-wygladu` Lidera → scalić → zrzuty do Macieja → jedno pytanie.
-3. Decyzje z audytu P2: „Opuść grupę” jako przycisk tekstowy; „Dołącz” pod pytaniem wątku; „Inne tematy” tylko przy >1 temacie;
-   sieć tła pod nawigacją przy 2560 (`tlo-siec.tsx`). Sporadyczny React #418 na `/oferty/[id]`.
-4. Pełne e2e P2 po usunięciu starych widoków, gdy PSI cpu avg60 < 60 %.
+1. Zrzuty `/panel` zalogowany (`?wyglad=v17p3`; Lider, firma, nowy, moderator, admin, pusty) 390/1512/2560/3440, jasny i ciemny → `zgodnosc-makiety` 4 pary.
+2. Ekrany `/panel/konto` i `/panel/profil`, potem uslugi, oferty, zlecenia, zapisane, ulubione, punkty, zapros, `/powiadomienia`, `/weryfikacja`
+   (`moje.js`; klocki w `components/v17/moje.tsx`, style już w `styles/v17-moje.css`). Każdą trasę dopisz do `V17_P3_ROUTES` i testu dopiero ze stroną.
+3. `bramka-pelna.sh` → `wdroz.sh` za opt-inem; dowód: `/panel` bez flagi bez `chunks/app/v17/panel`, z flagą z nim; stary `/panel` działa.
 
 ## Czego nie robić
 
-- **Limit kontekstu 30 %** (Maciej 01.12) — wpisuj w każdy prompt sesji. **Skill `portal-zamkniecie-sesji` na koniec KAŻDEJ sesji.**
-- Nie koduj ekranu bez zaakceptowanej makiety; nowa paczka = osobny opt-in, nie dopisek do domyślnych list.
-- e2e nie puszczaj przy PSI cpu > 60 %. Bramki po jednej; lint/typecheck/testy przez kolejkę „lekkie”.
-- Wdrażając z worktree podlinkuj `infra/.env`, `.env.prod`, `prod.override.yml`. `next/font` potrafi paść — nie ponawiaj w pętli.
-- Sesja-dziecko nadpisuje `docs/SESJA-NASTEPNA.md` na swojej gałęzi — przy scalaniu zostaw brief Lidera (`git checkout HEAD -- docs/SESJA-NASTEPNA.md`).
-- Id wpisu do zrzutów bierz z `/feed`, nie z `social_posts` (MINY 02.12).
+- Limit kontekstu 30 %. Nie dopisuj P3 do list domyślnie włączonych. Odstępstwo 5 (usunięcie e-mailem) tylko, gdy API to wspiera.
+- Nie zdejmuj starych widoków `/panel`. Commit tylko po ścieżkach.
 
 ## Czeka na właściciela
 
-- Akceptacja makiety P4 (po zrzutach). Tytuł wątku `cmt4y7ldl001hpr013hksaq1n` urwany na 120 znakach (poprawka danych = zgoda).
-- Reguły punktów: zmiana uznanej odpowiedzi nie cofa +50 (`community/service.ts:159`); głos +10 za odpowiedź. D5 Search Console.
-- Gałęzie poza czubkiem: `claude/agitated-rubin-da3bd4`, `v17-portal-tozsamosc`, `claude/focused-shirley-01366f` — zamknąć?
+- Odstępstwa `/panel` w `docs/PROGRAM-V17-PORTAL.md` (sekcja „Kod P3”). Pozostałe punkty — brief Lidera na `feat/v17-portal`.
 
 ## Prompt startowy
 
-Jesteś Liderem dnia Portalu LOT (Opus, /docker/portal-staging, feat/v17-portal). Skille portal-lider-dnia i portal-v17-design.
-Pomiar, potem punkt 1: kod P3 za opt-inem w sesji Sonnet; równolegle dokończenie makiety P4. Limit kontekstu 30 %, na koniec portal-zamkniecie-sesji.
+Sesja v17-p3-kod-2 (repo /docker/portal-staging, własny worktree z gałęzi claude/v17-p3-kod-849bb3): wykonaj punkt 1 z `docs/SESJA-NASTEPNA.md`, potem 2 i 3. Limit kontekstu 30 %.
