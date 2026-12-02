@@ -1,5 +1,14 @@
 # Handoff dla Claude Code — stan projektu i plan sprintów
 
+> **🧭 2026-12-02 ~22:40 UTC — Lider dnia (Opus): makieta P4 domknięta i scalona, kod P3 zaczęty za opt-inem `v17p3`.**
+> P4: 255 zrzutów leżało niezacommitowanych w worktree sesji makiety (sesja już nie żyła) — zacommitowane (`914efb2`). `recenzent-wygladu`: 0 P1,
+> 5 P2 poprawione przez Lidera (branża raz, ścieżki alfabetycznie, tło boku pod siecią, brak fałszywej aktywnej pozycji, opis katalogu);
+> nowe odstępstwo 12 (analityka: odsłony i ścieżki z liczbami, tylko MODERATOR/ADMIN — ADR-010 wymaga jawnej zgody). Scalenie `e4ce5e3`
+> (konflikt README: obie gałęzie dopisały sekcję na końcu — zostawione obie). Zrzuty wysłane Maciejowi, czeka akceptacja.
+> P3: sesja Sonnet zrobiła flagę `v17p3` + `/panel` „Dziś” na `claude/v17-p3-kod-849bb3` (`1eca070`, NIE scalona, NIE wdrożona; typecheck/lint/test
+> routingu zielone wg sesji, diff obejrzany przez Lidera). Stanęła na 47 % kontekstu przy jednym ekranie — następne sesje P3 dostają po 2 ekrany.
+> Prod bez zmian (layout `52414e2742a2b5b1`, healthz ok).
+
 > **🧭 2026-12-02 ~00:25 UTC — Lider dnia (Opus): odstępstwa P2 przyjęte, stare widoki P2 usunięte na prodzie, makieta P3 przyjęta.**
 > Maciej 01.12: „Akceptuję wszystkie” (12 odstępstw P2, `64c50d3`); 02.12: „Akceptuję P3” (makieta + 7 odstępstw, `c8a5e60`).
 > Stare widoki P2 usunięte (`fcc7f5d`, sesja Sonnet), prod layout `17b9ea43…` → `52414e2742a2b5b1`; sprawdzone curl-em przez Lidera:
