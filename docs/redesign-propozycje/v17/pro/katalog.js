@@ -40,7 +40,7 @@
     { p: P.tomek, h: 'Instalacje elektryczne, pomiary i odbiory', br: 'Elektryka', r: null, n: 0, z: 0 },
     { p: P.ola, h: 'Instalacje sanitarne w obiektach usługowych', br: 'Instalacje sanitarne', r: 4.8, n: 5, z: 6 },
   ];
-  const wierszLidera = (l, f = '') => `<a class="kt-wiersz" href="profil.html">${aw(l.p, 48)}<div class="s"><h3 class="kt-tyt">${fr(l.p.n, f)}</h3><p class="kt-meta">${fr(l.h, f)} · ${l.br}</p>${fakty(l)}</div><div class="kt-bok">${odz(l.p.lv)}</div></a>`;
+  const wierszLidera = (l, f = '') => `<a class="kt-wiersz" href="profil.html">${aw(l.p, 48)}<div class="s"><h3 class="kt-tyt">${fr(l.p.n, f)}</h3><p class="kt-meta">${fr(l.h, f)}${l.h.includes(l.br) ? '' : ` · ${l.br}`}</p>${fakty(l)}</div><div class="kt-bok">${odz(l.p.lv)}</div></a>`;
   const USL = [
     { t: 'Przegląd i serwis klimatyzacji w lokalach usługowych', l: LID[0], c: 450 },
     { t: 'Dobór i montaż pompy ciepła dla małej firmy', l: LID[3], c: 1200 },
@@ -95,14 +95,14 @@
     else if (STAN === 'blad') srodek = komunikat('cloud-slash', 'Nie udało się wczytać Liderów', 'To po naszej stronie. Wybrana branża i fraza zostają.', ponow);
     else if (STAN === 'brak') srodek = komunikat('magnifying-glass', 'Brak Liderów spełniających kryteria', 'Spróbuj innej branży lub frazy — albo zostań pierwszym Liderem w tej specjalizacji.', `<a class="btn obrys" href="${link('liderzy')}">Wyczyść filtry</a>`);
     else srodek = `<p class="kt-kolej">${I('sort-ascending')}Od najnowszych profili. Bez rankingu — poziom to Drabinka zapracowana oceną po zleceniu albo uznaną odpowiedzią.</p><div class="sp-lista">${dane.map((l) => wierszLidera(l)).join('')}</div>${rzadki ? `<section class="sp-bramka">${I('seedling')}<div><h2>Społeczność Liderów dopiero rośnie</h2><p>Opisz, czego potrzebujesz — oferty złożą Liderzy z pasującym doświadczeniem.</p></div><a class="btn glowny" href="${link('zapytanie')}">Opisz potrzebę</a></section>` : STAN === 'filtr' ? '' : `<div class="wiecej"><button class="btn obrys" type="button">Pokaż więcej</button></div>`}`;
-    strona('liderzy', `${naglowek('Liderzy')}<p class="kt-nota">Katalog Liderów Leaders of Teams. <b>Poziom w Drabince zdobywa się wyłącznie realną pracą</b> — oceną po zleceniu albo uznaną odpowiedzią. To dowód, nie deklaracja.</p>${rzadki ? '' : chipy}${rzadki || STAN === 'ladowanie' || STAN === 'blad' ? '' : filtry}${srodek}`, { zal, lista: ['zalogowany', 'filtr', 'rzadki', 'brak', 'ladowanie', 'blad'],
+    strona('liderzy', `${naglowek('Liderzy')}<p class="kt-nota">Katalog Liderów w Portalu. <b>Poziom w Drabince zdobywa się wyłącznie realną pracą</b> — oceną po zleceniu albo uznaną odpowiedzią. To dowód, nie deklaracja.</p>${rzadki ? '' : chipy}${rzadki || STAN === 'ladowanie' || STAN === 'blad' ? '' : filtry}${srodek}`, { zal, lista: ['zalogowany', 'filtr', 'rzadki', 'brak', 'ladowanie', 'blad'],
       bok: karta('Jak czytać katalog', `<p>Poziom pokazuje, ile razy ktoś inny uznał pracę Lidera. Ocena i liczba zleceń pochodzą z zakończonych współprac.</p><p>Katalog nie liczy aktywności ani wejść na profil.</p>`) });
   }
 
   // ── Panele z uprawnieniem: moderator widzi moderację i ruch, admin także użytkowników ──
   const brakUpr = (akt, t, ktoMoze) => strona('profil', `${naglowek(t)}${komunikat('lock-simple', 'Ten widok jest dla ' + ktoMoze, 'Twoje konto nie ma do niego uprawnień. Nic tu nie zostało zmienione.', `<a class="btn glowny" href="profil.html">Wróć do panelu</a>`)}`, { zal: true, ja: P.ola, lista: [] });
   const gosc = (t) => strona('profil', `${naglowek(t)}${komunikat('user-circle', 'Zaloguj się, żeby zobaczyć ten widok', 'To narzędzie dla zespołu Portalu.', `<a class="btn glowny" href="logowanie.html">Zaloguj się</a>`)}`, { zal: false });
-  const panel = (akt, t, srodek, lista, bok) => strona('profil', `${naglowek(t)}${srodek}`, { zal: true, ja: moder, lista, bok });
+  const panel = (akt, t, srodek, lista, bok) => strona('', `${naglowek(t)}${srodek}`, { zal: true, ja: moder, lista, bok });
 
   // ═════════ /panel/moderacja ═════════
   function moderacja() {
@@ -136,12 +136,13 @@
     const dni = [['01.12', 214, 'Rejestracje: 3 · Potwierdzone adresy: 2 · Zlecenia: 1'], ['30.11', 187, 'Rejestracje: 2 · Potwierdzone adresy: 2 · Usługi: 1 · Pytania: 2'], ['29.11', 143, 'Rejestracje: 1 · Oferty: 2'], ['28.11', 96, 'Bez zdarzeń'], ['27.11', 128, 'Rejestracje: 2 · Potwierdzone adresy: 1 · Profile Lidera: 1'], ['26.11', 171, 'Rejestracje: 4 · Potwierdzone adresy: 3 · Zlecenia: 2 · Zapytania: 1']];
     const L = STAN === 'pusta' ? [0, 0, 0, 0, 0] : [2014, 41, 29, 17, 9];
     const lejek = `<dl class="kt-lejek" aria-label="Etapy lejka"><div><dt>Odsłony</dt><dd>${zl(L[0])}</dd><small>wejścia na strony</small></div>${['Rejestracje', 'Potwierdzone adresy', 'Profile (Lider lub Firma)', 'Pierwsze akcje'].map((e, i) => `<div><dt>${e}</dt><dd>${L[i + 1]}</dd><small>w 14 dób</small></div>`).join('')}</dl>`;
-    const sc = [['/', 612], ['/zlecenia', 301], ['/uslugi', 244], ['/liderzy/:id', 138], ['/pytania', 96], ['/inne', 41]];
+    // Kolejność alfabetyczna, nie od największej: lista ścieżek nie ma udawać rankingu popularności (ADR-010).
+    const sc = [['/', 612], ['/inne', 41], ['/liderzy/:id', 138], ['/pytania', 96], ['/uslugi', 244], ['/zlecenia', 301]];
     let srodek;
     if (STAN === 'ladowanie') srodek = ladowanie(4, 'Wczytywanie ruchu');
     else if (STAN === 'blad') srodek = bladEkranu('Nie udało się wczytać ruchu');
     else if (STAN === 'pusta') srodek = `<div class="kt-bez"><b>Jeszcze nic tu nie ma.</b> Zliczanie działa od wdrożenia — dane pojawią się po pierwszych wejściach. Pusta tabela dziś nie znaczy, że licznik nie działa; znaczy, że nikt jeszcze nie wszedł.</div>${lejek}`;
-    else srodek = `${lejek}<h2 class="kt-h2">Doby (UTC), od najnowszej</h2>${dni.map(([d, v, z]) => `<div class="kt-doba"><time>${d}</time><b aria-label="Odsłony: ${v}">${v}</b><span>${z}</span></div>`).join('')}<h2 class="kt-h2">Najczęściej otwierane ścieżki</h2><p class="kt-nota">Identyfikatory treści sprowadzone do <code>:id</code>, adresy spoza Portalu do <code>/inne</code> — liczy się gdzie ludzie odpadają, nie kto co otworzył.</p>${sc.map(([s, v]) => `<div class="kt-sciezka"><code>${s}</code><b>${v}</b></div>`).join('')}`;
+    else srodek = `${lejek}<h2 class="kt-h2">Doby (UTC), od najnowszej</h2>${dni.map(([d, v, z]) => `<div class="kt-doba"><time>${d}</time><b aria-label="Odsłony: ${v}">${v}</b><span>${z}</span></div>`).join('')}<h2 class="kt-h2">Ścieżki w 14 dobach, alfabetycznie</h2><p class="kt-nota">Identyfikatory treści sprowadzone do <code>:id</code>, adresy spoza Portalu do <code>/inne</code> — liczy się gdzie ludzie odpadają, nie kto co otworzył.</p>${sc.map(([s, v]) => `<div class="kt-sciezka"><code>${s}</code><b>${v}</b></div>`).join('')}`;
     panel('profil', T, `<p class="kt-nota">Liczby zbierane u nas, bez cookies, bez zewnętrznej analityki i bez danych pozwalających wskazać osobę. Odsłony są poglądowe: nie odróżniamy powracającego czytelnika od nowego i nie liczymy unikalnych użytkowników.</p>${srodek}`, ['pusta', 'ladowanie', 'blad', 'brak-uprawnien', 'gosc'],
       karta('Czego tu nie ma', `<p>Wykresów, wskaźników wzrostu ani porównań „vs. wczoraj”. Przy kilkudziesięciu osobach każda wizualizacja dorobiłaby liczbom dramaturgię, której nie mają.</p><p>Lejek liczy pracę (zlecenia, oferty, usługi, pytania), nie wpisy w strumieniu.</p>`));
   }

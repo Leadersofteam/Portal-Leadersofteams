@@ -346,6 +346,7 @@ Pliki: `szukaj.html`, `liderzy.html`, `moderacja.html`, `analityka.html`, `uzytk
 9. **Moderacja: pusta lista bez emoji 🎉**, z ikoną i skrótem „Zobacz ruch”.
 10. **Użytkownicy: potwierdzenie przed zmianą roli** („zostanie wylogowany wszędzie”) — dziś zmiana działa po jednym kliknięciu mimo skutku ubocznego.
 11. **Użytkownicy: awatar i poziom w wierszu** — `AdminUserListItem` nie niesie poziomu ani zdjęcia: w makiecie awatar to inicjały; **poziom nie jest pokazywany w wierszu** (tylko inicjały i rola).
+12. **Analityka (tylko MODERATOR/ADMIN): liczba odsłon dziennie i lista ścieżek z liczbami** — dziś panel `/panel/analityka` to pokazuje; ADR-010 zakazuje liczników wyświetleń w widoku użytkownika, więc to wymaga jawnej akceptacji: zdarzenia zagregowane, bez osób, ścieżki alfabetycznie (nie „najczęściej otwierane”), niewidoczne dla Liderów i gości.
 
 ### Braki pól w API (makieta ich NIE pokazuje albo mówi mniej)
 

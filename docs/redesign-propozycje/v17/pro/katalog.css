@@ -84,3 +84,7 @@ a.kt-wiersz:hover .kt-tyt { text-decoration: underline; text-decoration-thicknes
   .kt-sprawa time { margin-left: 0; flex-basis: 100%; }
   .kt-akcje .btn { flex: 1 1 100%; }
 }
+
+/* Sieć tła nie może przecinać drobnego tekstu w prawej kolumnie (wyjątek 26.11) — każdy blok boku dostaje półprzezroczyste tło, jak karty w tlo.css. */
+.bok-lepki > :not(.hero-dr):not(.karta):not(.tematy):not(.stopka) { background: color-mix(in srgb, var(--bg) 88%, transparent); border-radius: var(--radius); }
+.bok-lepki > .stopka { background: color-mix(in srgb, var(--bg) 88%, transparent); }
