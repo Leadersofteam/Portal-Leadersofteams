@@ -310,7 +310,7 @@ przed kodem — to reguła punktów, nie wygląd). Makieta nie obiecuje ani cofn
 punkt” mówi o tym prawdę jednym wierszem. Jeśli zasada ma brzmieć „punkt tylko za uznaną odpowiedź”, to zmiana reguł (osobna
 decyzja, nie ta paczka) — wtedy znika też ten wiersz (`skadPunkt()` w `spolecznosc.js`).
 
-## P3 moje — makieta (01.12, czeka na recenzenta i akceptację Macieja)
+## P3 moje — makieta (01.12, ZAAKCEPTOWANA 02.12: „Akceptuję P3” — razem z 7 odstępstwami poniżej)
 
 Zdanie ekranu: **Lider przestaje oglądać zlepek starych ekranów „Baza wspinacza”, a zaczyna od listy „co mam dziś zrobić” — oferta
 przyjęta, zapytanie, ocena do wystawienia, szkic do dokończenia — i jednego miejsca na wszystko, co jego.**
@@ -355,7 +355,7 @@ Poza P3: `/panel/moderacja`, `/panel/analityka`, `/panel/uzytkownicy` to P4 (w �
 | 6 | `/weryfikacja` w ramie strony (górny pasek, tło sieci), z przyciskiem „Wyślij nowy link” dla zalogowanego | dziś goły `main` |
 | 7 | `/panel/oferty`: wycofanie jako potwierdzenie w ramie V17 (dziś `ConfirmButton`) | forma, nie funkcja |
 
-## P4 szukaj, katalog i moderacja — makieta (01.12, czeka na recenzenta i akceptację)
+## P4 szukaj, katalog i moderacja — makieta (01.12; recenzent 02.12 bez P1, poprawki P2 naniesione; czeka na akceptację Macieja)
 
 Pliki: `szukaj.html`, `liderzy.html`, `moderacja.html`, `analityka.html`, `uzytkownicy.html` na `pro.css` + `katalog.{css,js}` (rama i klocki z P2). Zrzuty: `audyt/harness/v17-p4-zrzuty.sh` → `audyt/zrzuty/v17-p4-*`.
 „X przestaje robić Y”: wyszukiwarka przestaje być pustym formularzem z pięcioma osobnymi listami bez pojęcia o kolejności; katalog Liderów przestaje wyglądać jak lista CRM; moderator i admin dostają narzędzia w tej samej gramatyce co reszta Portalu.
