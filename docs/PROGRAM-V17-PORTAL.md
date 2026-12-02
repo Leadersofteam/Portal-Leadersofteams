@@ -95,6 +95,10 @@ To nie była akceptacja odstępstw P2.
 **01.12 (wieczór) Maciej: „Akceptuję wszystkie”** — po obejrzeniu listy 12 odstępstw P2 (para makieta ↔ prod przy każdym).
 Wszystkie wiersze P2 przyjęte; stare widoki P2 do usunięcia wzorem `5224ead`.
 
+**02.12 Maciej: „Akceptuję P3”** — makieta P3 „moje” (`docs/redesign-propozycje/v17/pro/panel*.html`, `powiadomienia.html`,
+`weryfikacja.html`, `firma-nowa.html`; zrzuty `audyt/zrzuty/v17-p3-*`) przyjęta razem z 7 odstępstwami z README makiet
+(sekcja „P3 moje”). Kod P3 dopiero za własnym opt-inem w `decydujWyglad`; „dla wszystkich” po kolejnej zgodzie.
+
 | Paczka | Ekran                                      | Co w kodzie, czego nie ma w makiecie                                                                                                                                                                                                              | Dlaczego                                                                                             | Status (25.11)                                                |
 | ------ | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
 | P1     | `/zlecenia/[id]`                           | „Zapytaj Lidera →” pod ofertą (wątek firma ↔ oferent)                                                                                                                                                                                             | istniejąca funkcja PL1 — usunięcie byłoby regresją                                                   | przyjęte 26.11 („Tak, włącz P1”)                              |
