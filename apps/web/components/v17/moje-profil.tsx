@@ -46,6 +46,7 @@ export function ProfilFormularz({
   const [pola, setPola] = useState<{ branza?: string; nagl?: string }>({});
   const [bladPortfolio, setBladPortfolio] = useState<string | null>(null);
   const [dodaje, setDodaje] = useState(false);
+  const [obraz, setObraz] = useState<string | null>(null);
 
   async function zmienAwatar(e: ChangeEvent<HTMLInputElement>) {
     const f = e.target.files?.[0];
@@ -118,9 +119,9 @@ export function ProfilFormularz({
     setBladPortfolio(null);
     setDodaje(true);
     try {
-      const obraz = f.get('obraz');
+      const zdjecie = f.get('obraz');
       const imageFileId =
-        obraz instanceof File && obraz.size > 0 ? await wgraj(obraz, 'PORTFOLIO') : undefined;
+        zdjecie instanceof File && zdjecie.size > 0 ? await wgraj(zdjecie, 'PORTFOLIO') : undefined;
       await apiFetch('/me/leader-profile/portfolio', {
         method: 'POST',
         body: JSON.stringify({
@@ -131,6 +132,7 @@ export function ProfilFormularz({
         }),
       });
       el.reset();
+      setObraz(null);
       router.refresh();
     } catch (err) {
       setBladPortfolio(tresc(err));
@@ -241,7 +243,12 @@ export function ProfilFormularz({
             className="pom"
             style={{ display: 'flex', gap: 10, alignItems: 'center', minHeight: 44 }}
           >
-            <input type="checkbox" name="widoczny" defaultChecked={profil?.isVisible ?? true} />
+            <input
+              type="checkbox"
+              name="widoczny"
+              data-cel-ok
+              defaultChecked={profil?.isVisible ?? true}
+            />
             Profil widoczny publicznie
           </label>
         </div>
@@ -312,9 +319,24 @@ export function ProfilFormularz({
                 <textarea id="pd" name="opis" rows={3} maxLength={1000} />
               </Pole>
               {/* Spoza makiety: stary ekran pozwalał dodać zdjęcie projektu — bez pola byłaby to regresja. */}
-              <Pole id="po" etykieta="Zdjęcie projektu" licznik="opcjonalnie, do 5 MB">
-                <input id="po" name="obraz" type="file" accept="image/jpeg,image/png,image/webp" />
-              </Pole>
+              <div className="pf">
+                <span className="et">Zdjęcie projektu</span>
+                <span>
+                  <label className="vbtn obrys" htmlFor="po">
+                    <Ico n="upload-simple" />
+                    {obraz ?? 'Wybierz plik'}
+                  </label>
+                  <input
+                    id="po"
+                    className="sr"
+                    name="obraz"
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    onChange={(e) => setObraz(e.target.files?.[0]?.name ?? null)}
+                  />
+                </span>
+                <span className="pom">Opcjonalnie, do 5 MB.</span>
+              </div>
             </div>
             <div className="mj-pasek">
               <span className="sp" />

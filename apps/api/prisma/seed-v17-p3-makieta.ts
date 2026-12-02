@@ -12,8 +12,13 @@ async function main() {
   if (!/@(127\.0\.0\.1|localhost)[:/]/.test(process.env.DATABASE_URL ?? ''))
     throw new Error('seed-v17-p3-makieta: tylko lokalna baza dev');
   const haslo = await hashPassword('demo-portal-2026');
-  const branze = await prisma.industry.findMany();
-  const sanit = (branze.find((b) => /sanitar|HVAC|Instalac/i.test(b.name)) ?? branze[0]!).id;
+  const sanit = (
+    await prisma.industry.upsert({
+      where: { slug: 'instalacje-sanitarne' },
+      update: {},
+      create: { name: 'Instalacje sanitarne', slug: 'instalacje-sanitarne' },
+    })
+  ).id;
 
   const konto = async (klucz: string, nazwa: string, extra: object = {}) => {
     const email = `p3-${klucz}@demo.leadersofteams.pl`;
@@ -66,7 +71,7 @@ async function main() {
     ['Kotłownia w pensjonacie, Sopot', 'https://example.org/kotlownia'],
     ['Węzeł cieplny, kamienica w Gdyni', null],
   ] as const)
-    await prisma.portfolioItem.create({ data: { leaderProfileId: olaL, title, url } as never });
+    await prisma.portfolioItem.create({ data: { leaderProfileId: olaL.id, title, url } });
   await lider(mod, 'Instalacje sanitarne i HVAC');
   await lider(pusty, 'Instalacje sanitarne i HVAC');
   for (const u of [ola, mod, pusty]) await stan(u, 3, 770);
