@@ -79,3 +79,10 @@ nagłówek zawiera „Zadania”, „Czego nie”, „Czeka na” albo „Nie wo
 - Commituj tylko swoje ścieżki: `git commit -m "…" -- <pliki>` (równoległe sesje, cudzy `git add -A`).
 - Pamięć projektu: `~/.claude/projects/-docker-<repo>/memory/` — jedna linia w `MEMORY.md` ≤ 150 znaków.
 - Na koniec zaproponuj właścicielowi archiwizację sesji (zwalnia ~100–200 MB swapu).
+
+## Inspiracja z zewnątrz (decyzja Macieja 03.12.2026) — przed promptem następcy
+
+Wspólny skill `inspiracje-zewnetrzne`: subagent szuka na **github.com i x.com** (otwarte biblioteki, społeczności) skilli, agentów
+i technik na to, co w tej sesji kosztowało najwięcej wywołań albo czasu. Przyjmujesz **jedną** rzecz przepisaną po swojemu — nic nie
+instalujesz, nie uruchamiasz cudzego kodu, „click = 0 zł” — i dopisujesz wiersz do `docs/WZORCE-ZEWNETRZNE.md` (resztę jako
+odrzucone/do sprawdzenia). Blisko 30 % kontekstu: agent w tle, wynik do briefu następcy. W raporcie jedno zdanie: co znalezione, co przyjęte.
