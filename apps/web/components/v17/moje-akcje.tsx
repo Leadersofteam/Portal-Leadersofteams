@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { apiFetch } from '@/lib/api';
 
@@ -65,4 +65,14 @@ export function UkryjListe() {
       Ukryj listę
     </button>
   );
+}
+
+/** Pasek zakładek na telefonie przewija się do aktywnej — „Konto i dane” inaczej leży poza ekranem. */
+export function PrzewinZakladki() {
+  useEffect(() => {
+    const a = document.querySelector<HTMLElement>('.mj-zak [aria-current="page"]');
+    const r = a?.parentElement;
+    if (a && r) r.scrollLeft = a.offsetLeft - r.offsetLeft - (r.clientWidth - a.offsetWidth) / 2;
+  }, []);
+  return null;
 }

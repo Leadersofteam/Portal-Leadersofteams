@@ -27,3 +27,4 @@ infra/prod.override.yml
 apps/api/uploads/
 .claude/worktrees/
 audyt/zrzuty/p2-app/
+audyt/zrzuty/p3-app/

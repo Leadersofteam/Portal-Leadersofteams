@@ -164,16 +164,17 @@ Wszystkie wiersze P2 przyjęte; stare widoki P2 do usunięcia wzorem `5224ead`.
 
 Zrobione: flaga + `/panel` „Dziś” (typecheck, lint, test routingu P3). Bez zrzutów i bez `zgodnosc-makiety`.
 
-| ODSTĘPSTWO `/panel` (do akceptacji)                                               | Powód                                                              |
-| --------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| wiersze powiadomień bez nazw firm i tytułów pytań („Firma przyjęła Twoją ofertę”) | payload ich nie niesie                                             |
-| firma: bez branży i miasta w karcie „Twoja firma”                                 | `Company` nie ma tych pól                                          |
-| „3 oferty do zlecenia” bez „nowe”; „Porównaj oferty” prowadzi na stronę zlecenia  | brak licznika nowych; porównanie ofert jest na zleceniu            |
-| „N otwartych zapytań” zamiast „bez odpowiedzi”                                    | API daje tylko status zapytania                                    |
-| zakładki prowadzą jeszcze na stare ekrany; `/panel/ulubione` nie ma zakładki      | pozostałe ekrany P3 niezakodowane                                  |
-| ciemny motyw: przycisk główny na `--primary-600` (makieta `--primary-500`)        | kontrast AA, reguła całej ramy (`v17-braki.css`)                   |
-| brak licznika przy „Powiadomienia” w nawigacji                                    | zastane w całej ramie V17; licznik to osobna zmiana ramy           |
-| 2560: karta Drabinki węższa niż w makiecie                                        | wspólny układ ramy (jak wiersze 2400+ wyżej)                       |
-| `/panel/konto`: usunięcie potwierdza słowo „USUWAM”, nie adres e-mail             | `DELETE /me` nie wymaga potwierdzenia — zostaje dotychczasowe      |
-| `/panel/konto`: opis maili i skutków usunięcia inny niż w makiecie                | musi zgadzać się z kodem (maile o zdarzeniach; usługi do archiwum) |
-| `/panel/profil`: pole „Profil widoczny publicznie” i „Zdjęcie projektu”           | istniejące funkcje starego ekranu — usunięcie byłoby regresją      |
+| ODSTĘPSTWO `/panel` (do akceptacji)                                               | Powód                                                               |
+| --------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| wiersze powiadomień bez nazw firm i tytułów pytań („Firma przyjęła Twoją ofertę”) | payload ich nie niesie                                              |
+| firma: bez branży i miasta w karcie „Twoja firma”                                 | `Company` nie ma tych pól                                           |
+| „3 oferty do zlecenia” bez „nowe”; „Porównaj oferty” prowadzi na stronę zlecenia  | brak licznika nowych; porównanie ofert jest na zleceniu             |
+| „N otwartych zapytań” zamiast „bez odpowiedzi”                                    | API daje tylko status zapytania                                     |
+| zakładki prowadzą jeszcze na stare ekrany; `/panel/ulubione` nie ma zakładki      | pozostałe ekrany P3 niezakodowane                                   |
+| ciemny motyw: przycisk główny na `--primary-600` (makieta `--primary-500`)        | kontrast AA, reguła całej ramy (`v17-braki.css`)                    |
+| brak licznika przy „Powiadomienia” w nawigacji                                    | zastane w całej ramie V17; licznik to osobna zmiana ramy            |
+| 2560: karta Drabinki węższa niż w makiecie                                        | wspólny układ ramy (jak wiersze 2400+ wyżej)                        |
+| `/panel/konto`: usunięcie potwierdza słowo „USUWAM”, nie adres e-mail             | `DELETE /me` nie wymaga potwierdzenia — zostaje dotychczasowe       |
+| `/panel/konto`: opis maili i skutków usunięcia inny niż w makiecie                | musi zgadzać się z kodem (maile o zdarzeniach; usługi do archiwum)  |
+| `/panel/profil`: pole „Profil widoczny publicznie” i „Zdjęcie projektu”           | istniejące funkcje starego ekranu — usunięcie byłoby regresją       |
+| jasny motyw: „Usuń konto” w ciemniejszej czerwieni niż w makiecie                 | token `--danger` Portalu (wspólny dla całej ramy), nie osobny kolor |

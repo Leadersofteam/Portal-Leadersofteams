@@ -247,6 +247,7 @@ export function ProfilFormularz({
               type="checkbox"
               name="widoczny"
               data-cel-ok
+              style={{ accentColor: 'var(--primary-500)', width: 20, height: 20 }}
               defaultChecked={profil?.isVisible ?? true}
             />
             Profil widoczny publicznie
