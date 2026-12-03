@@ -1141,6 +1141,15 @@ Ten dokument jest **jedynym punktem startu** dla kontynuacji prac. Czytaj w kole
 
 ---
 
+## 03.12 — V17 P3 część 2: /panel, /panel/konto, /panel/profil (za opt-inem, NIE wdrożone)
+
+- Gałąź `claude/modest-engelbart-3e7137` (wciągnięta `claude/v17-p3-kod-849bb3`). Prod bez zmian.
+- Trzy ekrany ZGODNE z makietą P3 (po 4 pary). Odstępstwa: tabela „Kod P3” w PROGRAM-V17-PORTAL — czekają na Macieja.
+- Odstępstwo 5 makiety (usunięcie po wpisaniu e-maila) NIE weszło: `DELETE /me` nie wymaga potwierdzenia, zostało „USUWAM”.
+- Konto i Profil nie mają prawej kolumny (`moje.js` → `strona()` bez `bok`) — pierwszy port to przeoczył, złapał sędzia.
+  Przy kolejnych ekranach sprawdź, czy ich `strona()` dostaje `bok`.
+- Dane zrzutów: `seed-v17-p3-makieta.ts` (konta `p3-*@demo`, tylko kontenery próbne harnessu; usuwane po przebiegu).
+
 ## 0. Ostatnia sesja (2026-07-11) — deploy staging, fixy runtime, redesign, plan integracji
 
 Wykonane i zweryfikowane w przeglądarce na `https://staging.leadersofteams.pl` (za basic-auth):
