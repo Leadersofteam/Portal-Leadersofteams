@@ -43,6 +43,24 @@ docker compose -p portal-prod logs worker --since 10m | grep "bez konsumenta"
 - **`docs/SESJA-NASTEPNA.md`** — zadanie na następną sesję + świeże miny.
 - Jeśli proces powtórzył się trzeci raz — zrób z niego **Skill**, nie akapit w docs.
 
+## 3b. Inspiracje z github.com i x.com (Lider — obowiązkowo; Maciej 03.12)
+
+Maciej 03.12: „Dopracuj skille zamknięcia sesji aby nakazywały szukać inspiracje z github.com i x.com w otwartych
+bibliotekach i społecznościach szukać przydatne skille, agenty i techniki które pomogą nam zwiększyć efektywność pracy
+i rozwinąć nasze projekty w Leaders of Teams.”
+
+- **Lider** po dokumentach, a przed promptem następcy uruchamia skill **`inspiracje-zewnetrzne`** (globalny, wspólny dla trzech repo:
+  sito, zasada „przepisz, nie instaluj”, rejestr). Pytanie do przeglądu = to, co dziś w Portalu kosztowało najwięcej
+  wywołań/czasu (np. 02.12: sesja P3 zjadła 47 % kontekstu na jeden ekran → techniki dzielenia pracy na ekrany/subagentów).
+- Szuka subagent (zwrot ≤ 800 tokenów), nie Ty — limit kontekstu 30 % dotyczy też tego kroku. Blisko limitu: agent w tle,
+  wynik jako punkt w `docs/SESJA-NASTEPNA.md`.
+- Sito Portalu ponad wspólne: odpada wszystko, co **w produkcie** robi wywołanie HTTP poza SMTP (ADR-009), ranking/algorytm
+  treści albo liczniki wyświetleń (ADR-010), punkty za aktywność (ADR-004), Cloudflare/Turnstile/reCAPTCHA/hCaptcha,
+  biblioteki ikon/ilustracji spoza Phosphor (rysujemy w SVG).
+- Rejestr: `docs/WZORCE-ZEWNETRZNE.md` (załóż przy pierwszym przeglądzie). Przyjmujesz najwyżej **jedną** rzecz na przegląd —
+  jako regułę w skillu `portal-*`, skrypt w `infra/skrypty/` albo agenta; cudzego kodu nie pobierasz i nie uruchamiasz.
+- **Sesja robocza** tego nie robi — w meldunku pisze Liderowi jednym zdaniem, czego jej brakowało (narzędzia, wiedzy, agenta).
+
 ## 4. Commit i push
 
 Commit ma tłumaczyć **DLACZEGO**, nie wyliczać plików. Wzorzec z tego repo: co było zepsute,
@@ -65,6 +83,7 @@ git push          # PR tworzy WŁAŚCICIEL — na VPS nie ma `gh`
 
 1. **Co działa** — sprawdzone, nie zadeklarowane.
 2. **Co znalazłeś zastanego** — wprost, bez przypisywania sobie zasługi za brak błędu.
+4. **Inspiracja (Lider)** — jedno zdanie: co znalezione na github.com/x.com, co przyjęte, co odrzucone i dlaczego.
 3. **Czego potrzebujesz od niego** — jednym akapitem, konkretnie (sekrety, decyzje).
 
 Nie raportuj jako zrobione niczego, czego nie przeszedłeś ścieżką użytkownika.
