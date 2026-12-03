@@ -23,7 +23,7 @@
 
 ## Czeka na właściciela
 
-- Odstępstwa kodu P3 — tabela „Kod P3” w `docs/PROGRAM-V17-PORTAL.md` (m.in. „USUWAM” zamiast e-maila, brak licznika przy „Powiadomienia”, ciemny przycisk `--primary-600`).
+- Akceptacja makiety P4. Odstępstwa kodu P3 (12 wierszy) przyjęte 03.12: „Akceptuję odstępstwa” — nie pytać ponownie.
 
 ## Prompt startowy
 

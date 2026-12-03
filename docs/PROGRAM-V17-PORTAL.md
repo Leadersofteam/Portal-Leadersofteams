@@ -166,7 +166,9 @@ Zrobione (02/03.12, `claude/modest-engelbart-3e7137`): `/panel`, `/panel/konto`,
 ZGODNY, każdy w 4 parach (390/1512, jasny/ciemny). Zrzuty: `bash audyt/harness/v17-p3-app-zrzuty.sh [widok…]`.
 Typecheck web, lint zmienionych i test routingu „P3” zielone. Pełna bramka NIE uruchomiona.
 
-| ODSTĘPSTWO `/panel` (do akceptacji)                                                                                  | Powód                                                               |
+**03.12 Maciej: „Akceptuję odstępstwa”** — przyjęte wszystkie 12 wierszy poniżej. To nie jest zgoda na wdrożenie ani „dla wszystkich”.
+
+| ODSTĘPSTWO P3 (przyjęte 03.12)                                                                                       | Powód                                                               |
 | -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
 | wiersze powiadomień bez nazw firm i tytułów pytań („Firma przyjęła Twoją ofertę”)                                    | payload ich nie niesie                                              |
 | firma: bez branży i miasta w karcie „Twoja firma”                                                                    | `Company` nie ma tych pól                                           |
