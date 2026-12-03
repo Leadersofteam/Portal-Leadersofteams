@@ -79,12 +79,12 @@ Przed PR-em do `main` uruchom agenta `recenzent-galezi` (globalny, `~/.claude/ag
 git push          # PR tworzy WŁAŚCICIEL — na VPS nie ma `gh`
 ```
 
-## 5. Powiedz właścicielowi trzy rzeczy
+## 5. Powiedz właścicielowi cztery rzeczy
 
 1. **Co działa** — sprawdzone, nie zadeklarowane.
 2. **Co znalazłeś zastanego** — wprost, bez przypisywania sobie zasługi za brak błędu.
-4. **Inspiracja (Lider)** — jedno zdanie: co znalezione na github.com/x.com, co przyjęte, co odrzucone i dlaczego.
-3. **Czego potrzebujesz od niego** — jednym akapitem, konkretnie (sekrety, decyzje).
+3. **Inspiracja (Lider)** — jedno zdanie: co znalezione na github.com/x.com, co przyjęte, co odrzucone i dlaczego.
+4. **Czego potrzebujesz od niego** — jednym akapitem, konkretnie (sekrety, decyzje).
 
 Nie raportuj jako zrobione niczego, czego nie przeszedłeś ścieżką użytkownika.
 
