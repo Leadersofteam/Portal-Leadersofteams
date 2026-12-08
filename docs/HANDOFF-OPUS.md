@@ -1,5 +1,10 @@
 # Handoff dla Claude Code — stan projektu i plan sprintów
 
+> **🧩 2026-12-08 wieczór — P3 część 3 na `claude/modest-engelbart-3e7137` (`1cb7bb3`, sesja robocza, Opus), NIEWDROŻONE.**
+> Punkt 1 briefu Lidera (konto/profil) był nieaktualny: zrobione 03.12 na tej gałęzi. Zrobione dziś: łatki 08.12 scalone (audit --prod 0),
+> `/panel/uslugi` i `/panel/oferty` za `v17p3` — sędzia 8 par zgodnych. API `/me/offers`, `/me/inquiries` poszerzone o nazwę Firmy i dni (bez migracji).
+> Zachowane funkcje starego ekranu (Opublikuj/Wstrzymaj, Wycofaj ofertę) jako odstępstwa; 7 wierszy czeka na Macieja. Zastane: seed P3 w groszach.
+
 > **🛡️ 2026-12-08 ~16:58 UTC — web bez luk high, `pnpm audit --prod` = 0 w całym repo (sesja robocza, Opus): overrides postcss i ws.**
 > next 15.5.29 to NAJNOWSZY 15.5.x i nadal przypina `postcss: 8.4.31` (sprawdzone `npm view next@15.5 dependencies.postcss`) — podbicie next nic nie daje,
 > więc next zostaje przypięty na 15.5.29, a `pnpm.overrides` dostało `postcss >=8.5.18 <9` (→ 8.5.34, ciągnie nanoid 3.3.20 i source-map-js 1.3.0)

@@ -568,3 +568,9 @@ Strażnik `web-contract.test.ts` czyta ścieżki API z literałów — nie skła
 - `/_next/image` blokuje Traefik (kontener `blokada-next-image`, `/docker/bezpieczenstwo`) — Portal nie używa `next/image`; nie zdejmować.
 - `pnpm typecheck` w `apps/web` potrafi paść na ~100 błędach w `.next/types` po STARYM lokalnym buildzie (strony usunięte) —
   to artefakt, nie kod: odsuń `apps/web/.next/types` i powtórz.
+
+### Seed makiety P3 wpisywał kwoty w groszach — zrzut „1 480 000 zł” (08.12)
+
+Cała aplikacja trzyma budżety, oferty i ceny usług w złotych (`formatBudget`, formularze, kontrakty bez dzielenia).
+`seed-v17-p3-makieta.ts` miał `proposedBudget: 1480000` i nie ustawiał `priceFrom` (usługi „od 0 zł”) — wyglądało na błąd kodu.
+Poprawione na złote. Formatując kwoty w V17 użyj `nf4` (grupuje też 4 cyfry: „2 400”); `nf` po polsku tego nie robi.
