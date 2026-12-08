@@ -1,18 +1,17 @@
 # Portal LOT — następna sesja (jeden ekran)
 
-## Stan (zmierzony 02.12 ~22:40 UTC; 08.12 ~15:10 łatki)
+## Stan (zmierzony 02.12 ~22:40 UTC; 08.12 ~16:58 łatki)
 
-- 08.12: prod api/worker = `791f792` (fastify 5.12.8, nodemailer 10, zod 4); web = `c575034` (next 15.5.29). Powrót api: `portal-api:przed-1208-1502`.
-- `feat/v17-portal` = `59f8cb3`, wypchnięta, 0 długu wobec main. Prod bez zmian: layout `52414e2742a2b5b1`, healthz ok.
+- 08.12: `pnpm audit --prod` = **0 luk** (całe repo). Prod web = `8582224` (overrides postcss 8.5.34, ws 8.23.1; next 15.5.29), api/worker = `791f792`.
+  Powrót: `portal-web:przed-1208-1654`, `portal-api:przed-1208-1502`.
+- `feat/v17-portal` = czubek po zamknięciu 08.12, wypchnięta, 0 długu wobec main. Prod bez zmian: layout `52414e2742a2b5b1`, healthz ok.
 - Makieta P4 scalona (`e4ce5e3`): recenzent 0 P1, 12 odstępstw w README makiet (sekcja P4) — 02.12 Maciej: „Akceptuję P4”.
 - Kod P3: flaga `?wyglad=v17p3` + `/panel` „Dziś” na `claude/v17-p3-kod-849bb3` (`1eca070`), NIE scalone, NIE wdrożone, bez zrzutów i sędziego.
   Sesja stanęła na 47 % kontekstu przy jednym ekranie → po 2 ekrany na sesję. Brief tej gałęzi: jej `docs/SESJA-NASTEPNA.md`.
 
 ## Zadania w kolejności
 
-0. **Bezpieczeństwo web (08.12):** api już bez high (`791f792`, prod). Zostało 6 high w `apps__web`: next > postcss 8.4.31 (+nanoid, source-map-js —
-   next je przypina; sprawdź nowszy next 15.5.x albo override `postcss >=8.5.18 <9`) i socket.io-client > ws 8.21.3 (override `ws >=8.23.0 <9`).
-   Potem bramka i `wdroz.sh web`. Gałąź P3 przy scaleniu dostanie łatki (konflikt lockfile — rozwiąż `pnpm install`, nie ręcznie).
+0. Gałąź P3 (`claude/v17-p3-kod-849bb3`) przy scaleniu dostanie łatki 08.12 — konflikt lockfile rozwiąż `pnpm install`, nie ręcznie; potem `pnpm audit --prod` = 0.
 1. Sesja „P3 część 2” (uruchomiona 02.12 jako local_ede18af3; worktree OD `claude/v17-p3-kod-849bb3` — w karcie nie dało się ustawić gałęzi, sesja ma ją wciągnąć):
    zrzuty `/panel?wyglad=v17p3` + `zgodnosc-makiety` 4 pary → `/panel/konto`, `/panel/profil` (odstępstwo 5 tylko jeśli API wspiera).
 2. Kolejne sesje P3 po 2 ekrany: usługi+oferty, zlecenia+zapisane/ulubione, punkty+zaproś, `/powiadomienia`+`/weryfikacja`. Potem bramka → `wdroz.sh` za opt-inem

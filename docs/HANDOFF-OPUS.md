@@ -1,5 +1,13 @@
 # Handoff dla Claude Code — stan projektu i plan sprintów
 
+> **🛡️ 2026-12-08 ~16:58 UTC — web bez luk high, `pnpm audit --prod` = 0 w całym repo (sesja robocza, Opus): overrides postcss i ws.**
+> next 15.5.29 to NAJNOWSZY 15.5.x i nadal przypina `postcss: 8.4.31` (sprawdzone `npm view next@15.5 dependencies.postcss`) — podbicie next nic nie daje,
+> więc next zostaje przypięty na 15.5.29, a `pnpm.overrides` dostało `postcss >=8.5.18 <9` (→ 8.5.34, ciągnie nanoid 3.3.20 i source-map-js 1.3.0)
+> oraz `ws >=8.23.0 <9` (engine.io-client trzymał 8.21.3 → 8.23.1). Diff lockfile minimalny (28+/48−). Commit `8582224`.
+> Bramka pełna: API 260/260, e2e 61/61 (z critical-path), build OK. Wdrożone `wdroz.sh web`, powrót `portal-web:przed-1208-1654`.
+> Dowody: healthz ok (worker.alive, uploads ok), `/` i `/logowanie` 200, web błędy 0, `blokada-next-image` żyje, `pomiar-prod.mjs --trasy /,/logowanie,/panel
+--zalogowany` 12× 200 bez błędów JS, konto testowe DELETE /me 200, `test-*` nieanonimizowanych w `users` = 0.
+
 > **🛡️ 2026-12-08 ~15:10 UTC — api bez luk high (sesja robocza, Opus): fastify 5.12.8, socket.io 4.8.4, nodemailer 10, zod 4, overrides prismy.**
 > `pnpm audit --prod` w ścieżkach `apps__api`: 31 high + 1 critical → **0**. W zakresie majora: fastify 5.12.8 (obejście uwierzytelnienia przez zniekształcony URL),
 > find-my-way 9.10.2, fast-uri 3.1.9, @fastify/multipart 10.1.9 (busboy 3.2.7), engine.io 6.6.13, socket.io-parser 4.2.7, ws 8.23.1.
