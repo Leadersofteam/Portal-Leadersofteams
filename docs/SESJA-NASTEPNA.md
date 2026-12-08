@@ -11,9 +11,9 @@
 
 ## Zadania w kolejności
 
-0. Gałąź P3 (`claude/v17-p3-kod-849bb3`) przy scaleniu dostanie łatki 08.12 — konflikt lockfile rozwiąż `pnpm install`, nie ręcznie; potem `pnpm audit --prod` = 0.
-1. Sesja „P3 część 2” (uruchomiona 02.12 jako local_ede18af3; worktree OD `claude/v17-p3-kod-849bb3` — w karcie nie dało się ustawić gałęzi, sesja ma ją wciągnąć):
-   zrzuty `/panel?wyglad=v17p3` + `zgodnosc-makiety` 4 pary → `/panel/konto`, `/panel/profil` (odstępstwo 5 tylko jeśli API wspiera).
+0. P3 żyje na `claude/modest-engelbart-3e7137` (nie na `claude/v17-p3-kod-849bb3`, ta jest wchłonięta): łatki 08.12 już wciągnięte (`d6c76c7`), audit --prod = 0.
+1. Sesja „P3 część 4” w worktree `claude/modest-engelbart-3e7137`: `/panel/zlecenia` + `/panel/zapisane` wg briefu TEJ gałęzi
+   (`git show claude/modest-engelbart-3e7137:docs/SESJA-NASTEPNA.md`). Zrobione 08.12: `/panel`, konto, profil, usługi, oferty — sędzia zgodne.
 2. Kolejne sesje P3 po 2 ekrany: usługi+oferty, zlecenia+zapisane/ulubione, punkty+zaproś, `/powiadomienia`+`/weryfikacja`. Potem bramka → `wdroz.sh` za opt-inem
    (dowód: `/panel` bez flagi bez `chunks/app/v17/panel`, z flagą z nim) → scalić do `feat/v17-portal`.
 3. Kod P4 (makieta przyjęta 02.12) za własnym opt-inem (`v17p4`), zakres jak P3 — po P3 albo równolegle jako druga sesja.
@@ -33,7 +33,7 @@
 
 ## Czeka na właściciela
 
-- Odstępstwa kodu `/panel` P3 (5 wierszy w `docs/PROGRAM-V17-PORTAL.md`, sekcja „Kod P3” na gałęzi P3) — po zrzutach.
+- Odstępstwa P3 „Część 3” (usługi, oferty — 7 wierszy w `docs/PROGRAM-V17-PORTAL.md` na gałęzi P3); 12 wcześniejszych przyjęte 03.12.
 - Tytuł wątku `cmt4y7ldl001hpr013hksaq1n` urwany na 120 znakach (poprawka danych = zgoda). Reguły punktów: zmiana uznanej odpowiedzi nie cofa +50; głos +10. D5 Search Console.
 - Gałęzie poza czubkiem: `claude/agitated-rubin-da3bd4`, `v17-portal-tozsamosc`, `claude/focused-shirley-01366f` — zamknąć?
 
