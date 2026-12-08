@@ -1,5 +1,17 @@
 # Handoff dla Claude Code — stan projektu i plan sprintów
 
+> **🛡️ 2026-12-08 ~14:40 UTC — łatka bezpieczeństwa prod po incydencie koparki (sesja robocza, Opus): next 15.5.29, sharp 0.35.6, utwardzone kontenery.**
+> Prod stał na next 15.5.20 (RCE optymalizatora obrazów, DoS/SSRF Server Actions) — `^15.5.0` nie wymusza podbicia, więc next jest teraz PRZYPIĘTY.
+> sharp ^0.35.6 w api + `pnpm.overrides` (opcjonalny sharp nexta był 0.34.5). Compose prod web/api/worker: `cap_drop ALL`, `no-new-privileges`,
+> `/tmp` tmpfs noexec (web 128m, api/worker 256m), limit 300 PID w `deploy.resources.limits.pids` (compose odrzuca `pids_limit` obok `deploy.resources.limits`).
+> Commit `c575034` na `feat/v17-portal` (kod = kod prod: gałąź `claude/v17-p2-stare-widoki-61d7d1`, z której stał prod, jest przodkiem; jej worktree
+> już nie istniał). Wdrożone `wdroz.sh web api`, powrót: `portal-{web,api}:przed-1208-1425`. Dowody: healthz ok, `/` 200, `/logowanie` 200,
+> `/_next/image` 403 (blokada zostaje), logowanie kontem testowym → `/panel` 200 (konto usunięte), `docker inspect` CapDrop=[ALL] PidsLimit=300,
+> exec z /tmp = Permission denied, CapEff=0. `pnpm audit --prod`: critical 4→1 (zostaje cross-spawn — tylko Windows), high 40→31, 0 dla next/sharp.
+> Bramka: API 260/260, build OK, e2e 60/61 — `critical-path` przekroczył 90 s przy PSI avg300 66 %, powtórzony osobno zielony (53 s).
+> Zastane: ~100 błędów typecheck z nieaktualnego `apps/web/.next/types` (lokalny build 01.12) — odsunięte, wpis w MINY. Skill wdrożenia: chown uploadów
+> wymaga teraz `docker exec --privileged`. Pozostałe high w api (fastify <5.12.2 — obejście uwierzytelnienia, socket.io/engine.io/ws, busboy, nodemailer, zod) — osobna sesja.
+
 > **🧭 2026-12-02 ~22:40 UTC — Lider dnia (Opus): makieta P4 domknięta i scalona, kod P3 zaczęty za opt-inem `v17p3`.**
 > P4: 255 zrzutów leżało niezacommitowanych w worktree sesji makiety (sesja już nie żyła) — zacommitowane (`914efb2`). `recenzent-wygladu`: 0 P1,
 > 5 P2 poprawione przez Lidera (branża raz, ścieżki alfabetycznie, tło boku pod siecią, brak fałszywej aktywnej pozycji, opis katalogu);

@@ -9,6 +9,9 @@
 
 ## Zadania w kolejności
 
+0. **Bezpieczeństwo (08.12):** prod ma next 15.5.29/sharp 0.35.6 i utwardzone kontenery (`c575034`). Zostały high w api: fastify <5.12.2
+   (obejście uwierzytelnienia przez zniekształcone URL), socket.io/engine.io/ws, @fastify/busboy, nodemailer, zod, fast-uri — osobna sesja,
+   `pnpm update` tych paczek w zakresie major, pełna bramka, `wdroz.sh api`. Gałąź P3 przy scaleniu z `feat/v17-portal` dostanie łatkę (konflikt lockfile możliwy).
 1. Sesja „P3 część 2” (uruchomiona 02.12 jako local_ede18af3; worktree OD `claude/v17-p3-kod-849bb3` — w karcie nie dało się ustawić gałęzi, sesja ma ją wciągnąć):
    zrzuty `/panel?wyglad=v17p3` + `zgodnosc-makiety` 4 pary → `/panel/konto`, `/panel/profil` (odstępstwo 5 tylko jeśli API wspiera).
 2. Kolejne sesje P3 po 2 ekrany: usługi+oferty, zlecenia+zapisane/ulubione, punkty+zaproś, `/powiadomienia`+`/weryfikacja`. Potem bramka → `wdroz.sh` za opt-inem
@@ -19,6 +22,7 @@
 
 ## Czego nie robić
 
+- Nie zdejmuj `cap_drop`/tmpfs/limitu PID z compose ani kontenera `blokada-next-image` (incydent 08.12). `next` przypięty — podnoś świadomie po `pnpm audit --prod`.
 - **Limit kontekstu 30 %** (Maciej 01.12) — wpisuj w każdy prompt sesji. **Skill `portal-zamkniecie-sesji` na koniec KAŻDEJ sesji.**
 - Nie koduj ekranu bez zaakceptowanej makiety; nowa paczka = osobny opt-in, nie dopisek do domyślnych list. Trasę do `V17_P3_ROUTES` dopisuj razem ze stroną (inaczej 404).
 - `start_session` z tury wywołanej zdarzeniem jest odrzucany — wtedy karta, a karta gubi `source_branch`: gałąź bazową wpisz w prompt.
