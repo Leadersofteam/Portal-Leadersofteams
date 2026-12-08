@@ -17,7 +17,10 @@
       "sharp"
     ],
     "overrides": {
-      "sharp": ">=0.35.6 <0.36"
+      "sharp": ">=0.35.6 <0.36",
+      "cross-spawn": ">=7.1.1 <8",
+      "deepmerge-ts": ">=8.0.2 <9",
+      "effect": ">=3.22.1 <4"
     }
   },
   "scripts": {

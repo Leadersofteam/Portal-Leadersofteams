@@ -20,20 +20,20 @@
   "dependencies": {
     "@fastify/cookie": "^11.0.0",
     "@fastify/helmet": "^13.0.0",
-    "@fastify/multipart": "^10.1.0",
+    "@fastify/multipart": "^10.1.9",
     "@fastify/rate-limit": "^10.3.0",
     "@lot/contracts": "workspace:*",
     "@prisma/client": "^6.16.0",
     "argon2": "^0.44.0",
     "bullmq": "^5.60.0",
-    "fastify": "^5.6.0",
+    "fastify": "^5.12.8",
     "ioredis": "^5.8.0",
-    "nodemailer": "^9.0.5",
+    "nodemailer": "^10.6.4",
     "pino": "^9.13.0",
     "prisma": "^6.16.0",
     "sharp": "^0.35.6",
-    "socket.io": "^4.8.0",
-    "zod": "^3.25.0"
+    "socket.io": "^4.8.4",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@lot/config": "workspace:*",
