@@ -183,12 +183,14 @@ Typecheck web, lint zmienionych i test routingu „P3” zielone. Pełna bramka 
 | `/panel/profil`: pole „Profil widoczny publicznie” i „Zdjęcie projektu”                                              | istniejące funkcje starego ekranu — usunięcie byłoby regresją       |
 | jasny motyw: „Usuń konto” w ciemniejszej czerwieni niż w makiecie                                                    | token `--danger` Portalu (wspólny dla całej ramy), nie osobny kolor |
 
-### Część 3 (08.12): `/panel/uslugi`, `/panel/oferty` — odstępstwa CZEKAJĄ na Macieja
+### Część 3 (08.12): `/panel/uslugi`, `/panel/oferty` — odstępstwa PRZYJĘTE
+
+**08.12 Maciej: „Akceptuję odstępstwa”** — przyjęte wszystkie 7 wierszy poniżej (w tym: „Archiwizuj” usługi w V17 nie ma). To nie jest zgoda na wdrożenie ani „dla wszystkich”.
 
 API: `/me/offers` zwraca dodatkowo `proposedDays` i `order.company.name`, `/me/inquiries` — `companyName`
 (pola były w bazie; bez migracji, odpowiedź tylko poszerzona). Seed makiety P3 wpisywał kwoty w groszach — poprawiony na złote.
 
-| ODSTĘPSTWO P3 cz. 3 (do decyzji)                                                        | Powód                                                                                  |
+| ODSTĘPSTWO P3 cz. 3 (przyjęte 08.12)                                                    | Powód                                                                                  |
 | --------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
 | usługi: przycisk „Opublikuj”/„Wstrzymaj” obok „Edytuj”                                  | stary ekran go ma, formularz edycji V17 statusu nie zmienia — bez niego regresja       |
 | usługi: brak „Archiwizuj” (stary ekran miał)                                            | makieta go nie ma; do decyzji: dodać trzeci przycisk czy zostawić archiwizację starej  |

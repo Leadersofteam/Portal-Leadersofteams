@@ -26,7 +26,7 @@
 
 ## Czeka na właściciela
 
-- 7 odstępstw „Część 3” w `docs/PROGRAM-V17-PORTAL.md` (m.in. brak „Archiwizuj” usługi w V17 — dodać trzeci przycisk czy zostawić?).
+- Nic z P3: odstępstwa części 1–3 przyjęte (03.12 i 08.12 „Akceptuję odstępstwa”) — nie pytać ponownie. „Archiwizuj” usługi zostaje poza V17.
 
 ## Prompt startowy
 
