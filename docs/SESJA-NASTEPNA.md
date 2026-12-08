@@ -1,7 +1,8 @@
 # Portal LOT — następna sesja (jeden ekran)
 
-## Stan (zmierzony 02.12 ~22:40 UTC)
+## Stan (zmierzony 02.12 ~22:40 UTC; 08.12 ~15:10 łatki)
 
+- 08.12: prod api/worker = `791f792` (fastify 5.12.8, nodemailer 10, zod 4); web = `c575034` (next 15.5.29). Powrót api: `portal-api:przed-1208-1502`.
 - `feat/v17-portal` = `59f8cb3`, wypchnięta, 0 długu wobec main. Prod bez zmian: layout `52414e2742a2b5b1`, healthz ok.
 - Makieta P4 scalona (`e4ce5e3`): recenzent 0 P1, 12 odstępstw w README makiet (sekcja P4) — 02.12 Maciej: „Akceptuję P4”.
 - Kod P3: flaga `?wyglad=v17p3` + `/panel` „Dziś” na `claude/v17-p3-kod-849bb3` (`1eca070`), NIE scalone, NIE wdrożone, bez zrzutów i sędziego.
@@ -9,9 +10,9 @@
 
 ## Zadania w kolejności
 
-0. **Bezpieczeństwo (08.12):** prod ma next 15.5.29/sharp 0.35.6 i utwardzone kontenery (`c575034`). Zostały high w api: fastify <5.12.2
-   (obejście uwierzytelnienia przez zniekształcone URL), socket.io/engine.io/ws, @fastify/busboy, nodemailer, zod, fast-uri — osobna sesja,
-   `pnpm update` tych paczek w zakresie major, pełna bramka, `wdroz.sh api`. Gałąź P3 przy scaleniu z `feat/v17-portal` dostanie łatkę (konflikt lockfile możliwy).
+0. **Bezpieczeństwo web (08.12):** api już bez high (`791f792`, prod). Zostało 6 high w `apps__web`: next > postcss 8.4.31 (+nanoid, source-map-js —
+   next je przypina; sprawdź nowszy next 15.5.x albo override `postcss >=8.5.18 <9`) i socket.io-client > ws 8.21.3 (override `ws >=8.23.0 <9`).
+   Potem bramka i `wdroz.sh web`. Gałąź P3 przy scaleniu dostanie łatki (konflikt lockfile — rozwiąż `pnpm install`, nie ręcznie).
 1. Sesja „P3 część 2” (uruchomiona 02.12 jako local_ede18af3; worktree OD `claude/v17-p3-kod-849bb3` — w karcie nie dało się ustawić gałęzi, sesja ma ją wciągnąć):
    zrzuty `/panel?wyglad=v17p3` + `zgodnosc-makiety` 4 pary → `/panel/konto`, `/panel/profil` (odstępstwo 5 tylko jeśli API wspiera).
 2. Kolejne sesje P3 po 2 ekrany: usługi+oferty, zlecenia+zapisane/ulubione, punkty+zaproś, `/powiadomienia`+`/weryfikacja`. Potem bramka → `wdroz.sh` za opt-inem
