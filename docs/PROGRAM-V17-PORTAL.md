@@ -100,7 +100,7 @@ Wszystkie wiersze P2 przyjęte; stare widoki P2 do usunięcia wzorem `5224ead`.
 (sekcja „P3 moje”). Kod P3 dopiero za własnym opt-inem w `decydujWyglad`; „dla wszystkich” po kolejnej zgodzie.
 
 **02.12 noc — makieta P4** (`szukaj`, `liderzy`, `moderacja`, `analityka`, `uzytkownicy`) scalona (`e4ce5e3`), recenzent 0 P1, 12 odstępstw
-(README, sekcja P4) — **czeka na akceptację Macieja**. Kod P3: flaga `v17p3` + `/panel` na `claude/v17-p3-kod-849bb3` (niescalone, niewdrożone).
+(README, sekcja P4) — **02.12 Maciej: „Akceptuję P4”** (makieta + 12 odstępstw, w tym nr 12: odsłony i ścieżki w analityce dla MODERATOR/ADMIN). Kod P4 za własnym opt-inem; „dla wszystkich” po kolejnej zgodzie. Kod P3: flaga `v17p3` + `/panel` na `claude/v17-p3-kod-849bb3` (niescalone, niewdrożone).
 
 | Paczka | Ekran                                      | Co w kodzie, czego nie ma w makiecie                                                                                                                                                                                                              | Dlaczego                                                                                             | Status (25.11)                                                |
 | ------ | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |

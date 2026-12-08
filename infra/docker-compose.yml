@@ -14,6 +14,14 @@ services:
       context: ..
       dockerfile: infra/Dockerfile.web
     restart: unless-stopped
+    # Utwardzenie po incydencie 08.12.2026 (koparka przez RCE w Next na tym VPS, wzór: Zodiamo 0669ae0):
+    # limit PID dusi fork-bomby/koparki, brak capabilities i no-new-privileges utrudniają eskalację,
+    # /tmp w RAM bez exec — tam wrzuca się pobrany ładunek. Nie zdejmować.
+    # ⚠️ Root w kontenerze nie ma już CAP_CHOWN: chown uploadów → `docker exec --privileged -u root …`.
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=128m
     environment:
       API_INTERNAL_URL: http://api:3001
     depends_on:
@@ -23,6 +31,7 @@ services:
     deploy:
       resources:
         limits:
+          pids: 300 # = pids_limit; compose odrzuca pids_limit obok deploy.resources.limits
           cpus: '1.5'
           memory: 1536M
     # Ten sam wzorzec co na stagingu (GO-LIVE-CHECKLIST §1). Do S12 prod `web`
@@ -57,6 +66,14 @@ services:
       context: ..
       dockerfile: infra/Dockerfile.api
     restart: unless-stopped
+    # Utwardzenie po incydencie 08.12.2026 (koparka przez RCE w Next na tym VPS, wzór: Zodiamo 0669ae0):
+    # limit PID dusi fork-bomby/koparki, brak capabilities i no-new-privileges utrudniają eskalację,
+    # /tmp w RAM bez exec — tam wrzuca się pobrany ładunek. Większe /tmp: multipart i libvips (sharp). Nie zdejmować.
+    # ⚠️ Root w kontenerze nie ma już CAP_CHOWN: chown uploadów → `docker exec --privileged -u root …`.
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=256m
     environment:
       NODE_ENV: production
       PORT: '3001'
@@ -88,6 +105,7 @@ services:
     deploy:
       resources:
         limits:
+          pids: 300 # = pids_limit; compose odrzuca pids_limit obok deploy.resources.limits
           cpus: '2'
           memory: 1536M
     healthcheck:
@@ -114,6 +132,14 @@ services:
       context: ..
       dockerfile: infra/Dockerfile.api
     restart: unless-stopped
+    # Utwardzenie po incydencie 08.12.2026 (koparka przez RCE w Next na tym VPS, wzór: Zodiamo 0669ae0):
+    # limit PID dusi fork-bomby/koparki, brak capabilities i no-new-privileges utrudniają eskalację,
+    # /tmp w RAM bez exec — tam wrzuca się pobrany ładunek. Większe /tmp: multipart i libvips (sharp). Nie zdejmować.
+    # ⚠️ Root w kontenerze nie ma już CAP_CHOWN: chown uploadów → `docker exec --privileged -u root …`.
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=256m
     command: ['node', 'dist/worker.js']
     environment:
       NODE_ENV: production
@@ -139,6 +165,7 @@ services:
     deploy:
       resources:
         limits:
+          pids: 300 # = pids_limit; compose odrzuca pids_limit obok deploy.resources.limits
           cpus: '1'
           memory: 768M
     # Worker nie ma portu HTTP, więc sonda `fetch` jak w api/web nie ma zastosowania.

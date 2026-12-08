@@ -1,5 +1,38 @@
 # Handoff dla Claude Code — stan projektu i plan sprintów
 
+> **🛡️ 2026-12-08 ~16:58 UTC — web bez luk high, `pnpm audit --prod` = 0 w całym repo (sesja robocza, Opus): overrides postcss i ws.**
+> next 15.5.29 to NAJNOWSZY 15.5.x i nadal przypina `postcss: 8.4.31` (sprawdzone `npm view next@15.5 dependencies.postcss`) — podbicie next nic nie daje,
+> więc next zostaje przypięty na 15.5.29, a `pnpm.overrides` dostało `postcss >=8.5.18 <9` (→ 8.5.34, ciągnie nanoid 3.3.20 i source-map-js 1.3.0)
+> oraz `ws >=8.23.0 <9` (engine.io-client trzymał 8.21.3 → 8.23.1). Diff lockfile minimalny (28+/48−). Commit `8582224`.
+> Bramka pełna: API 260/260, e2e 61/61 (z critical-path), build OK. Wdrożone `wdroz.sh web`, powrót `portal-web:przed-1208-1654`.
+> Dowody: healthz ok (worker.alive, uploads ok), `/` i `/logowanie` 200, web błędy 0, `blokada-next-image` żyje, `pomiar-prod.mjs --trasy /,/logowanie,/panel
+--zalogowany` 12× 200 bez błędów JS, konto testowe DELETE /me 200, `test-*` nieanonimizowanych w `users` = 0.
+
+> **🛡️ 2026-12-08 ~15:10 UTC — api bez luk high (sesja robocza, Opus): fastify 5.12.8, socket.io 4.8.4, nodemailer 10, zod 4, overrides prismy.**
+> `pnpm audit --prod` w ścieżkach `apps__api`: 31 high + 1 critical → **0**. W zakresie majora: fastify 5.12.8 (obejście uwierzytelnienia przez zniekształcony URL),
+> find-my-way 9.10.2, fast-uri 3.1.9, @fastify/multipart 10.1.9 (busboy 3.2.7), engine.io 6.6.13, socket.io-parser 4.2.7, ws 8.23.1.
+> Majory (świadomie): **nodemailer 9→10.6.4** (jedyna zmiana łamiąca: Node ≥ 20, obraz ma node:22; import ESM/CJS sprawdzony) i **zod 3→4.6.7**
+> w api + `@lot/contracts` (3.x nie ma poprawki; 6 plików, typecheck czysty, `infra/.env.prod` parsuje się nowym schematem).
+> `pnpm.overrides`: prisma 6.19.3 PRZYPINA deepmerge-ts 7.1.5 i effect 3.21.0 — zamiast prismy 7 (duża migracja) `deepmerge-ts >=8.0.2 <9`
+> (`@prisma/config` woła tylko `deepmerge`, API bez zmian) i `effect >=3.22.1 <4`; `cross-spawn >=7.1.1 <8` (argon2 > cross-env; luki tylko Windows).
+> Commit `791f792`. Bramka: API 260/260, build OK, e2e 60/61 — `seo-hubs` padł na „browser has been closed”, powtórzony osobno 4/4.
+> Wdrożone `wdroz.sh api` (api + worker), powrót: `portal-api:przed-1208-1502`. Dowody: healthz ok (worker.alive, uploads ok), w kontenerach api/worker
+> fastify 5.12.8 / nodemailer 10.6.4 / zod 4.6.7 / socket.io 4.8.4, `docker inspect` CapDrop=[ALL] PidsLimit=300 tmpfs noexec, `blokada-next-image` żyje,
+> `pomiar-prod.mjs --trasy /,/logowanie,/panel --zalogowany` 12× 200 bez błędów, `/auth/me` 11× 200 (anonimowo 401), konto testowe DELETE /me 200
+> (ślad: 1 wiersz `deleted-*` — z definicji). Zostaje (web, poza zakresem): next > postcss 8.4.31 (+nanoid, source-map-js) i socket.io-client > ws 8.21.3 — 6 high.
+
+> **🛡️ 2026-12-08 ~14:40 UTC — łatka bezpieczeństwa prod po incydencie koparki (sesja robocza, Opus): next 15.5.29, sharp 0.35.6, utwardzone kontenery.**
+> Prod stał na next 15.5.20 (RCE optymalizatora obrazów, DoS/SSRF Server Actions) — `^15.5.0` nie wymusza podbicia, więc next jest teraz PRZYPIĘTY.
+> sharp ^0.35.6 w api + `pnpm.overrides` (opcjonalny sharp nexta był 0.34.5). Compose prod web/api/worker: `cap_drop ALL`, `no-new-privileges`,
+> `/tmp` tmpfs noexec (web 128m, api/worker 256m), limit 300 PID w `deploy.resources.limits.pids` (compose odrzuca `pids_limit` obok `deploy.resources.limits`).
+> Commit `c575034` na `feat/v17-portal` (kod = kod prod: gałąź `claude/v17-p2-stare-widoki-61d7d1`, z której stał prod, jest przodkiem; jej worktree
+> już nie istniał). Wdrożone `wdroz.sh web api`, powrót: `portal-{web,api}:przed-1208-1425`. Dowody: healthz ok, `/` 200, `/logowanie` 200,
+> `/_next/image` 403 (blokada zostaje), logowanie kontem testowym → `/panel` 200 (konto usunięte), `docker inspect` CapDrop=[ALL] PidsLimit=300,
+> exec z /tmp = Permission denied, CapEff=0. `pnpm audit --prod`: critical 4→1 (zostaje cross-spawn — tylko Windows), high 40→31, 0 dla next/sharp.
+> Bramka: API 260/260, build OK, e2e 60/61 — `critical-path` przekroczył 90 s przy PSI avg300 66 %, powtórzony osobno zielony (53 s).
+> Zastane: ~100 błędów typecheck z nieaktualnego `apps/web/.next/types` (lokalny build 01.12) — odsunięte, wpis w MINY. Skill wdrożenia: chown uploadów
+> wymaga teraz `docker exec --privileged`. Pozostałe high w api (fastify <5.12.2 — obejście uwierzytelnienia, socket.io/engine.io/ws, busboy, nodemailer, zod) — osobna sesja.
+
 > **🧭 2026-12-02 ~22:40 UTC — Lider dnia (Opus): makieta P4 domknięta i scalona, kod P3 zaczęty za opt-inem `v17p3`.**
 > P4: 255 zrzutów leżało niezacommitowanych w worktree sesji makiety (sesja już nie żyła) — zacommitowane (`914efb2`). `recenzent-wygladu`: 0 P1,
 > 5 P2 poprawione przez Lidera (branża raz, ścieżki alfabetycznie, tło boku pod siecią, brak fałszywej aktywnej pozycji, opis katalogu);
