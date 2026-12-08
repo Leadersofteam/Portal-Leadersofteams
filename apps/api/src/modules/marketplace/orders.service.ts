@@ -586,7 +586,10 @@ export function createOrdersService({
       const offers = await prisma.offer.findMany({
         where: { leaderProfile: { userId } },
         include: {
-          order: { select: { id: true, title: true, status: true } },
+          // Nazwa Firmy i dni: panel V17 (P3) pokazuje „kto · status · kwota, dni” — pola już były w bazie.
+          order: {
+            select: { id: true, title: true, status: true, company: { select: { name: true } } },
+          },
           _count: { select: { messages: true } },
         },
         orderBy: { createdAt: 'desc' },
@@ -596,6 +599,7 @@ export function createOrdersService({
         id: o.id,
         status: o.status,
         proposedBudget: o.proposedBudget,
+        proposedDays: o.proposedDays,
         createdAt: o.createdAt,
         messagesCount: o._count.messages,
         order: o.order,

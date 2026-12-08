@@ -47,7 +47,7 @@ test.describe('flaga wyglądu V17', () => {
   });
 
   test('P3 „moje”: tylko z opt-inem v17p3', () => {
-    for (const p of ['/panel', '/panel/konto', '/panel/profil']) {
+    for (const p of ['/panel', '/panel/konto', '/panel/profil', '/panel/uslugi', '/panel/oferty']) {
       expect(decydujWyglad(p, null, undefined).rewrite, p).toBe(false);
       expect(decydujWyglad(p, null, 'v17').rewrite, p).toBe(false);
       expect(decydujWyglad(p, 'v17p3', undefined), p).toEqual({ rewrite: true, set: 'v17p3' });

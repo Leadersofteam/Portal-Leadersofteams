@@ -182,3 +182,18 @@ Typecheck web, lint zmienionych i test routingu „P3” zielone. Pełna bramka 
 | `/panel/konto`: opis maili i skutków usunięcia inny niż w makiecie                                                   | musi zgadzać się z kodem (maile o zdarzeniach; usługi do archiwum)  |
 | `/panel/profil`: pole „Profil widoczny publicznie” i „Zdjęcie projektu”                                              | istniejące funkcje starego ekranu — usunięcie byłoby regresją       |
 | jasny motyw: „Usuń konto” w ciemniejszej czerwieni niż w makiecie                                                    | token `--danger` Portalu (wspólny dla całej ramy), nie osobny kolor |
+
+### Część 3 (08.12): `/panel/uslugi`, `/panel/oferty` — odstępstwa CZEKAJĄ na Macieja
+
+API: `/me/offers` zwraca dodatkowo `proposedDays` i `order.company.name`, `/me/inquiries` — `companyName`
+(pola były w bazie; bez migracji, odpowiedź tylko poszerzona). Seed makiety P3 wpisywał kwoty w groszach — poprawiony na złote.
+
+| ODSTĘPSTWO P3 cz. 3 (do decyzji)                                                        | Powód                                                                                  |
+| --------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| usługi: przycisk „Opublikuj”/„Wstrzymaj” obok „Edytuj”                                  | stary ekran go ma, formularz edycji V17 statusu nie zmienia — bez niego regresja       |
+| usługi: brak „Archiwizuj” (stary ekran miał)                                            | makieta go nie ma; do decyzji: dodać trzeci przycisk czy zostawić archiwizację starej  |
+| usługi: zarchiwizowana ma „Zobacz” zamiast „Edytuj”                                     | API odmawia edycji zarchiwizowanej (InvalidTransition)                                 |
+| zapytania: bez znacznika „nowe”                                                         | API nie zna przeczytania zapytania                                                     |
+| oferty: przycisk „Wycofaj” w wierszu złożonej oferty                                    | makieta rysuje okno, ale nie wejście do niego; strona zlecenia V17 nie wycofuje oferty |
+| okno wycofania: „Do tego zlecenia nie złożysz już drugiej oferty” zamiast „możesz nową” | `@@unique([orderId, leaderProfileId])` — tekst makiety byłby nieprawdą                 |
+| „Tak, wycofaj” w ciemniejszej czerwieni niż w makiecie                                  | token `--danger` Portalu, jak przyjęte „Usuń konto”                                    |

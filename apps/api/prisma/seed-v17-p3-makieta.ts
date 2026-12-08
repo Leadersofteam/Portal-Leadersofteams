@@ -94,8 +94,9 @@ async function main() {
         industryId: sanit,
         title,
         description: 'Zakres prac opisany w zleceniu. Termin do uzgodnienia.',
-        budgetMin: 800000,
-        budgetMax: 2400000,
+        // Kwoty w złotych, jak w całej aplikacji (formatBudget, formularze) — nie w groszach.
+        budgetMin: 8000,
+        budgetMax: 24000,
         status: status as never,
         createdAt: temu(24 * (i + 1)),
       },
@@ -118,7 +119,7 @@ async function main() {
         orderId: pompy.id,
         leaderProfileId: p.id,
         message: 'Oferta z terminem 12 dni.',
-        proposedBudget: 1480000,
+        proposedBudget: 14800,
         proposedDays: 12,
       },
     });
@@ -127,12 +128,12 @@ async function main() {
       orderId: kotlownia.id,
       leaderProfileId: olaL.id,
       message: 'Oferta z terminem 21 dni.',
-      proposedBudget: 2250000,
+      proposedBudget: 22500,
       proposedDays: 21,
     },
   });
 
-  const usluga = async (title: string, status: string, i: number) =>
+  const usluga = async (title: string, status: string, i: number, priceFrom: number) =>
     prisma.serviceListing.create({
       data: {
         leaderProfileId: olaL.id,
@@ -141,12 +142,13 @@ async function main() {
         slug: `p3-usluga-${i}`,
         description: 'Opis usługi: zakres, terminy i warunki.',
         status: status as never,
+        priceFrom,
         createdAt: temu(100 + i),
       },
     });
-  const przeglad = await usluga('Przegląd instalacji HVAC przed sezonem', 'PUBLISHED', 1);
-  await usluga('Montaż pompy ciepła powietrze–woda', 'PUBLISHED', 2);
-  await usluga('Serwis klimatyzacji kasetonowej', 'DRAFT', 3);
+  const przeglad = await usluga('Przegląd instalacji HVAC przed sezonem', 'PUBLISHED', 1, 450);
+  await usluga('Montaż pompy ciepła powietrze–woda', 'PUBLISHED', 2, 2400);
+  await usluga('Serwis klimatyzacji kasetonowej', 'DRAFT', 3, 380);
   const piekarnia = await firma('Piekarnia Złoty Kłos', jan === ola ? jan : mod);
   await prisma.inquiry.create({
     data: { listingId: przeglad.id, companyId: piekarnia, createdById: mod },

@@ -43,9 +43,22 @@ export interface Dzialanie {
   nowe?: boolean;
   pilne?: boolean;
   glowny?: boolean;
+  /** Działanie obok głównego (np. „Wycofaj”), gdy makieta go nie ma, a stary ekran tak — bez niego funkcja by zniknęła. */
+  dodatek?: ReactNode;
 }
 
-export function Wiersz({ ikona, tytul, opis, czas, cta, href, nowe, pilne, glowny }: Dzialanie) {
+export function Wiersz({
+  ikona,
+  tytul,
+  opis,
+  czas,
+  cta,
+  href,
+  nowe,
+  pilne,
+  glowny,
+  dodatek,
+}: Dzialanie) {
   return (
     <li className={`mj-w${pilne ? ' pilne' : ''}`}>
       <span className="mj-ik">
@@ -60,6 +73,7 @@ export function Wiersz({ ikona, tytul, opis, czas, cta, href, nowe, pilne, glown
       </div>
       <div className="mj-p">
         {czas ? <time>{czas}</time> : null}
+        {dodatek}
         <Link className={`vbtn ${glowny ? 'glowny' : 'obrys'}`} href={href}>
           {cta}
         </Link>

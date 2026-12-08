@@ -517,14 +517,20 @@ export function createListingsService({ prisma, identity, orders, files, redis }
         profile
           ? prisma.inquiry.findMany({
               where: { listing: { leaderProfileId: profile.id } },
-              include: { listing: { select: { title: true, slug: true } } },
+              include: {
+                listing: { select: { title: true, slug: true } },
+                company: { select: { name: true } },
+              },
               orderBy: { updatedAt: 'desc' },
               take: 100,
             })
           : Promise.resolve([]),
         prisma.inquiry.findMany({
           where: { createdById: userId },
-          include: { listing: { select: { title: true, slug: true } } },
+          include: {
+            listing: { select: { title: true, slug: true } },
+            company: { select: { name: true } },
+          },
           orderBy: { updatedAt: 'desc' },
           take: 100,
         }),
@@ -535,6 +541,8 @@ export function createListingsService({ prisma, identity, orders, files, redis }
           status: i.status,
           listingTitle: i.listing.title,
           listingSlug: i.listing.slug,
+          // Kto pyta — panel V17 (P3) tytułuje wiersz zapytania nazwą Firmy, nie usługą.
+          companyName: i.company.name,
           updatedAt: i.updatedAt,
         }));
       return { asLeader: shape(asLeader), asCompany: shape(asCompany) };
