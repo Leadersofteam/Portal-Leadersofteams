@@ -8,6 +8,7 @@ rozpoznać **po objawie**, zanim się zdiagnozuje przyczynę.
 ## 08.12 — łatki zależności
 
 ### `pnpm update <paczka>` nie łata, gdy rodzic PRZYPINA wersję
+
 **Objaw:** po `pnpm update -r effect deepmerge-ts ws` audit dalej pokazuje te same wersje. **Przyczyna:** `@prisma/config@6.19.3` ma
 `effect: "3.21.0"` i `deepmerge-ts: "7.1.5"` bez `^`; `engine.io-client` w web trzyma `ws ~8.21`. **Rada:** `npm view <rodzic>@<wersja> dependencies`,
 potem `pnpm.overrides` z widełkami `>=poprawka <następny-major` w głównym `package.json` + uzasadnienie w commicie (JSON nie ma komentarzy).
