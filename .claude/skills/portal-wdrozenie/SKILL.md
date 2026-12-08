@@ -99,8 +99,11 @@ z komponentów klienckich nadal pójdzie pod stary adres. To samo dotyczy każde
 ## Po każdym zapisie do wolumenu uploadów spoza kontenera
 
 ```bash
-docker exec -u root portal-prod-api-1 chown -R node:node /app/uploads
+docker exec --privileged -u root portal-prod-api-1 chown -R node:node /app/uploads
 ```
+
+`--privileged` jest konieczne od 08.12: kontenery mają `cap_drop: [ALL]` (utwardzenie po incydencie), więc root
+w kontenerze nie ma CAP_CHOWN. Nie zdejmuj utwardzenia z compose, żeby „zadziałał” stary wariant.
 
 Pliki zapisane z hosta należą do `root`, a api działa jako `node` → EACCES i 500 przy
 każdym późniejszym uploadzie. Kontrola: pole `uploads` w `/healthz`.

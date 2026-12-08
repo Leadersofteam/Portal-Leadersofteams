@@ -546,3 +546,15 @@ które zrobiłoby z niego kontener przewijania. Zmieniając rozmiar kanwy, zmier
 `bramka-pelna.sh` w nowym worktree pada na `eslint: not found`, potem na typach API (`PrismaClient` brak). Przed bramką:
 `pnpm install --offline --frozen-lockfile` i `cd apps/api && pnpm exec prisma generate` (oba przez `vps-kolejka.sh lekkie`).
 Strażnik `web-contract.test.ts` czyta ścieżki API z literałów — nie składaj ich ternarem w szablonie.
+
+## Bezpieczeństwo kontenerów i zależności (08.12, po incydencie koparki na VPS)
+
+- web/api/worker mają `cap_drop: [ALL]`, `no-new-privileges`, `/tmp` tmpfs `noexec`, limit 300 PID. **Root w kontenerze nie ma
+  CAP_CHOWN** — `docker exec -u root … chown` zwróci `Operation not permitted`; użyj `docker exec --privileged -u root …`.
+- Limit PID siedzi w `deploy.resources.limits.pids`, nie w `pids_limit`: compose odrzuca `pids_limit` obok `deploy.resources.limits`
+  („can't set distinct values on 'pids_limit' and 'deploy.resources.limits.pids'”).
+- `next` jest PRZYPIĘTY (`15.5.29`) — `^15.5.0` pozwolił prodowi stać 3 miesiące na 15.5.20 z krytycznym RCE. Podnoś świadomie,
+  po `pnpm audit --prod`. `pnpm.overrides.sharp` trzyma sharp ≥ 0.35.6 także jako opcjonalną zależność nexta.
+- `/_next/image` blokuje Traefik (kontener `blokada-next-image`, `/docker/bezpieczenstwo`) — Portal nie używa `next/image`; nie zdejmować.
+- `pnpm typecheck` w `apps/web` potrafi paść na ~100 błędach w `.next/types` po STARYM lokalnym buildzie (strony usunięte) —
+  to artefakt, nie kod: odsuń `apps/web/.next/types` i powtórz.
