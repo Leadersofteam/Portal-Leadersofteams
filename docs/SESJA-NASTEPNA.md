@@ -33,7 +33,7 @@
 
 ## Czeka na właściciela
 
-- Odstępstwa P3 „Część 3” (usługi, oferty — 7 wierszy w `docs/PROGRAM-V17-PORTAL.md` na gałęzi P3); 12 wcześniejszych przyjęte 03.12.
+- (P3) Odstępstwa części 1–3 przyjęte: 03.12 i 08.12 „Akceptuję odstępstwa” — nie pytać ponownie.
 - Tytuł wątku `cmt4y7ldl001hpr013hksaq1n` urwany na 120 znakach (poprawka danych = zgoda). Reguły punktów: zmiana uznanej odpowiedzi nie cofa +50; głos +10. D5 Search Console.
 - Gałęzie poza czubkiem: `claude/agitated-rubin-da3bd4`, `v17-portal-tozsamosc`, `claude/focused-shirley-01366f` — zamknąć?
 
