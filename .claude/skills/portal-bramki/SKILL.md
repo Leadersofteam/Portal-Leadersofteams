@@ -33,8 +33,10 @@ Potem testy — **koniecznie z infrastrukturą**:
 
 ```bash
 cd apps/api
+# Przez kolejkę, z run_in_background: true (limit 40 min). W trakcie pracy: `vitest related --run <zmienione pliki>`;
+# pełny zestaw jak niżej — raz, przed scaleniem.
 DATABASE_URL='mysql://portal:portal@127.0.0.1:3306/portal' \
-REDIS_URL='redis://127.0.0.1:6379' pnpm exec vitest run
+REDIS_URL='redis://127.0.0.1:6379' /root/scripts/vps-kolejka.sh lekkie -- pnpm exec vitest run
 ```
 
 Na koniec build i e2e:
