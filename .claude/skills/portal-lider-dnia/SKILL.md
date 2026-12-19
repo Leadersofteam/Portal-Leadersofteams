@@ -59,7 +59,7 @@ Pomiar 22.11: 14 osieroconych wolumenów po bazach próbnych w jeden dzień (3 G
 - Rytm z P1: 3 rundy sędziów (18 → ~6 → 1 różnica). Planuj ≥ 2 rundy; poprawki zbieraj w jedną paczkę po werdykcie OBU sędziów.
 - Lider startuje w SWOIM repo (`cwd=/docker/portal-staging`) — sesja z repo App, która dostała prompt Portalu, tylko go uruchamia.
 - Pytania sesji do właściciela przekazujesz dosłownie; odpowiedź wraca do sesji jako cytat.
-- **Limit kontekstu 30 % (Maciej 01.12: „Wdrażamy limit kontekstu na 30% żeby nie marnować kredytów. Od teraz.”).** Sesja po ~30 % okna
+- **Limit kontekstu maks. 70 % (Maciej 19.12: „Usuń 30% limit kontekstu z pamięci i wdróż max 70% kontekstu”; wcześniej 30 % od 01.12).** Sesja po ~65 % okna (Lider po ~60 % nie zaczyna nowego odbioru)
   kończy w czystym punkcie (commit, push), pisze brief ≤ 10 linii, a Lider startuje świeżą. Limit wpisz w `<ograniczenia>` każdego promptu.
 
 - **Zanim zlecisz „napisz X”, sprawdź w kodzie i na prodzie, czy X już nie stoi** (26.11: P1 był wdrożony, a prompt kazał go pisać).
