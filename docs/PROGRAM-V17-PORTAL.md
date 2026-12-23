@@ -199,3 +199,19 @@ API: `/me/offers` zwraca dodatkowo `proposedDays` i `order.company.name`, `/me/i
 | oferty: przycisk „Wycofaj” w wierszu złożonej oferty                                    | makieta rysuje okno, ale nie wejście do niego; strona zlecenia V17 nie wycofuje oferty |
 | okno wycofania: „Do tego zlecenia nie złożysz już drugiej oferty” zamiast „możesz nową” | `@@unique([orderId, leaderProfileId])` — tekst makiety byłby nieprawdą                 |
 | „Tak, wycofaj” w ciemniejszej czerwieni niż w makiecie                                  | token `--danger` Portalu, jak przyjęte „Usuń konto”                                    |
+
+### Część 4 (23.12): `/panel/zlecenia`, `/panel/zapisane`, `/panel/ulubione` — odstępstwa CZEKAJĄ
+
+Kod za opt-inem `v17p3`, te same wywołania co stare ekrany (`/me/orders`, `/me/bookmarks`, `/me/favorites`), bez zmian w API i bazie.
+**Par makieta ↔ aplikacja jeszcze nie ma** (sędzia `zgodnosc-makiety` nie biegł — seed makiety nie ma zakładek, ulubionych ani
+zlecenia „Anulowane”); lista poniżej wynika z kodu i może się wydłużyć po zrzutach.
+
+| ODSTĘPSTWO P3 cz. 4 (czeka)                                                      | Powód                                                                                     |
+| -------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| zlecenia: przy „Zrealizowane” nie ma dopisku „ocenione obustronnie”              | `/me/orders` nie niesie ocen — zdanie byłoby zgadywane                                    |
+| zlecenia: przy kilku firmach nagłówek „Zlecenia Twoich firm” i firma w opisie    | konto może należeć do wielu firm, makieta zna jedną                                       |
+| zapisane i ulubione: przycisk „Usuń” obok „Otwórz”/„Zobacz”                      | stary ekran zdejmował pozycję z półki na liście; bez tego lista dałaby się tylko wydłużać |
+| zapisane: opis „Autor · grupa X” zamiast „Pytanie · grupa X”                     | zakładka nie niesie rodzaju wątku; „Pytanie” przy dyskusji byłoby nieprawdą               |
+| zapisane: tytułem wpisu ze strumienia jest początek treści (do 90 znaków)        | wpis nie ma tytułu; makieta miała zdanie pisane ręcznie („Wpis Igi Sosny o …”)            |
+| zapisane: „Pokaż więcej” tylko gdy jest następna porcja; ulubione bez przycisku  | `/me/bookmarks` stronicuje kursorem, `/me/favorites` zwraca całość                        |
+| filtry „Wpisy i pytania / Ulubione usługi” oznaczone `aria-current`, nie pressed | to linki, nie przełączniki — tak samo jak filtry strumienia V17                           |

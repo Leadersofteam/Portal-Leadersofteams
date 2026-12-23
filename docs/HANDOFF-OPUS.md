@@ -1,5 +1,11 @@
 # Handoff dla Claude Code — stan projektu i plan sprintów
 
+> **🧩 2026-12-23 — P3 część 4 (kod) na `claude/modest-engelbart-3e7137`, NIEWDROŻONE, BEZ ZRZUTÓW.** Sesja na wprost polecenie Macieja
+> mimo zamrożenia z 21.12 (rejestr DECYZJE.md 23.12). `/panel/zlecenia`, `/panel/zapisane`, `/panel/ulubione` za `v17p3`, te same wywołania co
+> stare ekrany, bez zmian API/bazy; `EkranPanelu` dostał opcjonalną prawą kolumnę. Zielone: prettier, typecheck web, eslint, test routingu.
+> Nie biegł sędzia zgodności (seed bez zakładek/ulubionych/anulowanego zlecenia) — 7 odstępstw czeka do zrzutów. Higiena prod: zdrowa,
+> audit 0 high; 2 moderate pod `bullmq` (semver, cron-parser) świadomie zostawione — API nie używa wzorców crona, a poprawka cron-parser to skok 4→5.
+
 > **🧩 2026-12-08 wieczór — P3 część 3 na `claude/modest-engelbart-3e7137` (`1cb7bb3`, sesja robocza, Opus), NIEWDROŻONE.**
 > Punkt 1 briefu Lidera (konto/profil) był nieaktualny: zrobione 03.12 na tej gałęzi. Zrobione dziś: łatki 08.12 scalone (audit --prod 0),
 > `/panel/uslugi` i `/panel/oferty` za `v17p3` — sędzia 8 par zgodnych. API `/me/offers`, `/me/inquiries` poszerzone o nazwę Firmy i dni (bez migracji).

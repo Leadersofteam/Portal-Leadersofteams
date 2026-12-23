@@ -43,6 +43,12 @@ WIDOKI.push(
     'ola',
     async (p) => p.getByRole('button', { name: 'Wycofaj' }).last().click(),
   ],
+  ['panel-zlecenia', '/panel/zlecenia', 'jan'],
+  ['panel-zlecenia-pusty', '/panel/zlecenia', 'pusty'],
+  ['panel-zapisane', '/panel/zapisane', 'ola'],
+  ['panel-zapisane-pusty', '/panel/zapisane', 'pusty'],
+  ['panel-ulubione', '/panel/ulubione', 'ola'],
+  ['panel-ulubione-pusty', '/panel/ulubione', 'pusty'],
   ['panel-profil-nowy', '/panel/profil', 'nowy'],
   [
     'panel-profil-bledy',
@@ -54,7 +60,16 @@ WIDOKI.push(
     },
   ],
 );
-const PARY = new Set(['panel', 'panel-konto', 'panel-profil', 'panel-uslugi', 'panel-oferty']);
+const PARY = new Set([
+  'panel',
+  'panel-konto',
+  'panel-profil',
+  'panel-uslugi',
+  'panel-oferty',
+  'panel-zlecenia',
+  'panel-zapisane',
+  'panel-ulubione',
+]);
 const b = await chromium.launch({ executablePath: `${cache}/${dir}/chrome-linux64/chrome` });
 const sesje = {};
 async function sesja(konto) {
