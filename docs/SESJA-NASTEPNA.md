@@ -1,43 +1,46 @@
 # Portal LOT — następna sesja (jeden ekran)
 
-## Stan (zmierzony 02.12 ~22:40 UTC; 08.12 ~16:58 łatki)
+## Stan (zmierzony 23.12)
 
-- 08.12: `pnpm audit --prod` = **0 luk** (całe repo). Prod web = `8582224` (overrides postcss 8.5.34, ws 8.23.1; next 15.5.29), api/worker = `791f792`.
-  Powrót: `portal-web:przed-1208-1654`, `portal-api:przed-1208-1502`.
-- `feat/v17-portal` = czubek po zamknięciu 08.12, wypchnięta, 0 długu wobec main. Prod bez zmian: layout `52414e2742a2b5b1`, healthz ok.
-- Makieta P4 scalona (`e4ce5e3`): recenzent 0 P1, 12 odstępstw w README makiet (sekcja P4) — 02.12 Maciej: „Akceptuję P4”.
-- Kod P3: flaga `?wyglad=v17p3` + `/panel` „Dziś” na `claude/v17-p3-kod-849bb3` (`1eca070`), NIE scalone, NIE wdrożone, bez zrzutów i sędziego.
-  Sesja stanęła na 47 % kontekstu przy jednym ekranie → po 2 ekrany na sesję. Brief tej gałęzi: jej `docs/SESJA-NASTEPNA.md`.
+- **Portal zamrożony od 21.12** (cel Q1 = LOT App). 23.12 jedna sesja na wprost polecenie Macieja („Kontynuuj rozwój Portalu LOT”);
+  wpis „zamrożony” w `/root/docs/LIDERZY.md` bez zmian — każda kolejna sesja rozwojowa wymaga jego polecenia.
+- Produkcja: strony 200, `healthz` ok, 0 błędów API w 72 h, kopie bazy codziennie 03:45 (`/root/backups/portal/`), certyfikat do 15.03.2027.
+  `pnpm audit --prod`: 0 high, 2 moderate pod `bullmq` (semver, cron-parser) — zostawione świadomie: API nie używa wzorców crona,
+  poprawka cron-parser to skok 4→5. Zamknąć przy najbliższym podniesieniu `bullmq`.
+- P3 na `claude/modest-engelbart-3e7137` (`e391190`, wypchnięta): 8 z 12 ekranów. Ostatnie 3 (zlecenia, zapisane, ulubione) mają kod
+  i zielone bramki statyczne, **bez zrzutów i sędziego**. Niewdrożone.
 
-## Zadania w kolejności
+## Plan 23.12 — Zadania w kolejności
 
-0. P3 żyje na `claude/modest-engelbart-3e7137` (nie na `claude/v17-p3-kod-849bb3`, ta jest wchłonięta): łatki 08.12 już wciągnięte (`d6c76c7`), audit --prod = 0.
-1. Sesja „P3 część 4” w worktree `claude/modest-engelbart-3e7137`: `/panel/zlecenia` + `/panel/zapisane` wg briefu TEJ gałęzi
-   (`git show claude/modest-engelbart-3e7137:docs/SESJA-NASTEPNA.md`). Zrobione 08.12: `/panel`, konto, profil, usługi, oferty — sędzia zgodne.
-2. Kolejne sesje P3 po 2 ekrany: usługi+oferty, zlecenia+zapisane/ulubione, punkty+zaproś, `/powiadomienia`+`/weryfikacja`. Potem bramka → `wdroz.sh` za opt-inem
-   (dowód: `/panel` bez flagi bez `chunks/app/v17/panel`, z flagą z nim) → scalić do `feat/v17-portal`.
-3. Kod P4 (makieta przyjęta 02.12) za własnym opt-inem (`v17p4`), zakres jak P3 — po P3 albo równolegle jako druga sesja.
-4. Decyzje z audytu P2: „Opuść grupę” jako przycisk tekstowy; „Dołącz” pod pytaniem wątku; „Inne tematy” tylko przy >1 temacie; sieć tła pod nawigacją przy 2560 (`tlo-siec.tsx`). Sporadyczny React #418 na `/oferty/[id]`.
-5. Pełne e2e P2 po usunięciu starych widoków, gdy PSI cpu avg60 < 60 %.
+Zasada planu: nic nowego dla użytkownika, dopóki nie ma ludzi (strategia 25.11). Kończymy to, co zaczęte, i trzymamy prod w zdrowiu.
+
+1. P3 część 4 — dowód, w worktree `claude/modest-engelbart-3e7137` wg briefu TEJ gałęzi
+   (`git show claude/modest-engelbart-3e7137:docs/SESJA-NASTEPNA.md`): seed, zrzuty, sędzia zgodności dla 3 ekranów.
+2. P3 reszta, po 2 ekrany na sesję: punkty + zaproś, `/powiadomienia` + `/weryfikacja`. Potem bramka → `wdroz.sh` za opt-inem → scalić do `feat/v17-portal`.
+3. Kod P4 (makieta przyjęta 02.12) za własnym opt-inem `v17p4` — dopiero po P3.
+4. Higiena co 2 tygodnie (dozwolona także w zamrożeniu): `pnpm audit --prod`, kopie, `healthz`, certyfikat.
+5. Zaległe drobne z audytu P2: „Opuść grupę” jako przycisk tekstowy; „Dołącz” pod pytaniem wątku; sieć tła pod nawigacją przy 2560; React #418 na `/oferty/[id]`.
 
 ## Czego nie robić
 
-- Nie zdejmuj `cap_drop`/tmpfs/limitu PID z compose ani kontenera `blokada-next-image` (incydent 08.12). `next` przypięty — podnoś świadomie po `pnpm audit --prod`.
-- **Limit kontekstu 30 %** (Maciej 01.12) — wpisuj w każdy prompt sesji. **Skill `portal-zamkniecie-sesji` na koniec KAŻDEJ sesji.**
-- Nie koduj ekranu bez zaakceptowanej makiety; nowa paczka = osobny opt-in, nie dopisek do domyślnych list. Trasę do `V17_P3_ROUTES` dopisuj razem ze stroną (inaczej 404).
-- `start_session` z tury wywołanej zdarzeniem jest odrzucany — wtedy karta, a karta gubi `source_branch`: gałąź bazową wpisz w prompt.
-- e2e nie puszczaj przy PSI cpu > 60 %. Bramki po jednej; lint/typecheck/testy przez kolejkę „lekkie”.
-- Wdrażając z worktree podlinkuj `infra/.env`, `.env.prod`, `prod.override.yml`. `next/font` potrafi paść — nie ponawiaj w pętli.
-- Sesja-dziecko nadpisuje `docs/SESJA-NASTEPNA.md` na swojej gałęzi — przy scalaniu zostaw brief Lidera (`git checkout HEAD -- docs/SESJA-NASTEPNA.md`).
-- Id wpisu do zrzutów bierz z `/feed`, nie z `social_posts` (MINY 02.12).
+- Nie zaczynaj zadań 1–3 i 5 bez polecenia Macieja w oknie sesji (zamrożenie). Nie uruchamiaj sesji-dzieci.
+- Nie zdejmuj `cap_drop`/tmpfs/limitu PID z compose ani kontenera `blokada-next-image`. `next` przypięty — podnoś świadomie po `pnpm audit --prod`.
+- **Limit kontekstu 70 %** (od 19.12). **Skill `portal-zamkniecie-sesji` na koniec KAŻDEJ sesji.**
+- Nie koduj ekranu bez zaakceptowanej makiety; nowa paczka = osobny opt-in. Trasę do `V17_P3_ROUTES` dopisuj razem ze stroną.
+- e2e nie puszczaj przy PSI cpu > 60 %. Bramki po jednej, przez kolejkę „lekkie”. Worktree: najpierw `pnpm install --offline --frozen-lockfile`.
+- Wdrażając z worktree podlinkuj `infra/.env`, `.env.prod`, `prod.override.yml`.
+- Scalając gałąź-dziecko zostaw ten brief (`git checkout HEAD -- docs/SESJA-NASTEPNA.md`).
 
 ## Czeka na właściciela
 
-- (P3) Odstępstwa części 1–3 przyjęte: 03.12 i 08.12 „Akceptuję odstępstwa” — nie pytać ponownie.
-- Tytuł wątku `cmt4y7ldl001hpr013hksaq1n` urwany na 120 znakach (poprawka danych = zgoda). Reguły punktów: zmiana uznanej odpowiedzi nie cofa +50; głos +10. D5 Search Console.
-- Gałęzie poza czubkiem: `claude/agitated-rubin-da3bd4`, `v17-portal-tozsamosc`, `claude/focused-shirley-01366f` — zamknąć?
+- **Czy Portal jest odmrożony?** Polecenie 23.12 potraktowane jako jedna sesja. Jeśli ma iść dalej — powiedz, a Lider VPS zmieni wpis w LIDERZY.md.
+- Pierwsze trzy warunki strategii są po Twojej stronie i żaden kod ich nie zastąpi: wiadomości do Pierwszego Kręgu (20 szkiców czeka),
+  D5 Search Console (10 minut: wpis DNS + `sitemap.xml`, mapa ma 70 adresów), D3 zdjęcie danych demo.
+- 7 odstępstw P3 części 4 — do pokazania po zrzutach, teraz nic do klikania.
+- Tytuł wątku `cmt4y7ldl001hpr013hksaq1n` urwany na 120 znakach (poprawka danych = zgoda). Gałęzie do zamknięcia: `claude/agitated-rubin-da3bd4`,
+  `v17-portal-tozsamosc`, `claude/focused-shirley-01366f`, `claude/v17-p3-kod-849bb3` (wchłonięta).
 
 ## Prompt startowy
 
-Jesteś Liderem dnia Portalu LOT (Opus, /docker/portal-staging, feat/v17-portal). Skille portal-lider-dnia i portal-v17-design.
-Pomiar, potem punkt 1 briefu (P3 część 2 od gałęzi `claude/v17-p3-kod-849bb3`) ; kod P4 za opt-inem v17p4. Limit kontekstu 30 %, na koniec portal-zamkniecie-sesji.
+Portal LOT, `/docker/portal-staging`. Maciej poleca kontynuować P3: wykonaj punkt 1 z `docs/SESJA-NASTEPNA.md` w worktree
+`claude/modest-engelbart-3e7137` (dowód części 4: seed, zrzuty, sędzia zgodności). Limit kontekstu 70 %, na koniec portal-zamkniecie-sesji.
