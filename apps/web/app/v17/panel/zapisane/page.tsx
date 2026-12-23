@@ -44,7 +44,7 @@ export default async function ZapisaneV17({
     ? undefined
     : cursor
       ? 'To już koniec listy.'
-      : 'Nic tu jeszcze nie leży. Zakładka przy wpisie albo pytaniu dodaje je do tej listy.';
+      : 'Nic tu jeszcze nie leży. Zakładka przy wpisie w strumieniu albo w grupie dodaje go do tej listy.';
   return (
     <EkranPanelu d={d} akt="/panel/zapisane" tytul="Zapisane">
       <FiltryZapisanych ulubione={false} />
@@ -57,7 +57,7 @@ export default async function ZapisaneV17({
               key={`${z.subjectType}:${z.subjectId}`}
               ikona="bookmark-simple"
               tytul={tytul}
-              // Zakładka nie niesie rodzaju wątku, więc nie nazywamy go „pytaniem” na ślepo (makieta: „Pytanie · grupa …”).
+              // Makieta: „Pytanie · grupa …”. Pytań nie da się zapisać (zakładka obejmuje wpisy strumienia i grup), stąd autor i grupa.
               opis={
                 grupowy
                   ? `${z.authorName} · grupa ${z.groupName ?? ''}`.trim()

@@ -44,11 +44,25 @@ WIDOKI.push(
     async (p) => p.getByRole('button', { name: 'Wycofaj' }).last().click(),
   ],
   ['panel-zlecenia', '/panel/zlecenia', 'jan'],
-  ['panel-zlecenia-pusty', '/panel/zlecenia', 'pusty'],
+  ['panel-zlecenia-pusty', '/panel/zlecenia', 'fp'],
+  ['panel-zlecenia-brak-firmy', '/panel/zlecenia', 'nowy'],
   ['panel-zapisane', '/panel/zapisane', 'ola'],
   ['panel-zapisane-pusty', '/panel/zapisane', 'pusty'],
   ['panel-ulubione', '/panel/ulubione', 'ola'],
   ['panel-ulubione-pusty', '/panel/ulubione', 'pusty'],
+  // Zawsze PO zrzutach półki: „Usuń” zmienia dane, więc każdy późniejszy widok zapisanych widziałby krótszą listę.
+  [
+    'panel-zapisane-po-usun',
+    '/panel/zapisane',
+    'ola',
+    async (p) => {
+      await p
+        .getByRole('button', { name: /^Usuń z zapisanych/ })
+        .last()
+        .click();
+      await p.waitForTimeout(1500);
+    },
+  ],
   ['panel-profil-nowy', '/panel/profil', 'nowy'],
   [
     'panel-profil-bledy',

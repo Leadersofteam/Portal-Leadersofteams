@@ -203,15 +203,21 @@ API: `/me/offers` zwraca dodatkowo `proposedDays` i `order.company.name`, `/me/i
 ### Część 4 (23.12): `/panel/zlecenia`, `/panel/zapisane`, `/panel/ulubione` — odstępstwa CZEKAJĄ
 
 Kod za opt-inem `v17p3`, te same wywołania co stare ekrany (`/me/orders`, `/me/bookmarks`, `/me/favorites`), bez zmian w API i bazie.
-**Par makieta ↔ aplikacja jeszcze nie ma** (sędzia `zgodnosc-makiety` nie biegł — seed makiety nie ma zakładek, ulubionych ani
-zlecenia „Anulowane”); lista poniżej wynika z kodu i może się wydłużyć po zrzutach.
+Zrzuty z lokalnego stosu: `audyt/zrzuty/p3-app/v17-p3-panel-{zlecenia,zapisane,ulubione}-*`; „Usuń” sprawdzone zrzutem po kliknięciu.
+**Zastane w makiecie:** półka „Zapisane” rysuje pytania, a zakładka w Portalu obejmuje tylko wpisy strumienia i grup
+(`BookmarkSubjectType`) — pytania nie da się zapisać. Ekran mówi prawdę o produkcie; zapis pytań byłby nową funkcją, nie poprawką wyglądu.
 
-| ODSTĘPSTWO P3 cz. 4 (czeka)                                                      | Powód                                                                                     |
-| -------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| zlecenia: przy „Zrealizowane” nie ma dopisku „ocenione obustronnie”              | `/me/orders` nie niesie ocen — zdanie byłoby zgadywane                                    |
-| zlecenia: przy kilku firmach nagłówek „Zlecenia Twoich firm” i firma w opisie    | konto może należeć do wielu firm, makieta zna jedną                                       |
-| zapisane i ulubione: przycisk „Usuń” obok „Otwórz”/„Zobacz”                      | stary ekran zdejmował pozycję z półki na liście; bez tego lista dałaby się tylko wydłużać |
-| zapisane: opis „Autor · grupa X” zamiast „Pytanie · grupa X”                     | zakładka nie niesie rodzaju wątku; „Pytanie” przy dyskusji byłoby nieprawdą               |
-| zapisane: tytułem wpisu ze strumienia jest początek treści (do 90 znaków)        | wpis nie ma tytułu; makieta miała zdanie pisane ręcznie („Wpis Igi Sosny o …”)            |
-| zapisane: „Pokaż więcej” tylko gdy jest następna porcja; ulubione bez przycisku  | `/me/bookmarks` stronicuje kursorem, `/me/favorites` zwraca całość                        |
-| filtry „Wpisy i pytania / Ulubione usługi” oznaczone `aria-current`, nie pressed | to linki, nie przełączniki — tak samo jak filtry strumienia V17                           |
+| ODSTĘPSTWO P3 cz. 4 (czeka)                                                                                                 | Powód                                                                                              |
+| --------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| zlecenia: przy „Zrealizowane” nie ma dopisku „ocenione obustronnie”                                                         | `/me/orders` nie niesie ocen — zdanie byłoby zgadywane                                             |
+| zlecenia: przy kilku firmach nagłówek „Zlecenia Twoich firm” i firma w opisie                                               | konto może należeć do wielu firm, makieta zna jedną                                                |
+| zapisane i ulubione: przycisk „Usuń” obok „Otwórz”/„Zobacz”                                                                 | stary ekran zdejmował pozycję z półki na liście; bez tego lista dałaby się tylko wydłużać          |
+| zapisane: filtr „Wpisy” zamiast „Wpisy i pytania”; puste: „Zakładka przy wpisie w strumieniu albo w grupie…”                | pytań nie da się zapisać — etykieta i zdanie obiecywałyby coś, czego lista nie pokaże              |
+| zapisane: opis „Autor · grupa X” / „Autor · wpis w strumieniu” zamiast „Pytanie · grupa X”                                  | jw.; na półce są wpisy, nie pytania                                                                |
+| zapisane: tytułem wpisu ze strumienia jest początek treści (do 90 znaków)                                                   | wpis nie ma tytułu; makieta miała zdanie pisane ręcznie („Wpis Igi Sosny o …”)                     |
+| zapisane: „Pokaż więcej” tylko gdy jest następna porcja; ulubione bez przycisku                                             | `/me/bookmarks` stronicuje kursorem, `/me/favorites` zwraca całość                                 |
+| filtry oznaczone `aria-current`, nie `aria-pressed`                                                                         | to linki, nie przełączniki — tak samo jak filtry strumienia V17                                    |
+| zlecenia (rama): karta konta i awatar pokazują firmę („Hotel Nad Zatoką / Konto firmy”, kwadrat), makieta osobę („Jan Dąb”) | rama panelu firmy jest wspólna z `/panel` (przyjęte 03.12); zgłoszone przez sędziego jako kandydat |
+
+**Sędzia `zgodnosc-makiety` 23.12:** 12 par + 4 stany otwarte, trzy ekrany ZGODNE poza powyższą listą. Drobne: na 390 pasek zakładek panelu
+przewinięty o ok. 7 px inaczej niż w makiecie (zapisane, ulubione). Nie sprawdzone: stany ładowania i błędu, 2560/3440, kilka firm.

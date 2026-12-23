@@ -17,7 +17,8 @@ export function FiltryZapisanych({ ulubione }: { ulubione: boolean }) {
     <div style={{ padding: '12px 20px 0' }}>
       <nav className="filtry" data-przesuw aria-label="Rodzaj">
         <Link className="filtr" href="/panel/zapisane" aria-current={ulubione ? undefined : 'true'}>
-          Wpisy i pytania
+          {/* Makieta: „Wpisy i pytania”. Zakładka w produkcie nie obejmuje pytań — etykieta nie obiecuje tego, czego lista nie pokaże. */}
+          Wpisy
         </Link>
         <Link className="filtr" href="/panel/ulubione" aria-current={ulubione ? 'true' : undefined}>
           Ulubione usługi

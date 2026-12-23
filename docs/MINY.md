@@ -574,3 +574,10 @@ Strażnik `web-contract.test.ts` czyta ścieżki API z literałów — nie skła
 Cała aplikacja trzyma budżety, oferty i ceny usług w złotych (`formatBudget`, formularze, kontrakty bez dzielenia).
 `seed-v17-p3-makieta.ts` miał `proposedBudget: 1480000` i nie ustawiał `priceFrom` (usługi „od 0 zł”) — wyglądało na błąd kodu.
 Poprawione na złote. Formatując kwoty w V17 użyj `nf4` (grupuje też 4 cyfry: „2 400”); `nf` po polsku tego nie robi.
+
+### Świeży worktree: `prisma generate` przed harnessem, a widok klikający „Usuń” na końcu (23.12)
+
+`pnpm install --offline` w worktree nie generuje klienta Prisma — `v17-p3-app-zrzuty.sh` robi `db push --skip-generate` i seed pada na
+„does not provide an export named PrismaClient” (skrypt kończy kodem 0, błąd jest tylko w ogonie wyjścia). Najpierw
+`pnpm -C apps/api exec prisma generate`. Druga: widok harnessu, który zmienia dane (kliknięcie „Usuń”), musi stać w `WIDOKI` PO zrzutach
+tej samej listy — inaczej para makieta ↔ aplikacja pokazuje krótszą półkę i wygląda na błąd ekranu.

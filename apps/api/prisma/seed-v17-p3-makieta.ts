@@ -84,12 +84,13 @@ async function main() {
   const hotel = await firma('Hotel Nad Zatoką', jan);
   const zlecenie = (
     title: string,
-    status: 'DRAFT' | 'PUBLISHED' | 'ACCEPTED' | 'DELIVERED' | 'CONFIRMED',
+    status: 'DRAFT' | 'PUBLISHED' | 'ACCEPTED' | 'DELIVERED' | 'CONFIRMED' | 'CANCELLED',
     i: number,
+    companyId = hotel,
   ) =>
     prisma.order.create({
       data: {
-        companyId: hotel,
+        companyId,
         createdById: jan,
         industryId: sanit,
         title,
@@ -105,7 +106,14 @@ async function main() {
   await zlecenie('Przegląd instalacji grzewczej', 'DELIVERED', 1);
   await zlecenie('Serwis klimatyzacji w recepcji', 'DRAFT', 2);
   await zlecenie('Remont łazienki w pokoju 12', 'CONFIRMED', 3);
-  const kotlownia = await zlecenie('Remont kotłowni w pensjonacie', 'PUBLISHED', 4);
+  await zlecenie('Malowanie klatki schodowej', 'CANCELLED', 4);
+  // Zlecenie pensjonatu należy do INNEJ firmy niż Hotel: w „Zleceniach firmy” Jana ma go nie być (makieta: 5 zleceń Hotelu),
+  // a w ofertach Oli makieta podpisuje je „Pensjonat Leśna Cisza”.
+  const pensjonat = await firma('Pensjonat Leśna Cisza', mod);
+  const kotlownia = await zlecenie('Remont kotłowni w pensjonacie', 'PUBLISHED', 5, pensjonat);
+  // Firma bez zleceń — stan „pusty” ekranu /panel/zlecenia (konto bez firmy dałoby stan „brak firmy”, nie pustą listę).
+  const fp = await konto('fp', 'Jan Dąb', { onboardingIntent: 'COMPANY' });
+  await firma('Hotel Nad Zatoką', fp);
 
   // Trzy oferty na pompach (Ola + dwóch z P2) i dwie złożone oferty Oli.
   const inni = await prisma.user.findMany({
@@ -149,6 +157,57 @@ async function main() {
   const przeglad = await usluga('Przegląd instalacji HVAC przed sezonem', 'PUBLISHED', 1, 450);
   await usluga('Montaż pompy ciepła powietrze–woda', 'PUBLISHED', 2, 2400);
   await usluga('Serwis klimatyzacji kasetonowej', 'DRAFT', 3, 380);
+  // Półka Oli (/panel/zapisane, /panel/ulubione): dwa wpisy grup i wpis ze strumienia z seeda P2, dwie usługi — własna i cudza.
+  // Makieta rysuje na półce PYTANIA; zakładka w produkcie obejmuje tylko wpisy (BookmarkSubjectType), więc bierzemy wpisy grup.
+  const watki = await prisma.post.findMany({
+    where: {
+      title: {
+        in: [
+          'Wentylacja piekarni bez zatrzymania produkcji',
+          'Wspólna lista kontrolna przeglądu przed sezonem',
+        ],
+      },
+    },
+    select: { id: true },
+  });
+  const wpis = await prisma.socialPost.findFirst({
+    where: { authorUserId: { not: ola } },
+    orderBy: { createdAt: 'desc' },
+    select: { id: true },
+  });
+  if (watki.length < 2 || !wpis) throw new Error('seed P3: brak treści P2 do zakładek Oli');
+  let nr = 0;
+  for (const w of watki)
+    await prisma.bookmark.create({
+      data: { userId: ola, subjectType: 'POST', subjectId: w.id, createdAt: temu(4 + 30 * nr++) },
+    });
+  await prisma.bookmark.create({
+    data: { userId: ola, subjectType: 'SOCIAL_POST', subjectId: wpis.id, createdAt: temu(200) },
+  });
+  const bartek = inni.find((u) => u.email.startsWith('p2-bartek'));
+  const bartekL = bartek
+    ? await prisma.leaderProfile.findUnique({ where: { userId: bartek.id } })
+    : null;
+  if (!bartekL) throw new Error('seed P3: brak profilu Bartka do ulubionej usługi');
+  const rekuperacja = await prisma.serviceListing.create({
+    data: {
+      leaderProfileId: bartekL.id,
+      industryId: sanit,
+      title: 'Montaż rekuperacji w domu jednorodzinnym',
+      slug: 'p3-usluga-rekuperacja',
+      description: 'Opis usługi: zakres, terminy i warunki.',
+      status: 'PUBLISHED',
+      priceFrom: 5800,
+      createdAt: temu(300),
+    },
+  });
+  await prisma.listingFavorite.create({
+    data: { userId: ola, listingId: przeglad.id, createdAt: temu(10) },
+  });
+  await prisma.listingFavorite.create({
+    data: { userId: ola, listingId: rekuperacja.id, createdAt: temu(20) },
+  });
+
   const piekarnia = await firma('Piekarnia Złoty Kłos', jan === ola ? jan : mod);
   await prisma.inquiry.create({
     data: { listingId: przeglad.id, companyId: piekarnia, createdById: mod },
