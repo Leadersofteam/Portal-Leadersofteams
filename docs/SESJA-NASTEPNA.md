@@ -14,9 +14,10 @@
 
 Zasada planu: nic nowego dla użytkownika, dopóki nie ma ludzi (strategia 25.11). Kończymy to, co zaczęte, i trzymamy prod w zdrowiu.
 
-1. P3 część 5 w worktree `claude/modest-engelbart-3e7137` wg briefu TEJ gałęzi
-   (`git show claude/modest-engelbart-3e7137:docs/SESJA-NASTEPNA.md`): `/panel/punkty` + `/panel/zapros`.
-2. P3 część 6: `/powiadomienia` + `/weryfikacja`. Potem bramka → `wdroz.sh` za opt-inem → scalić do `feat/v17-portal`.
+1. P3 część 6 w worktree `claude/modest-engelbart-3e7137` wg briefu TEJ gałęzi
+   (`git show claude/modest-engelbart-3e7137:docs/SESJA-NASTEPNA.md`): `/powiadomienia` + `/weryfikacja`. Część 5 (punkty, zaproś) zrobiona 23.12.
+   Potem bramka → `wdroz.sh` za opt-inem → scalić do `feat/v17-portal`.
+2. Zastany błąd na PRODZIE: „Pokaż więcej” na `/feed` gubi kliknięcia (23.12: 2 z 12). Ten sam wzorzec w społeczności i na profilu. Opis: MINY gałęzi P3.
 3. Kod P4 (makieta przyjęta 02.12) za własnym opt-inem `v17p4` — dopiero po P3.
 4. Higiena co 2 tygodnie (dozwolona także w zamrożeniu): `pnpm audit --prod`, kopie, `healthz`, certyfikat.
 5. Zaległe drobne z audytu P2: „Opuść grupę” jako przycisk tekstowy; „Dołącz” pod pytaniem wątku; sieć tła pod nawigacją przy 2560; React #418 na `/oferty/[id]`.
@@ -33,6 +34,7 @@ Zasada planu: nic nowego dla użytkownika, dopóki nie ma ludzi (strategia 25.11
 
 ## Czeka na właściciela
 
+- (P3) 6 odstępstw części 5 (punkty, zaproś): tabela „Część 5” w `docs/PROGRAM-V17-PORTAL.md` na gałęzi P3.
 - (P3) Odstępstwa części 1–4 przyjęte: 03.12, 08.12 i 23.12 „Akceptuję odstępstwa” — nie pytać ponownie.
 - Czy pytania mają dać się zapisywać na półkę „Zapisane” (makieta tak rysowała)? Dziś zakładka obejmuje tylko wpisy; to nowa funkcja.
 - Pierwsze trzy warunki strategii są po Twojej stronie i żaden kod ich nie zastąpi: wiadomości do Pierwszego Kręgu (20 szkiców czeka),
