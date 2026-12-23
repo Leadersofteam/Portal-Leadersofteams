@@ -200,14 +200,17 @@ API: `/me/offers` zwraca dodatkowo `proposedDays` i `order.company.name`, `/me/i
 | okno wycofania: „Do tego zlecenia nie złożysz już drugiej oferty” zamiast „możesz nową” | `@@unique([orderId, leaderProfileId])` — tekst makiety byłby nieprawdą                 |
 | „Tak, wycofaj” w ciemniejszej czerwieni niż w makiecie                                  | token `--danger` Portalu, jak przyjęte „Usuń konto”                                    |
 
-### Część 4 (23.12): `/panel/zlecenia`, `/panel/zapisane`, `/panel/ulubione` — odstępstwa CZEKAJĄ
+### Część 4 (23.12): `/panel/zlecenia`, `/panel/zapisane`, `/panel/ulubione` — odstępstwa PRZYJĘTE
+
+**23.12 Maciej: „Akceptuję odstępstwa”** — przyjęte wszystkie 9 wierszy poniżej. To nie jest zgoda na wdrożenie ani „dla wszystkich”.
+Pytanie, czy pytania mają dać się zapisywać na półkę, zostaje otwarte (nowa funkcja, osobna decyzja).
 
 Kod za opt-inem `v17p3`, te same wywołania co stare ekrany (`/me/orders`, `/me/bookmarks`, `/me/favorites`), bez zmian w API i bazie.
 Zrzuty z lokalnego stosu: `audyt/zrzuty/p3-app/v17-p3-panel-{zlecenia,zapisane,ulubione}-*`; „Usuń” sprawdzone zrzutem po kliknięciu.
 **Zastane w makiecie:** półka „Zapisane” rysuje pytania, a zakładka w Portalu obejmuje tylko wpisy strumienia i grup
 (`BookmarkSubjectType`) — pytania nie da się zapisać. Ekran mówi prawdę o produkcie; zapis pytań byłby nową funkcją, nie poprawką wyglądu.
 
-| ODSTĘPSTWO P3 cz. 4 (czeka)                                                                                                 | Powód                                                                                              |
+| ODSTĘPSTWO P3 cz. 4 (przyjęte 23.12)                                                                                        | Powód                                                                                              |
 | --------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
 | zlecenia: przy „Zrealizowane” nie ma dopisku „ocenione obustronnie”                                                         | `/me/orders` nie niesie ocen — zdanie byłoby zgadywane                                             |
 | zlecenia: przy kilku firmach nagłówek „Zlecenia Twoich firm” i firma w opisie                                               | konto może należeć do wielu firm, makieta zna jedną                                                |

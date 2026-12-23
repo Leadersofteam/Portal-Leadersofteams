@@ -4,7 +4,7 @@
 
 - P3 za `?wyglad=v17p3`: 8 z 12 ekranów. `/panel`, konto, profil, usługi, oferty (odstępstwa przyjęte 03.12 i 08.12) oraz
   **zlecenia, zapisane, ulubione (23.12)** — sędzia 12 par + 4 stany zgodne poza 9 odstępstwami, „Usuń” sprawdzone zrzutem. Niewdrożone.
-- Bez zmian w API i bazie. Odstępstwa części 4 czekają (`docs/PROGRAM-V17-PORTAL.md`, sekcja „Część 4”).
+- Bez zmian w API i bazie. Odstępstwa części 4 przyjęte 23.12 („Akceptuję odstępstwa”) — nie pytać ponownie.
 - Maciej 23.12: „Tak, kontynuuj P3” — Portal odmrożony dla P3.
 
 ## Zadania w kolejności
@@ -29,7 +29,6 @@
 
 ## Czeka na właściciela
 
-- 9 odstępstw P3 części 4 (tabela w `docs/PROGRAM-V17-PORTAL.md`) — „Akceptuję odstępstwa” albo uwagi. Zrzuty: `audyt/zrzuty/p3-app/`.
 - Czy pytania mają dać się zapisywać na półkę (makieta tak rysowała)? To nowa funkcja, nie poprawka wyglądu.
 
 ## Prompt startowy
