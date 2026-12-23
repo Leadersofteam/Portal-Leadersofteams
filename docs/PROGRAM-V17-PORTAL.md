@@ -224,3 +224,25 @@ Zrzuty z lokalnego stosu: `audyt/zrzuty/p3-app/v17-p3-panel-{zlecenia,zapisane,u
 
 **Sędzia `zgodnosc-makiety` 23.12:** 12 par + 4 stany otwarte, trzy ekrany ZGODNE poza powyższą listą. Drobne: na 390 pasek zakładek panelu
 przewinięty o ok. 7 px inaczej niż w makiecie (zapisane, ulubione). Nie sprawdzone: stany ładowania i błędu, 2560/3440, kilka firm.
+
+### Część 5 (23.12): `/panel/punkty`, `/panel/zapros` — odstępstwa CZEKAJĄ na Macieja
+
+Kod za opt-inem `v17p3`, bez zmian w API i bazie. Punkty: `/me/ladder` + publiczna Oś światła (`/profiles/:handle/ladder-events`) po nazwy
+i tytuły. Zaproś: ten sam `POST /me/invitations`, 0 pkt i nic w bazie (ADR-004). Zrzuty: `audyt/zrzuty/p3-app/v17-p3-panel-{punkty,zapros}-*`.
+
+| ODSTĘPSTWO P3 cz. 5 (czeka)                                                                                       | Powód                                                              |
+| ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| punkty: „Odpowiedź uznana · Ewa Cis”, „Głos „Doceniam” · Tomek Brzoza” zamiast „przez Ewę Cis”, „od Tomka Brzozy” | nazwisk nie da się poprawnie odmienić automatem                    |
+| punkty: pod odpowiedzią i głosem stoi „Pytanie „tytuł wątku””, nie zdanie pisane ręcznie                          | system zna tytuł pytania, nie jego streszczenie                    |
+| punkty: wiersze „wstrzymane”, „cofnięte” i „Korekta moderacyjna”, dopisek „waga ×0,5”                             | stary ekran je pokazywał; bez nich bilans i lista się nie zgadzają |
+| punkty: od poziomu z dostępem do LOT App ramka z przyciskiem do aplikacji                                         | prowadzi tu powiadomienie o awansie; stary ekran miał tę nagrodę   |
+| punkty: powyżej 50 wpisów starsze wiersze mają ogólny tytuł z wyjaśnieniem punktów                                | limit trasy Osi światła                                            |
+| zaproś: czerwień błędu ciemniejsza niż w makiecie                                                                 | token `--danger`, jak przyjęte „Usuń konto”                        |
+
+Zgodnie z makietą znikają ze starego ekranu: zapowiedź nagrody LOT przed jej poziomem, numer zestawu zasad i adres w potwierdzeniu wysłania;
+na telefonie nie ma też karty z sumą punktów (makieta chowa prawą kolumnę).
+
+**Sędzia `zgodnosc-makiety` 23.12:** 8 par + 2560 i stany. Zaproś zgodne (błąd: tylko kolor, wyżej). Punkty zgodne poza ciemny-390: tam zrzut
+makiety ma liczbę pod ikoną, wbrew jasnemu zrzutowi i regule `moje.css:89`; Portal trzyma się reguły. Drobne: karta Drabinki wyższa o 6 px, pola
+„Zaproś” niżej o 2–3 px na 1512/2560. Po sędzim zmienił się tylko mechanizm „Pokaż więcej”. Bez zrzutów: ładowanie, błąd ekranu, ramka LOT App,
+wiersze wstrzymane i cofnięte.

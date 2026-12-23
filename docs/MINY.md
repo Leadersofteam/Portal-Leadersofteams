@@ -581,3 +581,10 @@ Poprawione na złote. Formatując kwoty w V17 użyj `nf4` (grupuje też 4 cyfry:
 „does not provide an export named PrismaClient” (skrypt kończy kodem 0, błąd jest tylko w ogonie wyjścia). Najpierw
 `pnpm -C apps/api exec prisma generate`. Druga: widok harnessu, który zmienia dane (kliknięcie „Usuń”), musi stać w `WIDOKI` PO zrzutach
 tej samej listy — inaczej para makieta ↔ aplikacja pokazuje krótszą półkę i wygląda na błąd ekranu.
+
+## Miękka nawigacja gubi kliknięcie przy samej zmianie parametru (23.12)
+
+- `<Link href="?pokaz=…" scroll={false}>` na TEN SAM ekran czasem nic nie robi: żądanie `_rsc` wraca z 200, a adres i lista stoją ponad 8 s.
+  Zmierzone: prod `/feed` 2 z 12 kliknięć, lokalnie `/feed` i `/panel/punkty` podobnie. Przyczyna w Next/React NIEUSTALONA (next 15.5.29).
+- W teście wygląda to na niestabilny test („timeout na waitForURL”) — nie wydłużaj czekania, policz udane kliknięcia w serii.
+- Gdy serwer i tak ma całą listę, odsłaniaj wiersze w kliencie (`components/v17/moje-porcje.tsx`).

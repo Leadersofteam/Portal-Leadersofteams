@@ -1,18 +1,17 @@
 # Portal LOT — następna sesja P3 (gałąź `claude/modest-engelbart-3e7137`)
 
-## Stan (zmierzony 23.12)
+## Stan (zmierzony 23.12 wieczór)
 
-- P3 za `?wyglad=v17p3`: 8 z 12 ekranów. `/panel`, konto, profil, usługi, oferty (odstępstwa przyjęte 03.12 i 08.12) oraz
-  **zlecenia, zapisane, ulubione (23.12)** — sędzia 12 par + 4 stany zgodne poza 9 odstępstwami, „Usuń” sprawdzone zrzutem. Niewdrożone.
-- Bez zmian w API i bazie. Odstępstwa części 4 przyjęte 23.12 („Akceptuję odstępstwa”) — nie pytać ponownie.
-- Maciej 23.12: „Tak, kontynuuj P3” — Portal odmrożony dla P3.
+- P3 za `?wyglad=v17p3`: 10 z 12 ekranów. Doszły **punkty i zaproś** — sędzia 8 par, zgodne poza 6 odstępstwami (czekają). Niewdrożone.
+- Bez zmian w API i bazie. Odstępstwa części 1–4 przyjęte — nie pytać ponownie.
+- Lint, typecheck i 14 testów czystej logiki tras zielone; pełna bramka (testy, e2e) dla części 4–5 jeszcze NIE puszczona.
 
 ## Zadania w kolejności
 
-1. Kolejne 2 ekrany P3: `/panel/punkty` + `/panel/zapros` (`moje.js` → `panelPunkty`, `panelZapros`). Wzorzec: `app/v17/panel/zlecenia/page.tsx`.
+1. Ostatnie 2 ekrany P3: `/powiadomienia` + `/weryfikacja` (`moje.js` → `powiadomienia`, `weryfikacja`). Wzorzec: `app/v17/panel/punkty/page.tsx`.
    Trasy do `V17_P3_ROUTES` + `e2e/v17-routing.spec.ts` + widoki i `PARY` w `audyt/harness/v17-p3-app-zrzuty.mjs` razem ze stroną.
-   Zaproś: 0 pkt i bez zapisu w bazie (ADR-004) — skill `portal-anty-mlm`.
-2. Potem `/powiadomienia` + `/weryfikacja`.
+2. „Pokaż więcej” na `/feed`, w społeczności i na profilu gubi kliknięcia na PRODZIE (2 z 12) — MINY „Miękka nawigacja”. Znajdź przyczynę,
+   zanim zmienisz wzorzec; dowód = seria co najmniej 30 kliknięć przed i po.
 3. Po komplecie: `bash infra/skrypty/bramka-pelna.sh` → `wdroz.sh` za opt-inem (dowód: `/panel` bez flagi bez `chunks/app/v17/panel`,
    z flagą z nim) → scalić do `feat/v17-portal`.
 4. Drobne: stany ładowania/błędu nowych ekranów bez zrzutów; na 390 pasek zakładek panelu przewija się o ok. 7 px inaczej niż makieta.
@@ -29,9 +28,10 @@
 
 ## Czeka na właściciela
 
+- 6 odstępstw części 5 (punkty, zaproś) — tabela w `docs/PROGRAM-V17-PORTAL.md`, „Część 5”.
 - Czy pytania mają dać się zapisywać na półkę (makieta tak rysowała)? To nowa funkcja, nie poprawka wyglądu.
 
 ## Prompt startowy
 
-Portal LOT, V17 P3 część 5, worktree `claude/modest-engelbart-3e7137`. Wykonaj punkt 1 z `docs/SESJA-NASTEPNA.md`
-(/panel/punkty + /panel/zapros, zgodność 4 pary na ekran). Limit kontekstu 70 %, na koniec portal-zamkniecie-sesji.
+Portal LOT, V17 P3 część 6, worktree `claude/modest-engelbart-3e7137`. Wykonaj punkt 1 z `docs/SESJA-NASTEPNA.md`
+(/powiadomienia + /weryfikacja, zgodność 4 pary na ekran). Limit kontekstu 70 %, na koniec portal-zamkniecie-sesji.
