@@ -63,6 +63,38 @@ WIDOKI.push(
       await p.waitForTimeout(1500);
     },
   ],
+  ['panel-punkty', '/panel/punkty', 'ola'],
+  ['panel-punkty-pusty', '/panel/punkty', 'pusty'],
+  [
+    'panel-punkty-wiecej',
+    '/panel/punkty',
+    'ola',
+    async (p) => {
+      await p.getByRole('button', { name: 'Pokaż więcej' }).click();
+      await p.locator('.mj-hist').nth(22).waitFor({ timeout: 5000 });
+    },
+  ],
+  ['panel-zapros', '/panel/zapros', 'ola'],
+  [
+    'panel-zapros-bledy',
+    '/panel/zapros',
+    'ola',
+    async (p) => {
+      await p.fill('#em', 'anna.kowalska');
+      await p.getByRole('button', { name: 'Wyślij zaproszenie' }).click();
+    },
+  ],
+  // Prawdziwa wysyłka na lokalnym stacku: mail idzie do logu API (brak SMTP), w bazie nie zostaje nic (ADR-004).
+  [
+    'panel-zapros-wyslano',
+    '/panel/zapros',
+    'ola',
+    async (p) => {
+      await p.fill('#em', 'anna.kowalska@example.com');
+      await p.getByRole('button', { name: 'Wyślij zaproszenie' }).click();
+      await p.getByTestId('invite-sent').waitFor({ timeout: 8000 });
+    },
+  ],
   ['panel-profil-nowy', '/panel/profil', 'nowy'],
   [
     'panel-profil-bledy',
@@ -83,6 +115,8 @@ const PARY = new Set([
   'panel-zlecenia',
   'panel-zapisane',
   'panel-ulubione',
+  'panel-punkty',
+  'panel-zapros',
 ]);
 const b = await chromium.launch({ executablePath: `${cache}/${dir}/chrome-linux64/chrome` });
 const sesje = {};

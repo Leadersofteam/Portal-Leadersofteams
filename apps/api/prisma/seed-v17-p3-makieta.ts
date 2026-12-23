@@ -103,7 +103,7 @@ async function main() {
       },
     });
   const pompy = await zlecenie('Wymiana pomp obiegowych w kotłowni', 'PUBLISHED', 0);
-  await zlecenie('Przegląd instalacji grzewczej', 'DELIVERED', 1);
+  const grzewcza = await zlecenie('Przegląd instalacji grzewczej', 'DELIVERED', 1);
   await zlecenie('Serwis klimatyzacji w recepcji', 'DRAFT', 2);
   await zlecenie('Remont łazienki w pokoju 12', 'CONFIRMED', 3);
   await zlecenie('Malowanie klatki schodowej', 'CANCELLED', 4);
@@ -229,18 +229,109 @@ async function main() {
     );
     await pow(u, 'answer_received', { threadId: 'x' }, 98, 4);
   }
-  await prisma.pointEvent.create({
-    data: {
-      userId: ola,
-      type: 'ORDER_COMPLETED_RATED',
-      points: 150,
-      meta: {},
-      sourceType: 'review',
-      sourceId: 'p3-pending',
-      rulesetVersion: 'v1',
-      createdAt: temu(48),
-    },
+  // Historia punktów Oli jak w makiecie /panel/punkty: 23 wpisy, dwa najnowsze dojrzewają (razem +150, jak dotąd na /panel).
+  // Pięć pierwszych ma PRAWDZIWE źródła (ocena, odpowiedź, głos), bo ekran bierze nazwy i tytuły z publicznej Osi światła.
+  const [ewa, tomek] = await Promise.all(
+    ['ewa', 'tomek'].map((k) =>
+      prisma.user.findUniqueOrThrow({ where: { email: `p2-${k}@demo.leadersofteams.pl` } }),
+    ),
+  );
+  const formalnosci = await prisma.group.findFirstOrThrow({
+    where: { name: 'Formalności i odbiory' },
   });
+  const ocena = async (orderId: string, autor: string, companyId: string, rating: number) =>
+    (
+      await prisma.review.create({
+        data: {
+          orderId,
+          direction: 'COMPANY_TO_LEADER',
+          authorUserId: autor,
+          rating,
+          subjectLeaderUserId: ola,
+          subjectCompanyId: companyId,
+          publishedAt: temu(24),
+        },
+      })
+    ).id;
+  const odpowiedz = async (autorPytania: string, title: string, uznana: boolean) => {
+    const t = await prisma.thread.create({
+      data: {
+        groupId: formalnosci.id,
+        authorUserId: autorPytania,
+        title,
+        body: 'Pytanie z praktyki, szczegóły w odpowiedziach.',
+        status: (uznana ? 'ANSWERED' : 'OPEN') as never,
+        createdAt: temu(24 * 40),
+      },
+    });
+    return prisma.answer.create({
+      data: {
+        threadId: t.id,
+        authorUserId: ola,
+        body: 'Odpowiedź z własnej realizacji.',
+        isAccepted: uznana,
+      },
+    });
+  };
+  const kamienica = await firma('Kamienica Pod Lipą', mod);
+  const wezel = await zlecenie('Modernizacja węzła cieplnego', 'CONFIRMED', 20, kamienica);
+  const zaplecze = await zlecenie('Wentylacja zaplecza', 'CONFIRMED', 33, piekarnia);
+  const uznana = await odpowiedz(ewa.id, 'Jaki czynnik do jednostek kasetonowych?', true);
+  const doceniona = await odpowiedz(tomek.id, 'Kto podpisuje protokół odbioru częściowego?', false);
+  const glos = await prisma.answerVote.create({
+    data: { answerId: doceniona.id, userId: tomek.id },
+  });
+  const pkt = (
+    type: string,
+    points: number,
+    dni: number,
+    status: string,
+    zrodlo: [string, string],
+    extra: object = {},
+  ) =>
+    prisma.pointEvent.create({
+      data: {
+        userId: ola,
+        type: type as never,
+        points,
+        status: status as never,
+        meta: {},
+        sourceType: zrodlo[0],
+        sourceId: zrodlo[1],
+        rulesetVersion: 'v1',
+        createdAt: temu(dni * 24),
+        ...extra,
+      },
+    });
+  await pkt('ORDER_COMPLETED_RATED', 100, 2, 'PENDING', [
+    'Review',
+    await ocena(grzewcza.id, jan, hotel, 5),
+  ]);
+  await pkt('ANSWER_ACCEPTED', 50, 5, 'PENDING', ['Answer', uznana.id], {
+    grantedByUserId: ewa.id,
+  });
+  await pkt('ORDER_COMPLETED_RATED', 80, 19, 'CONFIRMED', [
+    'Review',
+    await ocena(wezel.id, mod, kamienica, 4),
+  ]);
+  await pkt('ANSWER_UPVOTED_QUALIFIED', 10, 23, 'CONFIRMED', ['AnswerVote', glos.id], {
+    grantedByUserId: tomek.id,
+  });
+  await pkt('ORDER_COMPLETED_RATED', 100, 32, 'CONFIRMED', [
+    'Review',
+    await ocena(zaplecze.id, mod, piekarnia, 5),
+  ]);
+  for (let i = 5; i < 23; i++)
+    await pkt(
+      'ANSWER_UPVOTED_QUALIFIED',
+      10,
+      30 + i * 4,
+      'CONFIRMED',
+      ['AnswerVote', `p3-pkt-${i}`],
+      {
+        grantedByUserId: tomek.id,
+      },
+    );
   for (let i = 0; i < 5; i++)
     await prisma.moderationCase.create({
       data: { source: 'REPORT' as never, createdAt: temu(72 + i) },

@@ -56,6 +56,8 @@ test.describe('flaga wyglądu V17', () => {
       '/panel/zlecenia',
       '/panel/zapisane',
       '/panel/ulubione',
+      '/panel/punkty',
+      '/panel/zapros',
     ]) {
       expect(decydujWyglad(p, null, undefined).rewrite, p).toBe(false);
       expect(decydujWyglad(p, null, 'v17').rewrite, p).toBe(false);

@@ -74,6 +74,8 @@ export const V17_P3_ROUTES = [
   /^\/panel\/zlecenia$/,
   /^\/panel\/zapisane$/,
   /^\/panel\/ulubione$/,
+  /^\/panel\/punkty$/,
+  /^\/panel\/zapros$/,
 ];
 
 // `v17`, `v17p6` i `v17p2` to dawne opt-iny: zapisane ciasteczka i linki nadal działają i znaczą to samo co brak flagi.
