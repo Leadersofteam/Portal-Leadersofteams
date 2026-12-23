@@ -7,8 +7,8 @@
 - Produkcja: strony 200, `healthz` ok, 0 błędów API w 72 h, kopie bazy codziennie 03:45 (`/root/backups/portal/`), certyfikat do 15.03.2027.
   `pnpm audit --prod`: 0 high, 2 moderate pod `bullmq` (semver, cron-parser) — zostawione świadomie: API nie używa wzorców crona,
   poprawka cron-parser to skok 4→5. Zamknąć przy najbliższym podniesieniu `bullmq`.
-- P3 na `claude/modest-engelbart-3e7137` (`8fce363`, wypchnięta): 8 z 12 ekranów. Zlecenia, zapisane i ulubione (23.12) — sędzia 12 par
-  - 4 stany zgodne poza 9 odstępstwami, „Usuń” sprawdzone zrzutem po kliknięciu. Niewdrożone.
+- P3 na `claude/modest-engelbart-3e7137` (`8fce363`, wypchnięta): 8 z 12 ekranów. Zlecenia, zapisane i ulubione (23.12) — sędzia: 12 par
+  i 4 stany zgodne poza 9 odstępstwami, „Usuń” sprawdzone zrzutem po kliknięciu. Niewdrożone.
 
 ## Plan 23.12 — Zadania w kolejności
 
