@@ -2,8 +2,8 @@
 
 ## Stan (zmierzony 23.12 wieczór)
 
-- P3 za `?wyglad=v17p3`: 10 z 12 ekranów. Doszły **punkty i zaproś** — sędzia 8 par, zgodne poza 6 odstępstwami (czekają). Niewdrożone.
-- Bez zmian w API i bazie. Odstępstwa części 1–4 przyjęte — nie pytać ponownie.
+- P3 za `?wyglad=v17p3`: 10 z 12 ekranów. Doszły **punkty i zaproś** — sędzia 8 par, zgodne poza 6 odstępstwami (przyjęte 23.12). Niewdrożone.
+- Bez zmian w API i bazie. Odstępstwa części 1–5 przyjęte — nie pytać ponownie.
 - Lint, typecheck i 14 testów czystej logiki tras zielone; pełna bramka (testy, e2e) dla części 4–5 jeszcze NIE puszczona.
 
 ## Zadania w kolejności
@@ -28,7 +28,6 @@
 
 ## Czeka na właściciela
 
-- 6 odstępstw części 5 (punkty, zaproś) — tabela w `docs/PROGRAM-V17-PORTAL.md`, „Część 5”.
 - Czy pytania mają dać się zapisywać na półkę (makieta tak rysowała)? To nowa funkcja, nie poprawka wyglądu.
 
 ## Prompt startowy

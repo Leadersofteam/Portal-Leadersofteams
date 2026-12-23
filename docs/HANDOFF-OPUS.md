@@ -1,7 +1,7 @@
 # Handoff dla Claude Code — stan projektu i plan sprintów
 
 > **🧩 2026-12-23 wieczór — P3 część 5 na `claude/modest-engelbart-3e7137`, NIEWDROŻONE.** `/panel/punkty` i `/panel/zapros` za `v17p3`
-> (10 z 12 ekranów), bez zmian API/bazy. Sędzia: zgodne poza 6 odstępstwami (czekają, PROGRAM-V17 „Część 5”). Wysłanie zaproszenia, błąd pola
+> (10 z 12 ekranów), bez zmian API/bazy. Sędzia: zgodne poza 6 odstępstwami (przyjęte 23.12, PROGRAM-V17 „Część 5”). Wysłanie zaproszenia, błąd pola
 > i „Pokaż więcej” sprawdzone kliknięciem na lokalnym stosie. Seed P3: 23 wpisy punktowe, pięć najnowszych z prawdziwymi źródłami.
 > **Zastany błąd NA PRODZIE, nienaprawiony:** „Pokaż więcej” na `/feed` gubi kliknięcia (2 z 12 prób: odpowiedź 200, adres i lista stoją).
 > Punkty go omijają (`moje-porcje.tsx`). Ten sam wzorzec: `spolecznosc.tsx` i `/profil/[handle]`. Patrz MINY „Miękka nawigacja”.
