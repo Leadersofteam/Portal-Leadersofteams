@@ -8,7 +8,7 @@
   `pnpm audit --prod`: 0 high, 2 moderate pod `bullmq` (semver, cron-parser) — zostawione świadomie: API nie używa wzorców crona,
   poprawka cron-parser to skok 4→5. Zamknąć przy najbliższym podniesieniu `bullmq`.
 - P3 na `claude/modest-engelbart-3e7137` (`8fce363`, wypchnięta): 8 z 12 ekranów. Zlecenia, zapisane i ulubione (23.12) — sędzia: 12 par
-  i 4 stany zgodne poza 9 odstępstwami, „Usuń” sprawdzone zrzutem po kliknięciu. Niewdrożone.
+  i 4 stany zgodne poza 9 odstępstwami (przyjęte 23.12), „Usuń” sprawdzone zrzutem po kliknięciu. Niewdrożone.
 
 ## Plan 23.12 — Zadania w kolejności
 
@@ -33,7 +33,7 @@ Zasada planu: nic nowego dla użytkownika, dopóki nie ma ludzi (strategia 25.11
 
 ## Czeka na właściciela
 
-- **9 odstępstw P3 części 4** (tabela „Część 4” w `docs/PROGRAM-V17-PORTAL.md` na gałęzi P3) — „Akceptuję odstępstwa” albo uwagi.
+- (P3) Odstępstwa części 1–4 przyjęte: 03.12, 08.12 i 23.12 „Akceptuję odstępstwa” — nie pytać ponownie.
 - Czy pytania mają dać się zapisywać na półkę „Zapisane” (makieta tak rysowała)? Dziś zakładka obejmuje tylko wpisy; to nowa funkcja.
 - Pierwsze trzy warunki strategii są po Twojej stronie i żaden kod ich nie zastąpi: wiadomości do Pierwszego Kręgu (20 szkiców czeka),
   D5 Search Console (10 minut: wpis DNS + `sitemap.xml`, mapa ma 70 adresów), D3 zdjęcie danych demo.
