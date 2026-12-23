@@ -34,8 +34,7 @@ Zasada planu: nic nowego dla użytkownika, dopóki nie ma ludzi (strategia 25.11
 
 ## Czeka na właściciela
 
-- (P3) 6 odstępstw części 5 (punkty, zaproś): tabela „Część 5” w `docs/PROGRAM-V17-PORTAL.md` na gałęzi P3.
-- (P3) Odstępstwa części 1–4 przyjęte: 03.12, 08.12 i 23.12 „Akceptuję odstępstwa” — nie pytać ponownie.
+- (P3) Odstępstwa części 1–5 przyjęte: 03.12, 08.12 i dwa razy 23.12 „Akceptuję odstępstwa” — nie pytać ponownie.
 - Czy pytania mają dać się zapisywać na półkę „Zapisane” (makieta tak rysowała)? Dziś zakładka obejmuje tylko wpisy; to nowa funkcja.
 - Pierwsze trzy warunki strategii są po Twojej stronie i żaden kod ich nie zastąpi: wiadomości do Pierwszego Kręgu (20 szkiców czeka),
   D5 Search Console (10 minut: wpis DNS + `sitemap.xml`, mapa ma 70 adresów), D3 zdjęcie danych demo.
