@@ -74,3 +74,15 @@ delegowana do modułu `billing` (ADR-013) — `academy` nie dotyka PSP bezpośre
   właściciela + moderacja.
 - (−) Zależność od płatności (ADR-013) dla kursów płatnych — darmowe kursy można uruchomić wcześniej,
   płatne po wejściu PSP.
+
+## Dopisek 2026-12-24 — część darmowa zbudowana
+
+Maciej wybrał paczkę „Wiedza od Liderów”. Powstał moduł `academy` w zakresie węższym niż model powyżej:
+
+- **`Guide` + `GuideLesson` + zdjęcia** zamiast `Course`/`CourseModule`: darmowy poradnik, sam tekst i zdjęcia, bez plików i wideo.
+  Nazwa „poradnik”, nie „kurs”: nie sprzedajemy nauki, tylko pokazujemy, jak Lider myśli.
+- **Bez zapisów, postępu, ocen i odznak.** Bez liczników i rankingu (ADR-010): lista jest od najnowszych.
+- **Próg publikacji: szczebel 1**, nie 2. Niżej tekst czeka na moderatora. Poziomu 2 nie miał nikt prawdziwy, więc próg zamykałby dział.
+  Podnieść, gdy szczebel 2 będzie miało co najmniej 10 Liderów.
+- **Poradnik daje 0 pkt** i `ladder` nie subskrybuje `academy.*` — `subscriptions.test.ts` i `antimlm.integration.test.ts` to sprawdzają.
+- Część płatna nadal wymaga ADR-013, operatora płatności i prawnika. Tabele z tego dopisku jej nie przesądzają.
