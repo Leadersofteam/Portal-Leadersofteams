@@ -74,6 +74,9 @@
 
   /* ---- Tokeny celowe motywu (P2/S1) ---- */
   --on-accent: #fff; /* tekst na wypełnieniu marki — gradient zostaje w obu motywach */
+  /* Podgląd znaczka Lidera udaje cudzą stronę, więc te dwa tła celowo nie zależą od motywu Portalu. */
+  --obca-strona-jasna: #eef0f5;
+  --obca-strona-ciemna: #05060a;
   --glint: rgb(255 255 255 / 0.14); /* połysk przycisku (climb) */
   --sheen: rgb(255 255 255 / 0.02); /* delikatny rozbłysk górnej krawędzi kart */
   --scrim: rgb(4 5 10 / 0.65); /* przyciemnienie pod arkuszem mobile */

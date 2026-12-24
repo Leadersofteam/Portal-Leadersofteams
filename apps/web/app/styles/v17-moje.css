@@ -317,7 +317,7 @@
   border-color: var(--primary-500);
 }
 .v17 .mj-przel button[aria-checked='true']::after {
-  background: #fff;
+  background: var(--on-accent);
   transform: translateX(16px);
 }
 .v17 .mj-hist .kw {
@@ -501,10 +501,10 @@
   border: 1px solid var(--line);
   border-radius: 14px;
   /* Tło celowo spoza motywu Portalu: udaje obcą stronę, na której znaczek stanie. */
-  background: #eef0f5;
+  background: var(--obca-strona-jasna);
 }
 .v17 .wz-podglad[data-motyw='ciemny'] {
-  background: #05060a;
+  background: var(--obca-strona-ciemna);
 }
 .v17 .wz-podglad img {
   max-width: 100%;
