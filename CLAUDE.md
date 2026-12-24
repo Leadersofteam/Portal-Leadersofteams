@@ -101,16 +101,11 @@ ma nie wdepnąć w to samo. Ten styl jest w repo konsekwentny — trzymaj go.
 
 ## Stałe fakty o danych produkcji (od 15.08; bieżący stan: docs/SESJA-NASTEPNA.md)
 
-- **1 konto spoza demo** (`kuchar21ski@gmail.com`, „Macix" — do potwierdzenia przez
-  właściciela) + komplet danych demo, zasianych świadomą decyzją właściciela.
-  Markery: `@demo.leadersofteams.pl`, `nip = 'DEMO-SEED'`.
-  Zdjęcie jedną komendą — skill `portal-dane-demo`. Ryzyko zapisane jako R-17 w `docs/RISKS.md`.
-- **Licząc realnych użytkowników odfiltruj DWIE domeny:** `@demo.leadersofteams.pl`
-  ORAZ `deleted-*@deleted.invalid`. Usunięcie konta anonimizuje W MIEJSCU (wiersz zostaje,
-  PII znika), więc każde przejście ścieżki RODO kontem testowym zostawia ślad z definicji.
-- **Analityka mówi prawdę dopiero od 2026-08-15.** Do S18 sonda kontenera `web` uderzała
-  w `/` co 15 s i była liczona jako odsłona (3926/dobę przy 2–3 na realnych stronach),
-  a biała lista ścieżek była za kodem o dwa sprinty. **Liczby sprzed tej daty są bezużyteczne.**
+- **Prawdziwe konta: 2, oba Macieja** (`macix`, `macix-i3lx`); kont demo 0 (stan 24.12). Dane demo miałyby markery `@demo.leadersofteams.pl`,
+  `nip = 'DEMO-SEED'` — skill `portal-dane-demo`.
+- **Pięć person testowych z wyprawy jest UKRYTYCH od 24.12** (`wyprawa/KONTA.md`): bez uchwytu, profil niewidoczny. Nie loguj się na nie i nie publikuj z nich.
+- **Analityka mówi prawdę dopiero od 2026-12-24 19:27 UTC** (wcześniej liczyła też linki podczytane
+  w tle, a do 08-15 sondę kontenera). **Liczby sprzed tej daty są bezużyteczne.**
 - **Funkcje nie są wąskim gardłem — ludzie są.** Portal ma marketplace, usługi, Drabinkę,
   społeczność, grupy, Q&A, moderację, analitykę i PWA. Kolejna funkcja przed pierwszymi
   realnymi Liderami to budowanie w ciemno.

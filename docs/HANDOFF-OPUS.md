@@ -1,10 +1,25 @@
 # Handoff dla Claude Code — stan projektu i plan sprintów
 
-> **🤝 2026-12-24 — program „Lider spotyka Firmę” na `feat/lider-spotyka-firme`, NIEWDROŻONY (czeka na trzy decyzje Macieja, patrz SESJA-NASTEPNA).**
+> **🚀 2026-12-24 19:27 UTC — PROD: cały program „Lider spotyka Firmę” wdrożony (`844b5ab`), api + worker + web razem.**
+> Zgoda Macieja 24.12: „Wdróż całość — Migracja bazy, nowa branża, nowy panel dla wszystkich, 5 kont testowych ukrytych”. Dwie migracje, branża
+> „Budownictwo i instalacje”, P3 dla wszystkich (stary panel pod `?wyglad=off`), 5 person z `wyprawa/KONTA.md` ukrytych bez kasowania
+> (`infra/sql/20261224-ukryj-konta-testowe.sql`, cofnięcie `…-cofnij-ukrycie-…`, sprawdzone w obie strony na kopii prod: sumy tabel identyczne).
+> Próba przed prodem: te same obrazy na kopii bazy w sieci bez wyjścia, zamiast starego stagingu. Kopia: `/root/backups/portal/przed-lider-spotyka-firme/`.
+> Powrót: obrazy `portal-{web,api}:przed-1224-1917` (schemat zostaje; najpierw sprawdź `uploaded_files.kind` ORDER/ACADEMY).
+> **Sprawdzone na żywo:** `audyt/harness/petla-prod.mjs` 18 z 18 kroków, 0 punktów, konta usunięte, zlecenie anulowane; 12 ekranów 390–3440 bez błędów;
+> logi bez błędów. Bramka: API 284, e2e 71 na `263fe70`; po niej zmienił się test anty-MLM (komplet API na pustej bazie: 284) i zapytanie
+> o popularne tematy (`844b5ab`, 61 testów powiązanych i próba na kopii, bez ponownego e2e).
+> **Zastane i naprawione:** ukryty Lider zostawał z nazwiska w strumieniu realizacji; firmy usuniętych kont miały publiczne strony (teraz firma bez konta
+> z uchwytem = 404, tak samo jej zakończone zlecenia, chyba że wykonawca jest widoczny); usunięte wpisy podbijały popularne tematy;
+> **licznik odsłon liczył każdy link podczytany w tle** (e2e: 4092 → 349) — liczby sprzed 24.12 19:27 UTC są zawyżone.
+> **Otwarte:** limit API 300/min na adres. Strona V17 to 9–17 zapytań, więc ok. 20 stron na minutę z jednego łącza; dalej zalogowany widzi „Gościa”
+> albo 500 (zobaczone przy pomiarze, 27 odmów w 7 s). Limit nietknięty, patrz SESJA-NASTEPNA.
+
+> **🤝 2026-12-24 — program „Lider spotyka Firmę” na `feat/lider-spotyka-firme` (wdrożony tego samego dnia, wpis wyżej).**
 > Cztery paczki wybrane przez Macieja: (1) publikacja zlecenia powiadamia Liderów z branży, firma zaprasza do pięciu, `?lider=` naprawdę wysyła zaproszenie;
 > (2) tryb pracy, miejscowość, termin, do 5 zdjęć, pytania pomocnicze dla branż, filtry; (3) znaczek `/profil/[handle]/znaczek.svg|png`
 > i `/panel/wizytowka`; (4) moduł `academy`: `/wiedza`, edytor, moderacja poniżej 1. szczebla (ADR-012, część darmowa). Wszystko daje 0 punktów (test anty-MLM).
-> P3 domknięte: `/powiadomienia` i `/weryfikacja`, razem 12 z 12 ekranów, nadal za `v17p3`. Dwie migracje, obie tylko dodają; nowa branża w `infra/sql/`.
+> P3 domknięte: `/powiadomienia` i `/weryfikacja`, razem 12 z 12 ekranów (od 19:27 UTC dla wszystkich). Dwie migracje, obie tylko dodają; nowa branża w `infra/sql/`.
 > **Zastane i naprawione:** „Pokaż więcej” na `/feed` (błąd Reacta w Next 15.5, `straznik-nawigacji.tsx`: było 3 z 8 zgubionych, jest 0 z 30);
 > znikający jasny motyw przy React #418 (`odtworz-motyw.tsx`: ginął 5 na 5, teraz 0 na 3); `EACCES` na `route-cache` w obrazie web; statystyka liczyła roboty.
 > **Zdjęcia z niewydanych szkiców otworzy każdy, kto zna adres pliku** — tak działa cały moduł `files` od początku (chroni losowy identyfikator); formularz mówi to wprost.

@@ -1,5 +1,9 @@
 # Konta wyprawy — persony testowe na produkcji
 
+> **UKRYTE od 24.12.2026** (Maciej: „5 kont testowych ukrytych”), razem z ocenami, wpisami, wątkami, firmami i zleceniami. Konta istnieją.
+> Wpis z persony albo zaobserwowanie jej odtworzy uchwyt i profil publiczny, więc do testów używaj kont `test-*@test.invalid`
+> (`audyt/harness/petla-prod.mjs`). Cofnięcie: `infra/sql/20261224-cofnij-ukrycie-kont-testowych.sql`.
+
 > **To są konta testowe-persony** (decyzja właściciela 22.08: realistyczna tożsamość,
 > rzetelna treść, konta ZOSTAJĄ po sesji jako zawartość Portalu). Ten plik jest jedynym
 > miejscem, po którym odróżnia się je od realnych ludzi — **przy każdym liczeniu

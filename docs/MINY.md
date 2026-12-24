@@ -623,3 +623,9 @@ tej samej listy — inaczej para makieta ↔ aplikacja pokazuje krótszą półk
 - **`:not()` podnosi wagę selektora.** Reguła bazowa `.pf input:not(…)×3` wygrywała z `.pf.zle input` i ramka błędu nie działała na żadnym
   polu jednowierszowym. Wariant musi powtórzyć te same `:not()`.
 - **`next dev` jest na tym VPS za wolny do testów** (kompilacja strony 20–60 s) — zrzuty i pomiary rób na `next build` + `next start`.
+- **Middleware nie widzi `next-router-prefetch` ani `rsc`** — Next usuwa nagłówki routera przed uruchomieniem middleware (`FLIGHT_HEADERS`), więc
+  warunek na nich zawsze przepuszcza. Pełne wejście poznasz po `accept: text/html`; przejścia i podczytywanie są stamtąd nie do odróżnienia.
+- **e2e: wszystkie konta to jeden adres.** Przy limicie 300/min odmowa `/auth/me` wygląda jak wylogowanie („Gość”). `infra/e2e.sh` ma własny `RATE_LIMIT_MAX`.
+- **`infra/e2e.sh` puszczony osobno kasuje bazę dev** (`down -v`) — następna bramka startuje bez seeda. Test nie może brać „pierwszej branży z bazy”.
+- **Nie zdejmuj `reviews.publishedAt`, żeby ukryć ocenę** — `publishDueReviews` opublikuje ją ponownie i przyzna punkty drugi raz. Ukrywa się Lidera.
+- **Strony ISR (`/`, `/dla-firm`) trzymają dane 5 min** i pierwsze wejście po terminie dostaje jeszcze starą kopię — po zmianie danych sprawdzaj dwa razy.

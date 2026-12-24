@@ -49,7 +49,7 @@ Jawny status każdego ryzyka względem stanu na 2026-07-20. Legenda: **mitygowan
 | R-14 | mitygowane (dot. przyszłego modułu)                                 | Firewall anty-MLM ADR-011 zaprojektowany; moduł `referral` to Faza Academy — ryzyko realne dopiero po jego wdrożeniu.                                                                   |
 | R-15 | zaakceptowane (odroczone)                                           | Płatności poza MVP (ADR-006/013): brak custodii → brak KNF; ryzyko aktywne dopiero przy monetyzacji.                                                                                    |
 | R-16 | otwarte (przyszła faza)                                             | Academy/kursy to Faza Academy; guardraile ADR-012 zaprojektowane, ryzyko realne po jej uruchomieniu.                                                                                    |
-| R-17 | **otwarte (właściciel, decyzja na wejściu do S19)**                 | Dane demo są na produkcji świadomą decyzją z 2026-08-13; zdjęcie jedną komendą. Do ponownej decyzji przed zaproszeniem pierwszych realnych Liderów.                                     |
+| R-17 | **zamknięte 2026-12-24 (decyzja właściciela)**                      | Kont demo jest 0, a pięć person testowych z wyprawy ukryto razem z ocenami (`infra/sql/20261224-ukryj-konta-testowe.sql`, odwracalne). Strona główna nie pokazuje fikcyjnych ocen.      |
 
 **Blokery przed go-live Portalu (podsumowanie):** R-04 (k6), R-06 (seeding), R-10 (regulamin/RODO).
 R-13 przestał być blokerem 2026-08-13 — anty-bot działa i nie czeka na niczyje klucze. Szczegóły i kolejność: [GO-LIVE-CHECKLIST.md](GO-LIVE-CHECKLIST.md).

@@ -160,7 +160,9 @@ Wszystkie wiersze P2 przyjęte; stare widoki P2 do usunięcia wzorem `5224ead`.
 | P2     | wybrane ekrany P2                          | nagłówek H1 tylko dla czytników tam, gdzie makieta nie ma widocznego                                                                                                                                                                              | jeden H1 na stronę (SEO i czytniki)                                                                  | przyjęte 01.12 („Akceptuję wszystkie”)                        |
 | P6+P5  | rama publiczna                             | tekst zastępczy w polu szukania ciemniejszy                                                                                                                                                                                                       | kontrast w ciemnym motywie ok. 3,6:1                                                                 | przyjęte 27.11 („Przyjmuję”)                                  |
 
-## Kod P3 „moje” — za opt-inem `?wyglad=v17p3`, NIE wdrożony
+## Kod P3 „moje” — dla wszystkich od 24.12 19:27 UTC („nowy panel dla wszystkich”), stary widok pod `?wyglad=off`
+
+Wpisy niżej są historią budowy; „za opt-inem” i „nie wdrożony” opisują stan z ich dat.
 
 Zrobione (02/03.12, `claude/modest-engelbart-3e7137`): `/panel`, `/panel/konto`, `/panel/profil` — sędzia `zgodnosc-makiety`
 ZGODNY, każdy w 4 parach (390/1512, jasny/ciemny). Zrzuty: `bash audyt/harness/v17-p3-app-zrzuty.sh [widok…]`.
