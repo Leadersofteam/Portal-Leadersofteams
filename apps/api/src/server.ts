@@ -199,6 +199,7 @@ export async function buildServer(config: AppConfig): Promise<AppContext> {
     prisma,
     identity: identityService,
     ladder: ladderService,
+    files: filesService,
     cache,
     redis,
     // PL2 (D2): publikacja po potwierdzeniu adresu — tylko tam, gdzie poczta

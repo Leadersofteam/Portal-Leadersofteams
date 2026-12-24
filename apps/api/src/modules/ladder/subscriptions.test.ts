@@ -29,7 +29,9 @@ describe('granica anty-MLM: subskrypcje modułu ladder', () => {
     for (const type of Object.keys(subscriptions)) {
       // `message` obejmuje też wątek przy ofercie (PL1, `marketplace.offer_message`):
       // rozmowa o ofercie to nie praca — punkt jest dopiero za ocenioną realizację.
-      expect(type).not.toMatch(/listing|inquiry|message/);
+      // `published|invit` (24.12): opublikowanie zlecenia, zaproszenie Lidera i jego odmowa — żadna z nich nie jest pracą.
+      // Wyjątek: `review_published` JEST źródłem punktów (ocena po realizacji).
+      expect(type).not.toMatch(/listing|inquiry|message|invit|order_published/);
     }
   });
 

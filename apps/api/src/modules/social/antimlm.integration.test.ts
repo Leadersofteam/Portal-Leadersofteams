@@ -28,6 +28,7 @@ describe.skipIf(!hasInfra)('anty-MLM: aktywność społeczna nie daje ani jedneg
   let aId = '';
   let bId = '';
   let bHandle = '';
+  let companyId = '';
   let startedAt: Date;
 
   async function register(email: string, displayName: string) {
@@ -62,6 +63,8 @@ describe.skipIf(!hasInfra)('anty-MLM: aktywność społeczna nie daje ani jedneg
     await ctx.prisma.socialPost.deleteMany({ where: { authorUserId: { in: [aId, bId] } } });
     await ctx.prisma.topic.deleteMany({ where: { slug: { startsWith: 'antymlm' } } });
     await ctx.prisma.activityItem.deleteMany({ where: { actorId: { in: [aId, bId] } } });
+    await ctx.prisma.order.deleteMany({ where: { companyId } });
+    await ctx.prisma.company.deleteMany({ where: { id: companyId } });
     await ctx.prisma.user.deleteMany({ where: { email: { in: emails } } });
     await ctx.close();
   });
@@ -147,6 +150,56 @@ describe.skipIf(!hasInfra)('anty-MLM: aktywność społeczna nie daje ani jedneg
     });
     expect(invite.statusCode).toBe(200);
 
+    // ZAPROSZENIE DO ZLECENIA (24.12): publikacja, imienne zaproszenie i odmowa. Prefiks `marketplace.` jest dla laddera
+    // dozwolony, więc sam prefiks tu NIE chroni — strażnik musi zobaczyć te zdarzenia na własne oczy.
+    const branza = await ctx.prisma.industry.findFirstOrThrow();
+    const profilB = await ctx.app.inject({
+      method: 'POST',
+      url: '/api/v1/me/leader-profile',
+      headers: { cookie: bCookie },
+      payload: { industryId: branza.id, headline: 'Prowadzę wdrożenia od A do Z' },
+    });
+    expect(profilB.statusCode).toBe(201);
+    const firmaA = await ctx.app.inject({
+      method: 'POST',
+      url: '/api/v1/companies',
+      headers: { cookie: aCookie },
+      payload: { name: `Antymlm ${run}` },
+    });
+    companyId = firmaA.json().company.id;
+    const szkic = await ctx.app.inject({
+      method: 'POST',
+      url: '/api/v1/orders',
+      headers: { cookie: aCookie },
+      payload: {
+        companyId,
+        industryId: branza.id,
+        title: 'Zlecenie strażnika anty-MLM',
+        description: 'Zaproszenie i odmowa nie są pracą, więc nie dają punktów.',
+        budgetMin: 1000,
+        budgetMax: 2000,
+        inviteLeaderProfileIds: [profilB.json().id],
+      },
+    });
+    expect(szkic.statusCode).toBe(201);
+    const publikacja = await ctx.app.inject({
+      method: 'POST',
+      url: `/api/v1/orders/${szkic.json().id}/publish`,
+      headers: { cookie: aCookie },
+    });
+    expect(publikacja.statusCode).toBe(200);
+    const zaproszenia = await ctx.app.inject({
+      method: 'GET',
+      url: '/api/v1/me/order-invitations',
+      headers: { cookie: bCookie },
+    });
+    const odmowa = await ctx.app.inject({
+      method: 'POST',
+      url: `/api/v1/order-invitations/${zaproszenia.json().invitations[0].id}/decline`,
+      headers: { cookie: bCookie },
+    });
+    expect(odmowa.statusCode).toBe(200);
+
     const przedNagroda = await ctx.prisma.outboxEvent.count({
       where: { createdAt: { gte: startedAt } },
     });
@@ -217,6 +270,8 @@ describe.skipIf(!hasInfra)('anty-MLM: aktywność społeczna nie daje ani jedneg
     // być na liście. Gdyby kiedyś zniknęło, chcemy czerwonego testu tutaj,
     // a nie cichego zawężenia tego, czego pilnujemy.
     expect(types).toContain('social.post_quoted');
+    expect(types).toContain('marketplace.leader_invited');
+    expect(types).toContain('marketplace.invitation_declined');
 
     // Żadne z nich nie może być konsumowane przez ladder.
     const ladderTypes = Object.keys(ladderSubscriptions({} as LadderService));

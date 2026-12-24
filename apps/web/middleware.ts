@@ -94,6 +94,12 @@ export function middleware(request: NextRequest) {
 
   const userAgent = request.headers.get('user-agent') ?? '';
   if (BOT_UA.test(userAgent)) return response;
+  // Robot z podrobionym User-Agent i Referer (24.12: jedna pula adresów, ~1000 „wejść z google.com” dziennie przy
+  // zerze rejestracji) zwykle nie wysyła nagłówków, które każda przeglądarka od 2023 r. dokłada sama.
+  // Wolimy zgubić kilka starych przeglądarek niż liczyć roboty jako ludzi.
+  if (!request.headers.has('sec-fetch-mode') || !request.headers.has('accept-language')) {
+    return response;
+  }
 
   // Tylko realne nawigacje. Prefetch Next.js (`next/link` w tle) nie jest
   // odsłoną — bez tego warunku sam najazd kursorem na menu podbijałby licznik.

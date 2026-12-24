@@ -116,18 +116,18 @@ model VerificationToken {
 }
 
 model Company {
-  id          String   @id @default(cuid())
-  name        String
+  id            String    @id @default(cuid())
+  name          String
   // NIP opcjonalny — brak weryfikacji Firm na starcie (brief 3.4).
-  nip         String?
+  nip           String?
   // Znacznik POPRAWNOŚCI FORMALNEJ numeru (suma kontrolna mod 11), a NIE
   // potwierdzenie istnienia firmy w rejestrze. Trwały ślad zamiast liczenia
   // sumy przy każdym renderze — i miejsce, w którym kiedyś stanie data
   // weryfikacji w Białej Liście MF, gdy potwierdzimy limity darmowego API.
   nipVerifiedAt DateTime?
-  description String?  @db.Text
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  description   String?   @db.Text
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
 
   members   CompanyMember[]
   orders    Order[]
@@ -169,20 +169,24 @@ model Industry {
 }
 
 model LeaderProfile {
-  id         String   @id @default(cuid())
-  userId     String   @unique
-  industryId String
-  headline   String
-  bio        String?  @db.Text
-  isVisible  Boolean  @default(true)
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
+  id                  String    @id @default(cuid())
+  userId              String    @unique
+  industryId          String
+  headline            String
+  bio                 String?   @db.Text
+  isVisible           Boolean   @default(true)
+  // Powiadomienia o nowych zleceniach z branży: wypis, nie zapis (jak digest) — Lider założył profil, żeby je dostawać.
+  // null = włączone. Imienne zaproszenia przychodzą niezależnie od tego przełącznika.
+  orderAlertsOptOutAt DateTime?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
 
-  user            User             @relation(fields: [userId], references: [id], onDelete: Cascade)
-  industry        Industry         @relation(fields: [industryId], references: [id])
-  portfolioItems  PortfolioItem[]
-  offers          Offer[]
-  serviceListings ServiceListing[]
+  user             User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  industry         Industry          @relation(fields: [industryId], references: [id])
+  portfolioItems   PortfolioItem[]
+  offers           Offer[]
+  serviceListings  ServiceListing[]
+  orderInvitations OrderInvitation[]
 
   @@index([industryId, isVisible])
   @@map("leader_profiles")
@@ -218,6 +222,8 @@ enum FileKind {
   // liczbę porządkową, więc wstawienie w środek po cichu przemapowałoby
   // istniejące pliki na sąsiednie rodzaje.
   SOCIAL
+  // Zdjęcia do zlecenia („Zlecenie, które da się wycenić”, 24.12) — też na końcu, z tego samego powodu.
+  ORDER
 }
 
 model UploadedFile {
@@ -233,12 +239,13 @@ model UploadedFile {
   height       Int?
   createdAt    DateTime @default(now())
 
-  owner          User            @relation("FileOwner", fields: [ownerId], references: [id], onDelete: Cascade)
-  avatarOfUser   User?           @relation("UserAvatar")
-  portfolioItems PortfolioItem[]
-  listingImages  ListingImage[]
-  socialImages   SocialPostImage[]
-  postImages     PostImage[]
+  owner            User              @relation("FileOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  avatarOfUser     User?             @relation("UserAvatar")
+  portfolioItems   PortfolioItem[]
+  listingImages    ListingImage[]
+  socialImages     SocialPostImage[]
+  postImages       PostImage[]
+  orderAttachments OrderAttachment[]
 
   @@index([ownerId, kind])
   @@map("uploaded_files")
@@ -258,33 +265,85 @@ enum OrderStatus {
   DISPUTED
 }
 
+enum OrderWorkMode {
+  REMOTE
+  ONSITE
+  HYBRID
+}
+
 model Order {
-  id             String      @id @default(cuid())
+  id             String         @id @default(cuid())
   companyId      String
   createdById    String
   industryId     String
   title          String
-  description    String      @db.Text
+  description    String         @db.Text
   budgetMin      Int
   budgetMax      Int
-  minLevel       Int         @default(0)
-  status         OrderStatus @default(DRAFT)
+  minLevel       Int            @default(0)
+  // Do wyceny (24.12): wszystkie trzy opcjonalne — zlecenia sprzed migracji ich nie mają i dalej działają.
+  workMode       OrderWorkMode?
+  city           String?        @db.VarChar(80)
+  // Do kiedy praca ma być gotowa (sam dzień, północ UTC). To NIE jest termin składania ofert.
+  deadlineAt     DateTime?
+  status         OrderStatus    @default(DRAFT)
   publishedAt    DateTime?
-  awardedOfferId String?     @unique
-  createdAt      DateTime    @default(now())
-  updatedAt      DateTime    @updatedAt
+  awardedOfferId String?        @unique
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
 
-  company      Company  @relation(fields: [companyId], references: [id])
-  createdBy    User     @relation(fields: [createdById], references: [id])
-  industry     Industry @relation(fields: [industryId], references: [id])
-  offers       Offer[]  @relation("orderOffers")
-  awardedOffer Offer?   @relation("awardedOffer", fields: [awardedOfferId], references: [id])
+  company      Company           @relation(fields: [companyId], references: [id])
+  createdBy    User              @relation(fields: [createdById], references: [id])
+  industry     Industry          @relation(fields: [industryId], references: [id])
+  offers       Offer[]           @relation("orderOffers")
+  awardedOffer Offer?            @relation("awardedOffer", fields: [awardedOfferId], references: [id])
   reviews      Review[]
+  invitations  OrderInvitation[]
+  attachments  OrderAttachment[]
 
   @@index([status, industryId, minLevel, publishedAt])
   @@index([companyId, status])
   @@fulltext([title, description])
   @@map("orders")
+}
+
+enum OrderInvitationStatus {
+  PENDING
+  DECLINED
+}
+
+// Imienne zaproszenie Lidera do zlecenia (24.12). NIE jest wiadomością prywatną (ADR-010): nie ma treści, a odpowiedzią
+// jest oferta albo „Nie tym razem”. Zero punktów za zaproszenie i za bycie zaproszonym (ADR-004).
+// Zapisywane także przy szkicu — Lider dowiaduje się dopiero przy publikacji.
+model OrderInvitation {
+  id              String                @id @default(cuid())
+  orderId         String
+  leaderProfileId String
+  invitedByUserId String
+  status          OrderInvitationStatus @default(PENDING)
+  createdAt       DateTime              @default(now())
+  respondedAt     DateTime?
+
+  order         Order         @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  leaderProfile LeaderProfile @relation(fields: [leaderProfileId], references: [id], onDelete: Cascade)
+
+  @@unique([orderId, leaderProfileId])
+  @@index([leaderProfileId, status, createdAt])
+  @@map("order_invitations")
+}
+
+model OrderAttachment {
+  id       String @id @default(cuid())
+  orderId  String
+  fileId   String
+  position Int    @default(0)
+
+  order Order        @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  file  UploadedFile @relation(fields: [fileId], references: [id], onDelete: Cascade)
+
+  @@unique([orderId, fileId])
+  @@index([orderId, position])
+  @@map("order_attachments")
 }
 
 enum OfferStatus {
@@ -305,9 +364,9 @@ model Offer {
   createdAt       DateTime    @default(now())
   updatedAt       DateTime    @updatedAt
 
-  order         Order         @relation("orderOffers", fields: [orderId], references: [id], onDelete: Cascade)
-  leaderProfile LeaderProfile @relation(fields: [leaderProfileId], references: [id])
-  awardedFor    Order?        @relation("awardedOffer")
+  order         Order          @relation("orderOffers", fields: [orderId], references: [id], onDelete: Cascade)
+  leaderProfile LeaderProfile  @relation(fields: [leaderProfileId], references: [id])
+  awardedFor    Order?         @relation("awardedOffer")
   messages      OfferMessage[]
 
   @@unique([orderId, leaderProfileId])
@@ -1167,7 +1226,7 @@ enum BookmarkSubjectType {
 }
 
 model Bookmark {
-  userId String
+  userId      String
   // Polimorf BEZ klucza obcego na treść — dwa różne rodzaje treści nie zmieszczą
   // się w jednym FK. Wiersz po skasowanej treści zostaje wiszący, ale odczyt
   // filtruje treść usuniętą i ukrytą, więc jest niewidoczny i tani. Świadomy

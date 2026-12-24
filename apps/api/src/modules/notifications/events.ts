@@ -9,6 +9,10 @@ export function notificationsSubscriptions(
   service: NotificationsService,
 ): Record<string, EventHandler> {
   return {
+    // GRANICA ANTY-MLM: publikacja, zaproszenie i odmowa to nie praca — konsumuje je WYŁĄCZNIE notifications.
+    'marketplace.order_published': (p) => service.onOrderPublished(p as never),
+    'marketplace.leader_invited': (p) => service.onLeaderInvited(p as never),
+    'marketplace.invitation_declined': (p) => service.onInvitationDeclined(p as never),
     'marketplace.offer_submitted': (p) => service.onOfferSubmitted(p as never),
     'marketplace.inquiry_created': (p) => service.onInquiryCreated(p as never),
     'marketplace.inquiry_message': (p) => service.onInquiryMessage(p as never),

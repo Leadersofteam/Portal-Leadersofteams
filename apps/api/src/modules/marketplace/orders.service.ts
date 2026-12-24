@@ -22,6 +22,7 @@ import { enforceFreshAccountQuota, FRESH_ACCOUNT_LIMITS } from '../../shared/quo
 import type { Redis } from '../../shared/redis';
 import type { IdentityService } from '../identity/index';
 import type { LadderService } from '../ladder/index';
+import { createOrderInvitations } from './invitations';
 
 // Cache publicznego listingu zleceń (D3) — TTL krótki, inwalidacja synchroniczna
 // (bump wersji namespace) przy każdej zmianie widoczności zlecenia.
@@ -37,8 +38,11 @@ export interface OrdersServiceDeps {
     | 'getPublicUsers'
     | 'getUserCreatedAt'
     | 'getVerificationStatus'
+    | 'getCompanyMemberUserIds'
   >;
   ladder: LadderService;
+  // Walidacja własności zdjęć do zlecenia (moduł files); opcjonalna w testach i w workerze.
+  files?: { assertOwned(fileId: string, ownerId: string, kind?: 'ORDER'): Promise<void> };
   cache?: Cache;
   redis?: Redis;
   // PL2 (D2): zlecenie gościa publikuje się dopiero po potwierdzeniu adresu.
@@ -60,10 +64,47 @@ export function createOrdersService({
   prisma,
   identity,
   ladder,
+  files,
   cache,
   redis,
   publishRequiresVerifiedEmail = false,
 }: OrdersServiceDeps) {
+  const invitations = createOrderInvitations({ prisma, identity, ladder, redis });
+
+  // „Do wyceny”: praca na miejscu bez miejscowości i termin z przeszłości to zlecenie, którego nie da się wycenić.
+  // Sprawdzane przy zapisie szkicu ORAZ przy publikacji — szkic potrafi przeleżeć swój termin.
+  function assertPriceable(o: {
+    workMode?: string | null;
+    city?: string | null;
+    deadlineAt?: Date | null;
+  }) {
+    if ((o.workMode === 'ONSITE' || o.workMode === 'HYBRID') && !o.city) {
+      throw new DomainError(
+        'CITY_REQUIRED',
+        'Podaj miejscowość — przy pracy na miejscu Lider musi wiedzieć, gdzie dojechać',
+        400,
+      );
+    }
+    const dzis = new Date();
+    dzis.setUTCHours(0, 0, 0, 0);
+    if (o.deadlineAt && o.deadlineAt < dzis) {
+      throw new DomainError(
+        'DEADLINE_PAST',
+        'Termin wykonania już minął — podaj późniejszą datę',
+        400,
+      );
+    }
+  }
+
+  const naDzien = (d: string) => new Date(`${d}T00:00:00.000Z`);
+
+  async function assertAttachments(userId: string, fileIds: string[]) {
+    if (new Set(fileIds).size !== fileIds.length) {
+      throw new DomainError('DUPLICATE_FILE', 'To samo zdjęcie dodano dwa razy', 400);
+    }
+    if (files) await Promise.all(fileIds.map((id) => files.assertOwned(id, userId, 'ORDER')));
+  }
+
   async function requireOrder(orderId: string) {
     const order = await prisma.order.findUnique({ where: { id: orderId } });
     if (!order) throw new NotFoundError('Zlecenie nie istnieje');
@@ -150,6 +191,10 @@ export function createOrdersService({
       status: 'PUBLISHED',
       ...(fulltextIds ? { id: { in: fulltextIds } } : {}),
       ...(likeQ ? { title: { contains: likeQ } } : {}),
+      // Tryb mieszany pasuje do obu wyborów: Lider zdalny zrobi część, miejscowy też. Zlecenia bez podanego trybu
+      // (sprzed 24.12) nie udają żadnego z nich — widać je bez filtra.
+      ...(filters.workMode ? { workMode: { in: [filters.workMode, 'HYBRID'] } } : {}),
+      ...(filters.city ? { city: { contains: filters.city } } : {}),
     };
     const levelW: Prisma.OrderWhereInput =
       filters.maxMinLevel !== undefined || filters.minLevelFrom !== undefined
@@ -230,6 +275,9 @@ export function createOrdersService({
         budgetMin: o.budgetMin,
         budgetMax: o.budgetMax,
         minLevel: o.minLevel,
+        workMode: o.workMode,
+        city: o.city,
+        deadlineAt: o.deadlineAt,
         publishedAt: o.publishedAt,
         companyName: companies.get(o.companyId)?.name ?? 'Firma',
         companyVerified: Boolean(companies.get(o.companyId)?.nipVerifiedAt),
@@ -245,9 +293,25 @@ export function createOrdersService({
   }
 
   return {
+    ...invitations.api,
+
     async createDraft(userId: string, input: CreateOrderInput) {
       await requireCompanyMember(userId, input.companyId);
       await requireIndustry(input.industryId);
+      const wycena = {
+        workMode: input.workMode ?? null,
+        // Miejscowość przy pracy zdalnej nic nie znaczy, a na karcie wyglądałaby jak wymaganie.
+        city: input.workMode === 'REMOTE' ? null : input.city || null,
+        deadlineAt: input.deadline ? naDzien(input.deadline) : null,
+      };
+      assertPriceable(wycena);
+      const attachments = input.attachmentFileIds ?? [];
+      await assertAttachments(userId, attachments);
+      const invited = await invitations.assertInvitable(
+        input.companyId,
+        input.minLevel,
+        input.inviteLeaderProfileIds ?? [],
+      );
       const order = await prisma.order.create({
         data: {
           companyId: input.companyId,
@@ -258,6 +322,15 @@ export function createOrdersService({
           budgetMin: input.budgetMin,
           budgetMax: input.budgetMax,
           minLevel: input.minLevel,
+          ...wycena,
+          attachments: { create: attachments.map((fileId, position) => ({ fileId, position })) },
+          // Zaproszony Lider dowie się dopiero przy publikacji (invitations.emitForPublished).
+          invitations: {
+            create: invited.map((leaderProfileId) => ({
+              leaderProfileId,
+              invitedByUserId: userId,
+            })),
+          },
         },
       });
       return { id: order.id, status: order.status };
@@ -270,7 +343,27 @@ export function createOrdersService({
         throw new InvalidTransitionError('Edytować można tylko szkic zlecenia');
       }
       if (input.industryId) await requireIndustry(input.industryId);
-      await prisma.order.update({ where: { id: orderId }, data: input });
+      const { deadline, attachmentFileIds, ...pola } = input;
+      const workMode = pola.workMode === undefined ? order.workMode : pola.workMode;
+      const city =
+        workMode === 'REMOTE' ? null : pola.city === undefined ? order.city : pola.city || null;
+      const deadlineAt =
+        deadline === undefined ? order.deadlineAt : deadline ? naDzien(deadline) : null;
+      assertPriceable({ workMode, city, deadlineAt });
+      if (attachmentFileIds) await assertAttachments(userId, attachmentFileIds);
+      if (pola.minLevel !== undefined && pola.minLevel > order.minLevel) {
+        await invitations.assertThresholdFits(orderId, pola.minLevel);
+      }
+      await prisma.$transaction(async (tx) => {
+        // Status w warunku: publikacja w drugiej karcie nie może zostać nadpisana spóźnioną edycją szkicu.
+        await transition(tx, orderId, ['DRAFT'], { ...pola, workMode, city, deadlineAt });
+        if (attachmentFileIds) {
+          await tx.orderAttachment.deleteMany({ where: { orderId } });
+          await tx.orderAttachment.createMany({
+            data: attachmentFileIds.map((fileId, position) => ({ orderId, fileId, position })),
+          });
+        }
+      });
       return { id: orderId };
     },
 
@@ -286,6 +379,7 @@ export function createOrdersService({
           );
         }
       }
+      assertPriceable(order);
       // Limit publikacji dla świeżych kont (D7) — bariera anty-spam.
       await enforceFreshAccountQuota(
         redis,
@@ -303,6 +397,7 @@ export function createOrdersService({
           companyId: order.companyId,
           minLevel: order.minLevel,
         });
+        await invitations.emitForPublished(tx, order);
       });
       await cache?.bump(ORDERS_CACHE_NS); // listing zleceń nieaktualny
       return { id: orderId, status: 'PUBLISHED' as const };
@@ -337,7 +432,10 @@ export function createOrdersService({
     async getOrder(orderId: string, viewerId: string | null) {
       const order = await prisma.order.findUnique({
         where: { id: orderId },
-        include: { industry: true },
+        include: {
+          industry: true,
+          attachments: { orderBy: { position: 'asc' }, include: { file: true } },
+        },
       });
       if (!order) throw new NotFoundError('Zlecenie nie istnieje');
 
@@ -370,6 +468,13 @@ export function createOrdersService({
               select: { id: true, status: true, message: true, proposedBudget: true },
             })
           : null;
+      const myInvitation =
+        viewerId && !isCompanyMember && !myOffer && order.status === 'PUBLISHED'
+          ? await prisma.orderInvitation.findFirst({
+              where: { orderId, leaderProfile: { userId: viewerId } },
+              select: { id: true, status: true },
+            })
+          : null;
 
       return {
         order: {
@@ -380,6 +485,14 @@ export function createOrdersService({
           budgetMin: order.budgetMin,
           budgetMax: order.budgetMax,
           minLevel: order.minLevel,
+          workMode: order.workMode,
+          city: order.city,
+          deadlineAt: order.deadlineAt,
+          attachments: order.attachments.map((a) => ({
+            fileId: a.fileId,
+            width: a.file.width,
+            height: a.file.height,
+          })),
           status: order.status,
           publishedAt: order.publishedAt,
           companyId: order.companyId,
@@ -388,7 +501,7 @@ export function createOrdersService({
           companyOrdersCount,
           offersCount,
         },
-        viewer: { isCompanyMember, isAwardedLeader, myOffer },
+        viewer: { isCompanyMember, isAwardedLeader, myOffer, myInvitation },
       };
     },
 

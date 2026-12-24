@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 
 import { BranzeLinki } from '@/components/v17/branze-linki';
@@ -13,12 +14,22 @@ import { ddmm, nf, plural } from '@/lib/v17';
 import { loadJa } from '@/lib/v17-data';
 
 // Metadane jak na liście ze starego wyglądu (ten sam adres).
-export const metadata = {
-  alternates: { canonical: '/uslugi' },
-  title: 'Usługi Liderów — katalog | Leaders of Teams',
-  description:
-    'Katalog usług Liderów Leaders of Teams: jasny zakres, deklarowane widełki cen i poziom w Drabince zdobyty realną pracą. Wyślij zapytanie i przekształć je w zlecenie.',
-};
+// Lista z filtrem to ta sama treść w innym układzie: canonical wskazuje listę, a `noindex` + `nofollow` na chipach
+// nie wpuszcza robotów w kombinacje filtrów (24.12: 303 z 432 żądań w 5 h szło w `?industryId=…&industryId=…`).
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}): Promise<Metadata> {
+  const zFiltrem = Object.keys(await searchParams).length > 0;
+  return {
+    alternates: { canonical: '/uslugi' },
+    title: 'Usługi Liderów — katalog | Leaders of Teams',
+    description:
+      'Katalog usług Liderów Leaders of Teams: jasny zakres, deklarowane widełki cen i poziom w Drabince zdobyty realną pracą. Wyślij zapytanie i przekształć je w zlecenie.',
+    ...(zFiltrem ? { robots: { index: false, follow: true } } : {}),
+  };
+}
 
 interface Branza {
   id: string;
@@ -133,6 +144,7 @@ export default async function UslugiV17({
           <Link
             key={b.id}
             className="filtr"
+            rel="nofollow"
             href={href({ industryId: b.id })}
             aria-current={b.id === branzaId ? 'true' : undefined}
           >

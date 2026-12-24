@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 
 import { BranzeLinki } from '@/components/v17/branze-linki';
@@ -13,12 +14,22 @@ import { budget, levelsOrFallback, nf, nf4, plural, temu } from '@/lib/v17';
 import { loadJa, loadMojaDrabinka } from '@/lib/v17-data';
 
 // Metadane jak na liście ze starego wyglądu (zachowane 1:1 — to ten sam adres).
-export const metadata = {
-  alternates: { canonical: '/zlecenia' },
-  title: 'Zlecenia dla Liderów zespołów — sprzedaż, operacje, projekty | Leaders of Teams',
-  description:
-    'Aktualne zlecenia B2B od polskich firm: kwota, termin i wymagany poziom w Drabince. Złóż ofertę, zrealizuj i zdobądź ocenę, która buduje Twój status Lidera. Bez prowizji.',
-};
+// Lista z filtrem to ta sama treść w innym układzie: canonical wskazuje listę, a `noindex` + `nofollow` na chipach
+// nie wpuszcza robotów w kombinacje filtrów (24.12: 303 z 432 żądań w 5 h szło w `?industryId=…&industryId=…`).
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}): Promise<Metadata> {
+  const zFiltrem = Object.keys(await searchParams).length > 0;
+  return {
+    alternates: { canonical: '/zlecenia' },
+    title: 'Zlecenia dla Liderów zespołów — sprzedaż, operacje, projekty | Leaders of Teams',
+    description:
+      'Aktualne zlecenia B2B od polskich firm: kwota, termin i wymagany poziom w Drabince. Złóż ofertę, zrealizuj i zdobądź ocenę, która buduje Twój status Lidera. Bez prowizji.',
+    ...(zFiltrem ? { robots: { index: false, follow: true } } : {}),
+  };
+}
 
 interface Zlecenie {
   id: string;
@@ -232,6 +243,7 @@ export default async function ZleceniaV17({
             <Link
               key={b.id}
               className="filtr"
+              rel="nofollow"
               href={href({ industryId: przelacz(b.id) })}
               aria-current={branzeWybrane.includes(b.id) ? 'true' : undefined}
             >

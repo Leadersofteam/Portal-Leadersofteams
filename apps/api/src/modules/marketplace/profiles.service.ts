@@ -127,6 +127,9 @@ export function createProfilesService(
           headline: input.headline,
           bio: input.bio,
           isVisible: input.isVisible,
+          ...(input.orderAlerts === undefined
+            ? {}
+            : { orderAlertsOptOutAt: input.orderAlerts ? null : new Date() }),
         },
       });
       return { id: profile.id };
@@ -152,8 +155,10 @@ export function createProfilesService(
       });
       if (!profile) throw new NotFoundError('Profil Lidera nie istnieje lub jest ukryty');
       const users = await identity.getPublicUsers([profile.userId]);
+      // Ustawienie prywatne — nie ma czego szukać w publicznej odpowiedzi.
+      const { orderAlertsOptOutAt: _ustawienie, ...publiczne } = profile;
       return {
-        ...profile,
+        ...publiczne,
         displayName: users.get(profile.userId)?.displayName ?? 'Lider',
         avatarFileId: users.get(profile.userId)?.avatarFileId ?? null,
       };

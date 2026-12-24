@@ -600,7 +600,9 @@ export function createListingsService({ prisma, identity, orders, files, redis }
       const inquiry = await prisma.inquiry.findUnique({
         where: { id: inquiryId },
         include: {
-          listing: { include: { packages: true } },
+          listing: {
+            include: { packages: true, leaderProfile: { select: { id: true, isVisible: true } } },
+          },
           messages: { orderBy: { createdAt: 'asc' }, take: 1 },
         },
       });
@@ -626,6 +628,10 @@ export function createListingsService({ prisma, identity, orders, files, redis }
         budgetMin,
         budgetMax,
         minLevel: 0,
+        // Firma rozmawiała z KONKRETNYM Liderem — bez tego zlecenie z jego usługi publikowało się bez jego wiedzy.
+        inviteLeaderProfileIds: inquiry.listing.leaderProfile.isVisible
+          ? [inquiry.listing.leaderProfile.id]
+          : [],
       });
 
       await prisma.inquiry.update({

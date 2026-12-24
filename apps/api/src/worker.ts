@@ -85,6 +85,7 @@ const notifications = createNotificationsService({
   // Maile natychmiastowe (PL1) — ten sam transport, odbiorcy i token wypisu
   // co digest. Bez SMTP `mail.enabled === false` i serwis nic nie wysyła.
   mailer: { mail, getRecipients: identity.getDigestRecipients, appBaseUrl: config.APP_BASE_URL },
+  marketplace: orders,
 });
 
 // Rejestr subskrypcji: WIELU konsumentów na jeden typ zdarzenia (np.

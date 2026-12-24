@@ -20,6 +20,8 @@ export const FRESH_ACCOUNT_LIMITS = {
   group_post: { action: 'group_post', limit: 10, windowSeconds: 86_400 },
   qa_thread: { action: 'qa_thread', limit: 10, windowSeconds: 86_400 },
   qa_answer: { action: 'qa_answer', limit: 30, windowSeconds: 86_400 },
+  // Zaproszenie Lidera do zlecenia: mail idzie od razu, więc świeże konto nie może rozsyłać ich hurtem.
+  order_invite: { action: 'order_invite', limit: 10, windowSeconds: 86_400 },
   listing_publish: { action: 'listing_publish', limit: 5, windowSeconds: 86_400 },
   inquiry_create: { action: 'inquiry_create', limit: 10, windowSeconds: 86_400 },
   social_post: { action: 'social_post', limit: 20, windowSeconds: 86_400 },

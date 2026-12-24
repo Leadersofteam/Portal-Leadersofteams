@@ -3,6 +3,7 @@ import type { Prisma } from '@prisma/client';
 import type { PrismaClient } from '../../shared/db';
 import type { MailService } from '../../shared/mail';
 import type { IdentityService } from '../identity/index';
+import type { OrdersService } from '../marketplace/index';
 
 // Sygnał realtime (ADR-007 dec. 3): worker po zapisie powiadomienia budzi socket
 // użytkownika przez Redis pub/sub. Best-effort — utrata sygnału nieszkodliwa,
@@ -29,6 +30,9 @@ export interface NotificationsServiceDeps {
   identity: Pick<IdentityService, 'getCompanyMemberUserIds'>;
   signal?: NotificationSignal;
   mailer?: NotificationMailer;
+  // Kto ma się dowiedzieć o nowym zleceniu — liczy marketplace, bo zna branże i progi (ADR-002).
+  // Opcjonalne: proces api buduje ten serwis tylko do odczytu, zdarzenia konsumuje worker.
+  marketplace?: Pick<OrdersService, 'getOrderAudience'>;
 }
 
 interface NotificationEntry {
@@ -54,6 +58,22 @@ interface OfferSubmittedPayload {
   orderId: string;
   orderTitle?: string;
   leaderUserId: string;
+  companyId: string;
+}
+interface OrderPublishedPayload {
+  orderId: string;
+}
+interface LeaderInvitedPayload {
+  invitationId: string;
+  orderId: string;
+  orderTitle: string;
+  companyId: string;
+  leaderUserId: string;
+}
+interface InvitationDeclinedPayload {
+  invitationId: string;
+  orderId: string;
+  orderTitle: string;
   companyId: string;
 }
 interface OfferAcceptedPayload {
@@ -165,6 +185,7 @@ export function createNotificationsService({
   identity,
   signal,
   mailer,
+  marketplace,
 }: NotificationsServiceDeps) {
   // Idempotentna dostawa (at-least-once): unikat (userId, dedupeKey) + skipDuplicates.
   // Redelivery tego samego zdarzenia nie tworzy drugiego powiadomienia.
@@ -225,6 +246,59 @@ export function createNotificationsService({
 
   return {
     // --- konsumenci zdarzeń (idempotentni) ----------------------------------
+    // Nowe zlecenie w branży Lidera (24.12). BEZ maila natychmiastowego: nikt imiennie nie czeka na tego Lidera, więc
+    // tytuły idą w dziennym zbiorczym (ADR-010 — informujemy, nie ciągniemy).
+    async onOrderPublished(p: OrderPublishedPayload) {
+      const audience = await marketplace?.getOrderAudience(p.orderId);
+      if (!audience) return 0;
+      return deliver(
+        audience.userIds.map((userId) => ({
+          userId,
+          type: 'order_matching',
+          dedupeKey: `order_matching:${p.orderId}`,
+          payload: {
+            orderId: p.orderId,
+            orderTitle: audience.orderTitle,
+            industryName: audience.industryName,
+          },
+        })),
+      );
+    },
+
+    // Zaproszenie imienne: konkretna Firma czeka na konkretnego Lidera — mail od razu.
+    async onLeaderInvited(p: LeaderInvitedPayload) {
+      return deliver(
+        [
+          {
+            userId: p.leaderUserId,
+            type: 'leader_invited',
+            dedupeKey: `leader_invited:${p.invitationId}`,
+            payload: { orderId: p.orderId, orderTitle: p.orderTitle, invitationId: p.invitationId },
+          },
+        ],
+        {
+          subject: `Zaproszenie do zlecenia${quoted(p.orderTitle)}`,
+          lines: [
+            `Firma zaprasza Cię do zlecenia${quoted(p.orderTitle)} w portalu Leaders of Teams.`,
+            'Możesz złożyć ofertę albo odpowiedzieć „Nie tym razem” — wtedy firma nie będzie czekać.',
+          ],
+          path: `/zlecenia/${p.orderId}`,
+        },
+      );
+    },
+
+    async onInvitationDeclined(p: InvitationDeclinedPayload) {
+      const recipients = await identity.getCompanyMemberUserIds(p.companyId);
+      return deliver(
+        recipients.map((userId) => ({
+          userId,
+          type: 'invitation_declined',
+          dedupeKey: `invitation_declined:${p.invitationId}`,
+          payload: { orderId: p.orderId, orderTitle: p.orderTitle },
+        })),
+      );
+    },
+
     async onOfferSubmitted(p: OfferSubmittedPayload) {
       const recipients = await identity.getCompanyMemberUserIds(p.companyId);
       return deliver(
@@ -576,22 +650,47 @@ export function createNotificationsService({
       appBaseUrl: string,
     ): Promise<number> {
       if (!mail.enabled) return 0;
+      // Mail tylko wtedy, gdy od wczoraj coś doszło. Do 24.12 jedno nieprzeczytane powiadomienie wysyłało ten sam mail
+      // codziennie bez końca — ponaglanie, którego zakazuje ADR-010. 26 h zamiast 24: zapas na poślizg godziny wysyłki.
+      const od = new Date(Date.now() - 26 * 3_600_000);
+      const swieze = await prisma.notification.findMany({
+        where: { readAt: null, createdAt: { gte: od } },
+        select: { userId: true, type: true, payload: true },
+        orderBy: { createdAt: 'desc' },
+      });
+      if (swieze.length === 0) return 0;
       const groups = await prisma.notification.groupBy({
         by: ['userId'],
-        where: { readAt: null },
+        where: { readAt: null, userId: { in: [...new Set(swieze.map((n) => n.userId))] } },
         _count: { _all: true },
       });
-      if (groups.length === 0) return 0;
+      const zlecenia = new Map<string, string[]>();
+      for (const n of swieze) {
+        const tytul = (n.payload as { orderTitle?: unknown } | null)?.orderTitle;
+        if (n.type !== 'order_matching' || typeof tytul !== 'string') continue;
+        zlecenia.set(n.userId, [...(zlecenia.get(n.userId) ?? []), tytul]);
+      }
       const recipients = await getRecipients(groups.map((g) => g.userId));
       let sent = 0;
       for (const g of groups) {
         const recipient = recipients.get(g.userId);
         if (!recipient) continue;
+        const tytuly = zlecenia.get(g.userId) ?? [];
         await mail.send({
           to: recipient.email,
-          subject: 'Twoje powiadomienia — Leaders of Teams',
+          subject: tytuly.length
+            ? 'Nowe zlecenia w Twojej branży — Leaders of Teams'
+            : 'Twoje powiadomienia — Leaders of Teams',
           text: [
-            `Masz ${g._count._all} nieprzeczytanych powiadomień w portalu Leaders of Teams.`,
+            ...(tytuly.length
+              ? [
+                  'Nowe zlecenia w Twojej branży:',
+                  ...tytuly.slice(0, 5).map((t) => `• ${t}`),
+                  ...(tytuly.length > 5 ? [`…i jeszcze ${tytuly.length - 5}`] : []),
+                  '',
+                ]
+              : []),
+            `Nieprzeczytane powiadomienia w portalu Leaders of Teams: ${g._count._all}.`,
             '',
             `Zobacz: ${appBaseUrl}/powiadomienia`,
             '',

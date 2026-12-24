@@ -17,7 +17,7 @@ const setAvatarSchema = z.object({ fileId: z.string().min(1).nullable() });
 // Lista rodzajów MUSI iść w parze z enumem FileKind w schemacie i z
 // `fileKindSchema` w kontraktach — rozjazd objawia się 400 przy uploadzie,
 // mimo poprawnie zmigrowanej bazy.
-const KINDS: ReadonlySet<string> = new Set(['AVATAR', 'PORTFOLIO', 'LISTING', 'SOCIAL']);
+const KINDS: ReadonlySet<string> = new Set(['AVATAR', 'PORTFOLIO', 'LISTING', 'SOCIAL', 'ORDER']);
 
 export function filesRoutes({ files, auth, identity }: FilesRoutesDeps) {
   return async function plugin(app: FastifyInstance) {

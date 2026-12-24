@@ -2,6 +2,7 @@ import {
   createLeaderProfileInputSchema,
   createOfferInputSchema,
   createOrderInputSchema,
+  inviteLeaderInputSchema,
   leaderFiltersSchema,
   offerMessageInputSchema,
   orderFiltersSchema,
@@ -233,6 +234,55 @@ export function marketplaceRoutes({
       const user = await auth.requireUser(request);
       const { id } = request.params as { id: string };
       return reply.send(await orders.publish(user.id, id));
+    });
+
+    // --- zaproszenia Liderów (24.12) — strona Firmy ------------------------------
+    app.get('/orders/:id/invitations', async (request, reply) => {
+      const user = await auth.requireUser(request);
+      const { id } = request.params as { id: string };
+      const invitations = await orders.listOrderInvitations(user.id, id);
+      const levels = await ladder.getLevels(invitations.map((i) => i.leader.userId));
+      return reply.send({
+        invitations: invitations.map(({ leader: { userId, ...leader }, ...i }) => ({
+          ...i,
+          leader: { ...leader, level: levels.get(userId) ?? 0 },
+        })),
+      });
+    });
+
+    app.get('/orders/:id/matching-leaders', async (request, reply) => {
+      const user = await auth.requireUser(request);
+      const { id } = request.params as { id: string };
+      const { total, leaders } = await orders.listMatchingLeaders(user.id, id);
+      const stats = await reviews.getLeaderReviewStatsMany(leaders.map((l) => l.userId));
+      return reply.send({
+        total,
+        leaders: leaders.map(({ userId, ...l }) => ({
+          ...l,
+          averageRating: stats.get(userId)?.averageRating ?? null,
+          reviewCount: stats.get(userId)?.reviewCount ?? 0,
+          completedOrders: stats.get(userId)?.completedOrders ?? 0,
+        })),
+      });
+    });
+
+    app.post('/orders/:id/invitations', async (request, reply) => {
+      const user = await auth.requireUser(request);
+      const { id } = request.params as { id: string };
+      const { leaderProfileId } = parseBody(inviteLeaderInputSchema, request.body);
+      return reply.code(201).send(await orders.inviteLeader(user.id, id, leaderProfileId));
+    });
+
+    // --- zaproszenia — strona Lidera. `/me/order-invitations`, bo `/me/invitations` to „Zaproś Lidera” do Portalu.
+    app.get('/me/order-invitations', async (request, reply) => {
+      const user = await auth.requireUser(request);
+      return reply.send({ invitations: await orders.listMyInvitations(user.id) });
+    });
+
+    app.post('/order-invitations/:id/decline', async (request, reply) => {
+      const user = await auth.requireUser(request);
+      const { id } = request.params as { id: string };
+      return reply.send(await orders.declineInvitation(user.id, id));
     });
 
     app.post('/orders/:id/cancel', async (request, reply) => {

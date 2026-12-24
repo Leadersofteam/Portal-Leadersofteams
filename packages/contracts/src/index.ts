@@ -156,7 +156,14 @@ export const createLeaderProfileInputSchema = z.object({
 });
 export type CreateLeaderProfileInput = z.infer<typeof createLeaderProfileInputSchema>;
 
-export const updateLeaderProfileInputSchema = createLeaderProfileInputSchema.partial();
+// ⚠️ `.partial()` NIE zdejmuje `.default()`: zod 4 wstawia wartość domyślną także przy braku pola. Do 24.12 PATCH bez
+// `isVisible` odsłaniał ukryty profil, zmiana tytułu zlecenia zerowała wymagany poziom, a edycja usługi bez tagów kasowała
+// tagi i zdjęcia. Pole z domyślną w schemacie tworzenia trzeba w schemacie edycji podać jeszcze raz, bez domyślnej.
+export const updateLeaderProfileInputSchema = createLeaderProfileInputSchema.partial().extend({
+  isVisible: z.boolean().optional(),
+  // Powiadomienia o nowych zleceniach z mojej branży.
+  orderAlerts: z.boolean().optional(),
+});
 export type UpdateLeaderProfileInput = z.infer<typeof updateLeaderProfileInputSchema>;
 
 export const portfolioItemInputSchema = z.object({
@@ -172,7 +179,7 @@ export type PortfolioItemInput = z.infer<typeof portfolioItemInputSchema>;
 // Files — upload obrazów (awatary, portfolio, galerie usług)
 // ---------------------------------------------------------------------------
 
-export const fileKindSchema = z.enum(['AVATAR', 'PORTFOLIO', 'LISTING', 'SOCIAL']);
+export const fileKindSchema = z.enum(['AVATAR', 'PORTFOLIO', 'LISTING', 'SOCIAL', 'ORDER']);
 export type FileKind = z.infer<typeof fileKindSchema>;
 
 export const uploadedFileSchema = z.object({
@@ -229,7 +236,14 @@ const listingCoreShape = {
 export const createListingInputSchema = z.object(listingCoreShape);
 export type CreateListingInput = z.infer<typeof createListingInputSchema>;
 
-export const updateListingInputSchema = z.object(listingCoreShape).partial();
+export const updateListingInputSchema = z
+  .object(listingCoreShape)
+  .partial()
+  .extend({
+    // Bez wartości domyślnych — patrz ostrzeżenie przy updateLeaderProfileInputSchema.
+    tags: z.array(z.string().trim().min(2).max(30)).max(5).optional(),
+    imageFileIds: z.array(z.string()).max(6).optional(),
+  });
 export type UpdateListingInput = z.infer<typeof updateListingInputSchema>;
 
 // Sortowanie tylko po polach SQL-owalnych z kursorem (rating liczy się per
@@ -286,6 +300,12 @@ export type OrderStatus = z.infer<typeof orderStatusSchema>;
 export const offerStatusSchema = z.enum(['SUBMITTED', 'WITHDRAWN', 'ACCEPTED', 'REJECTED']);
 export type OfferStatus = z.infer<typeof offerStatusSchema>;
 
+export const orderWorkModeSchema = z.enum(['REMOTE', 'ONSITE', 'HYBRID']);
+export type OrderWorkMode = z.infer<typeof orderWorkModeSchema>;
+
+export const MAX_ORDER_ATTACHMENTS = 5;
+export const MAX_ORDER_INVITATIONS = 5;
+
 const orderCoreShape = {
   title: z.string().trim().min(5, 'Tytuł: min. 5 znaków').max(140),
   description: z.string().trim().min(20, 'Opis: min. 20 znaków').max(10000),
@@ -295,10 +315,33 @@ const orderCoreShape = {
   // Mechanizm „małe zlecenia na start" (brief 3.2): widoczność/ofertowanie
   // od zadanego poziomu Drabinki.
   minLevel: z.number().int().min(0).max(7).default(0),
+  // Do wyceny (24.12). `null` czyści pole przy edycji szkicu; brak pola = bez zmian.
+  workMode: orderWorkModeSchema.nullish(),
+  // Puste pole z formularza zamienia na brak serwis (`transform` tutaj uczyniłby klucz wymaganym w typie).
+  city: z.string().trim().max(80, 'Miejscowość: do 80 znaków').nullish(),
+  // Sam dzień (YYYY-MM-DD): godzina byłaby fałszywą precyzją i źródłem błędów stref czasowych.
+  deadline: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, 'Termin: podaj datę')
+    // Porównanie w obie strony: `new Date('2030-02-31')` nie jest błędem, tylko 3 marca.
+    .refine((v) => {
+      const d = new Date(`${v}T00:00:00Z`);
+      return !Number.isNaN(d.getTime()) && d.toISOString().startsWith(v);
+    }, 'Termin: nie ma takiej daty')
+    .nullish(),
+  attachmentFileIds: z
+    .array(idSchema)
+    .max(MAX_ORDER_ATTACHMENTS, `Najwyżej ${MAX_ORDER_ATTACHMENTS} zdjęć`)
+    .optional(),
 };
 
 export const createOrderInputSchema = z
-  .object({ companyId: idSchema, ...orderCoreShape })
+  .object({
+    companyId: idSchema,
+    ...orderCoreShape,
+    // „Zaproponuj zlecenie” z profilu Lidera: zaproszenie zapisane przy szkicu, wysłane przy publikacji.
+    inviteLeaderProfileIds: z.array(idSchema).max(MAX_ORDER_INVITATIONS).optional(),
+  })
   .refine((v) => v.budgetMax >= v.budgetMin, {
     message: 'Budżet maksymalny nie może być niższy niż minimalny',
     path: ['budgetMax'],
@@ -308,6 +351,8 @@ export type CreateOrderInput = z.infer<typeof createOrderInputSchema>;
 export const updateOrderInputSchema = z
   .object(orderCoreShape)
   .partial()
+  // Bez wartości domyślnej — patrz ostrzeżenie przy updateLeaderProfileInputSchema.
+  .extend({ minLevel: z.number().int().min(0).max(7).optional() })
   .refine(
     (v) => v.budgetMin === undefined || v.budgetMax === undefined || v.budgetMax >= v.budgetMin,
     {
@@ -327,6 +372,9 @@ export const orderFiltersSchema = z.object({
   minLevelFrom: z.coerce.number().int().min(1).max(7).optional(),
   budgetMin: z.coerce.number().int().min(0).optional(),
   budgetMax: z.coerce.number().int().min(0).optional(),
+  // „Zdalnie” obejmuje też zlecenia mieszane i odwrotnie — patrz orders.service (filtr trybu).
+  workMode: z.enum(['REMOTE', 'ONSITE']).optional(),
+  city: z.string().trim().min(2).max(80).optional(),
   q: z.string().trim().min(2).max(200).optional(),
   cursor: z.string().optional(),
   limit: z.coerce.number().int().min(1).max(50).default(20),
@@ -343,6 +391,9 @@ export const leaderFiltersSchema = z.object({
   limit: z.coerce.number().int().min(1).max(50).default(20),
 });
 export type LeaderFilters = z.infer<typeof leaderFiltersSchema>;
+
+export const inviteLeaderInputSchema = z.object({ leaderProfileId: idSchema });
+export type InviteLeaderInput = z.infer<typeof inviteLeaderInputSchema>;
 
 export const createOfferInputSchema = z.object({
   message: z.string().trim().min(20, 'Wiadomość: min. 20 znaków').max(5000),
