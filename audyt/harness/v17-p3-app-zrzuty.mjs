@@ -96,6 +96,11 @@ WIDOKI.push(
     },
   ],
   ['panel-profil-nowy', '/panel/profil', 'nowy'],
+  ['powiadomienia', '/powiadomienia', 'ola'],
+  ['powiadomienia-pusty', '/powiadomienia', 'pusty'],
+  ['weryfikacja-zly-token', '/weryfikacja?token=nieistniejacy-token-0123456789', 'ola'],
+  ['weryfikacja-zly-token-gosc', '/weryfikacja?token=nieistniejacy-token-0123456789', null],
+  ['weryfikacja-brak-tokenu', '/weryfikacja', 'ola'],
   [
     'panel-profil-bledy',
     '/panel/profil',
@@ -117,6 +122,8 @@ const PARY = new Set([
   'panel-ulubione',
   'panel-punkty',
   'panel-zapros',
+  'powiadomienia',
+  'weryfikacja-zly-token',
 ]);
 const b = await chromium.launch({ executablePath: `${cache}/${dir}/chrome-linux64/chrome` });
 const sesje = {};
