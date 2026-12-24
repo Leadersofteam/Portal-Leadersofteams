@@ -1,5 +1,5 @@
-// Treść hubów branżowych (PL4). Programmatic SEO bez generatora: dziesięć
-// branż × trzy wejścia (usługi / zlecenia / Liderzy) = trzydzieści akapitów
+// Treść hubów branżowych (PL4). Programmatic SEO bez generatora: jedenaście
+// branż × trzy wejścia (usługi / zlecenia / Liderzy) = trzydzieści trzy akapity
 // napisanych ręcznie, każdy mówi coś INNEGO o tej branży w tym kontekście.
 // Zasada z planu: „każda strona wnosi odrębną wartość, nie podmianę zmiennej”.
 // Slugi = `industries.slug` z bazy (seed); brak wpisu → hub używa tekstu
@@ -14,6 +14,14 @@ export interface IndustryCopy {
 }
 
 export const INDUSTRY_COPY: Record<string, IndustryCopy> = {
+  'budownictwo-instalacje': {
+    uslugi:
+      'Instalacje sanitarne, grzewcze i elektryczne, klimatyzacja, wykończenia, prowadzenie ekip na budowie. Usługa podaje zakres i cenę, a przy Liderze widzisz oceny firm, u których skończył robotę.',
+    zlecenia:
+      'Dobre zlecenie budowlane podaje miejscowość, metry albo punkty, stan na dziś i kto kupuje materiał. Dodaj zdjęcia — Lider wyceni po nich dojazd i pracę bez wizyty na próbę.',
+    liderzy:
+      'Lider ekipy odpowiada za ludzi, termin i odbiór. Poziom w Drabince rośnie dopiero po ocenie zakończonej pracy, więc wysoki szczebel oznacza roboty oddane, a nie obiecane.',
+  },
   'ai-automatyzacja': {
     uslugi:
       'Automatyzacje procesów, agenci AI, integracje między narzędziami. Tu kupujesz zakres, nie obietnicę: usługa ma pakiet, cenę i Lidera z poziomem zdobytym wdrożeniami, które ktoś ocenił.',

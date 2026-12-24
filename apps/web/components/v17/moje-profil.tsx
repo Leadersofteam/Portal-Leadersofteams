@@ -102,6 +102,7 @@ export function ProfilFormularz({
           headline,
           bio: f.get('bio') || undefined,
           isVisible: f.get('widoczny') === 'on',
+          ...(profil ? { orderAlerts: f.get('zlecenia') === 'on' } : {}),
         }),
       });
       router.refresh();
@@ -252,6 +253,22 @@ export function ProfilFormularz({
             />
             Profil widoczny publicznie
           </label>
+          {profil ? (
+            <label
+              className="pom"
+              style={{ display: 'flex', gap: 10, alignItems: 'center', minHeight: 44 }}
+            >
+              <input
+                type="checkbox"
+                name="zlecenia"
+                data-cel-ok
+                style={{ accentColor: 'var(--primary-500)', width: 20, height: 20 }}
+                defaultChecked={!profil.orderAlertsOptOutAt}
+              />
+              Powiadamiaj mnie o nowych zleceniach w mojej branży. Imienne zaproszenia przychodzą
+              zawsze.
+            </label>
+          ) : null}
         </div>
         <div className="mj-pasek">
           <span className="sp" />

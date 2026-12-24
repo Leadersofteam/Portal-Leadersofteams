@@ -39,7 +39,7 @@ test('gość: opis potrzeby → konto i firma → szkic wraca → publikacja', a
   // V17: zalogowana firma ma dwa kroki (potrzeba → budżet i poziom); budżet z kroku gościa wraca w szkicu.
   // Adres sprawdzamy BEZ „nowe” — wzorzec [a-z0-9]+ łapał też /zlecenia/nowe i zielenił niezapisany szkic.
   await expect(async () => {
-    const dalej = page.getByRole('button', { name: 'Dalej: budżet i poziom' });
+    const dalej = page.getByRole('button', { name: 'Dalej: budżet i warunki' });
     if (await dalej.isVisible().catch(() => false))
       await dalej.click({ timeout: 1_500 }).catch(() => {});
     await page

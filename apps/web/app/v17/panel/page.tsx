@@ -57,6 +57,27 @@ function zPowiadomienia(n: Powiadomienie): Omit<Dzialanie, 'href' | 'czas' | 'no
         opis: `${w('orderTitle') || 'Zlecenie'} — ustalcie szczegóły w rozmowie`,
         cta: 'Otwórz rozmowę',
       };
+    case 'leader_invited':
+      return {
+        ikona: 'envelope-simple',
+        tytul: `Firma zaprasza Cię do zlecenia${t('orderTitle')}`,
+        opis: 'Złóż ofertę albo odpowiedz „nie tym razem”',
+        cta: 'Zobacz zlecenie',
+      };
+    case 'order_matching':
+      return {
+        ikona: 'clipboard-text',
+        tytul: `Nowe zlecenie${t('orderTitle')}`,
+        opis: `Branża ${w('industryName') || 'z Twojego profilu'} — możesz złożyć ofertę`,
+        cta: 'Zobacz zlecenie',
+      };
+    case 'invitation_declined':
+      return {
+        ikona: 'user-plus',
+        tytul: `Lider odpowiedział „nie tym razem”${w('orderTitle') ? `: „${w('orderTitle')}”` : ''}`,
+        opis: 'Możesz zaprosić kogoś innego',
+        cta: 'Zaproś innego',
+      };
     case 'offer_message':
       return {
         ikona: 'chat-teardrop-text',
@@ -207,8 +228,22 @@ export default async function PanelV17() {
         });
     }
   }
+  // Zlecenia z branży potrafią przyjść w kilku naraz: jeden wiersz, żeby nie zepchnęły rozmów, na które ktoś czeka.
+  const zBranzy = powiad.notifications.filter((n) => !n.readAt && n.type === 'order_matching');
+  if (zBranzy.length > 1)
+    dodaj({
+      ikona: 'clipboard-text',
+      tytul: `${zBranzy.length} ${plural(zBranzy.length, 'nowe zlecenie', 'nowe zlecenia', 'nowych zleceń')} w Twojej branży`,
+      opis: 'Możesz złożyć do nich ofertę',
+      cta: 'Zobacz zlecenia',
+      href: profil.profile?.industry
+        ? `/zlecenia?industryId=${profil.profile.industry.id}`
+        : '/zlecenia',
+      czas: kiedy(zBranzy[0]!.createdAt),
+      nowe: true,
+    });
   for (const n of powiad.notifications) {
-    if (n.readAt) continue;
+    if (n.readAt || (n.type === 'order_matching' && zBranzy.length > 1)) continue;
     const d = zPowiadomienia(n);
     if (d)
       dodaj({
@@ -216,7 +251,7 @@ export default async function PanelV17() {
         href: notificationHref(n.type, n.payload),
         czas: kiedy(n.createdAt),
         nowe: true,
-        pilne: n.type === 'offer_accepted' || n.type === 'order_delivered',
+        pilne: ['offer_accepted', 'order_delivered', 'leader_invited'].includes(n.type),
       });
   }
   for (const o of orders.filter((x) => x.status === 'DRAFT'))

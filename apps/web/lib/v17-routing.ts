@@ -22,6 +22,7 @@ export const V17_ROUTES = [
 /** Reszta Rynku: formularze, branże, wątki, porównanie, firma. */
 export const V17_RYNEK_ROUTES = [
   /^\/zlecenia\/nowe$/,
+  /^\/zlecenia\/[^/]+\/edytuj$/,
   /^\/zlecenia\/branza\/[^/]+$/,
   /^\/uslugi\/nowa$/,
   /^\/uslugi\/branza\/[^/]+$/,

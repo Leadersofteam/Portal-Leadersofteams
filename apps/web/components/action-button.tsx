@@ -34,9 +34,14 @@ export function ActionButton({
   label,
   variant = 'primary',
   className,
+  body,
+  ariaLabel,
 }: {
   path: string;
   label: string;
+  body?: unknown;
+  /** Gdy ten sam napis stoi w wielu wierszach („Zaproś”), czytnik ekranu musi usłyszeć kogo. */
+  ariaLabel?: string;
   variant?: 'primary' | 'secondary';
   /** Klasy przycisku z innego języka wizualnego (V17: „vbtn …”) — zastępują `btn`. */
   className?: string;
@@ -46,8 +51,17 @@ export function ActionButton({
     <span>
       <button
         className={className ?? (variant === 'primary' ? 'btn' : 'btn secondary')}
+        type="button"
         disabled={pending}
-        onClick={() => void run(() => apiFetch(path, { method: 'POST' }))}
+        aria-label={ariaLabel}
+        onClick={() =>
+          void run(() =>
+            apiFetch(path, {
+              method: 'POST',
+              ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+            }),
+          )
+        }
       >
         {pending ? '…' : label}
       </button>

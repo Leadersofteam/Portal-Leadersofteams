@@ -18,7 +18,11 @@ export function FiltrAuto({
       method="get"
       className={className}
       aria-label={label}
-      onChange={(e) => e.currentTarget.requestSubmit()}
+      onChange={(e) => {
+        // Pole tekstowe (miejscowość) woła onChange przy każdej literze — wysyła je dopiero Enter albo przycisk obok.
+        if (e.target instanceof HTMLInputElement && e.target.type === 'text') return;
+        e.currentTarget.requestSubmit();
+      }}
     >
       {children}
       <noscript>

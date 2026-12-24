@@ -4,10 +4,10 @@
 // żeby stary szkic nie wypełniał nowego formularza po cichu.
 export const DRAFT_KEY = 'lot_szkic_zlecenia_v1';
 
-// Wejście z profilu Lidera bez usług (fala 2): „Zaproponuj zlecenie" niesie
-// Lidera, żeby formularz podpowiedział jego branżę i powiedział wprost, co się
-// stanie. Portal nie ma wiadomości prywatnych (ADR-010), więc nie obiecujemy
-// „wysyłki do Lidera" — zlecenie trafia do katalogu jego branży.
+// Wejście z profilu Lidera: „Zaproponuj zlecenie" niesie Lidera, a po publikacji
+// zlecenia Lider dostaje imienne zaproszenie (do 24.12 formularz tylko o nim
+// wspominał). Lider jedzie też w szkicu gościa — inaczej ginął po drodze przez
+// rejestrację i firma wracała do pustego „dla wszystkich".
 export interface ForLeader {
   id: string;
   name: string;

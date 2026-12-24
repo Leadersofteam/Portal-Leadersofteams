@@ -75,7 +75,11 @@ export function orderJsonLd(o: {
   budgetMax: number;
   companyName: string;
   publishedAt: string | null;
+  workMode?: string | null;
+  city?: string | null;
+  deadlineAt?: string | null;
 }): Json {
+  const polska = { '@type': 'Country', name: 'Polska' };
   return {
     '@context': 'https://schema.org',
     '@type': 'JobPosting',
@@ -86,6 +90,20 @@ export function orderJsonLd(o: {
     employmentType: 'CONTRACTOR',
     hiringOrganization: { '@type': 'Organization', name: o.companyName },
     url: `${SITE_URL}/zlecenia/${o.id}`,
+    // Wyszukiwarka pokazuje ogłoszenie ludziom z okolicy tylko wtedy, gdy zna miejsce albo wie, że praca jest zdalna.
+    ...(o.workMode === 'REMOTE'
+      ? { jobLocationType: 'TELECOMMUTE', applicantLocationRequirements: polska }
+      : {}),
+    ...(o.city
+      ? {
+          jobLocation: {
+            '@type': 'Place',
+            address: { '@type': 'PostalAddress', addressLocality: o.city, addressCountry: 'PL' },
+          },
+        }
+      : {}),
+    // Po dniu, na który praca ma być gotowa, ogłoszenie na pewno jest nieaktualne.
+    ...(o.deadlineAt ? { validThrough: o.deadlineAt } : {}),
     baseSalary: {
       '@type': 'MonetaryAmount',
       currency: 'PLN',

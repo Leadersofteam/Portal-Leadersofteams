@@ -73,6 +73,7 @@ test.describe('flaga wyglądu V17', () => {
 
   const OPTIN = [
     '/zlecenia/nowe',
+    '/zlecenia/abc/edytuj',
     '/zlecenia/branza/hvac',
     '/uslugi/nowa',
     '/uslugi/branza/hvac',

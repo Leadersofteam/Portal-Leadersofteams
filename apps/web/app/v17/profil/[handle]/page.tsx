@@ -186,7 +186,12 @@ async function ProfilTresc({
         </Link>
       ) : (
         <>
-          <Link className="vbtn glowny" href="/zlecenia/nowe">
+          {/* Z `?lider=` zlecenie po publikacji trafia do tej osoby jako imienne zaproszenie. Bez niego przycisk na profilu
+              prowadził do pustego formularza i Lider nigdy się nie dowiadywał, że ktoś go wybrał. */}
+          <Link
+            className="vbtn glowny"
+            href={lid ? `/zlecenia/nowe?lider=${lid}` : '/zlecenia/nowe'}
+          >
             <Ico n="clipboard-text" />
             Zaproponuj zlecenie
           </Link>

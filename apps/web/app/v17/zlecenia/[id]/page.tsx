@@ -7,6 +7,7 @@ import { ActionButton, OfferForm, ResendVerificationButton } from '@/app/zleceni
 import { ReviewForm } from '@/app/zlecenia/[id]/review-form';
 import { JsonLd } from '@/components/json-ld';
 import { Ico } from '@/components/v17/ico';
+import { Info } from '@/components/v17/formy';
 import { Komunikat } from '@/components/v17/karty';
 import { FiltrAuto } from '@/components/v17/filtr-auto';
 import { OfertyPorownanie } from '@/components/v17/oferty-porownanie';
@@ -14,10 +15,14 @@ import type { OfertaWiersz } from '@/components/v17/oferty-porownanie';
 import { Rama, Stopka } from '@/components/v17/rama';
 import { Wstecz } from '@/components/v17/rynek';
 import { Udostepnij } from '@/components/v17/udostepnij';
+import { ZaprosLiderow } from '@/components/v17/zaproszenia';
+import type { PasujacyLider, Zaproszenie } from '@/components/v17/zaproszenia';
 import { Aw } from '@/components/v17/znaki';
 import { ReportButton } from '@/components/report-button';
+import { fileVariantUrl } from '@lot/contracts';
+
 import { orderJsonLd } from '@/lib/jsonld';
-import { OFFER_STATUS_LABELS, ORDER_STATUS_LABELS } from '@/lib/labels';
+import { OFFER_STATUS_LABELS, ORDER_STATUS_LABELS, formatTermin, trybIMiejsce } from '@/lib/labels';
 import type { LevelRule } from '@/lib/levels';
 import { serverApi, serverApiStatus } from '@/lib/server-api';
 import { budget, dodaneGodz, levelsOrFallback, nf4, plural, temu } from '@/lib/v17';
@@ -50,11 +55,17 @@ interface OrderDetail {
     companyVerified?: boolean;
     companyOrdersCount?: number;
     offersCount?: number;
+    workMode?: string | null;
+    city?: string | null;
+    deadlineAt?: string | null;
+    attachments?: Array<{ fileId: string; width: number; height: number }>;
   };
   viewer: {
     isCompanyMember: boolean;
     isAwardedLeader: boolean;
     myOffer: { id: string; status: string } | null;
+    myInvitation?: { id: string; status: string } | null;
+    hasLeaderProfile?: boolean;
   };
 }
 
@@ -187,6 +198,20 @@ export default async function ZlecenieV17({
 
   const canOffer =
     isLoggedIn && !viewer.isCompanyMember && order.status === 'PUBLISHED' && !viewer.myOffer;
+  // Dwa warunki, które API i tak sprawdza — lepiej powiedzieć o nich, zanim ktoś napisze ofertę, niż po jej wysłaniu.
+  const brakProfilu = canOffer && viewer.hasLeaderProfile === false;
+  const zaNisko = canOffer && !brakProfilu && (ja?.level ?? 0) < order.minLevel;
+  const zaproszenie = canOffer ? viewer.myInvitation : null;
+
+  const mozeZapraszac = viewer.isCompanyMember && ['DRAFT', 'PUBLISHED'].includes(order.status);
+  const [zaproszeni, pasujacy] = mozeZapraszac
+    ? await Promise.all([
+        serverApi<{ invitations: Zaproszenie[] }>(`/orders/${id}/invitations`),
+        serverApi<{ total: number; leaders: PasujacyLider[] }>(`/orders/${id}/matching-leaders`),
+      ])
+    : [null, null];
+  const miejsce = trybIMiejsce(order.workMode, order.city);
+  const zdjecia = order.attachments ?? [];
   const reviewsData =
     order.status === 'CONFIRMED' ? await serverApi<ReviewsData>(`/orders/${id}/reviews`) : null;
   const isParticipant = viewer.isCompanyMember || viewer.isAwardedLeader;
@@ -224,7 +249,10 @@ export default async function ZlecenieV17({
               budgetMin: order.budgetMin,
               budgetMax: order.budgetMax,
               companyName: order.companyName,
-              publishedAt: null,
+              publishedAt: order.publishedAt,
+              workMode: order.workMode,
+              city: order.city,
+              deadlineAt: order.deadlineAt,
             })}
           />
         )}
@@ -269,6 +297,11 @@ export default async function ZlecenieV17({
                   </span>
                 </span>
               )}
+              {order.status === 'DRAFT' && (
+                <Link className="vbtn obrys" href={`/zlecenia/${order.id}/edytuj`}>
+                  Popraw szkic
+                </Link>
+              )}
               {order.status === 'DRAFT' && !publishLocked && (
                 <ActionButton
                   path={`/orders/${order.id}/publish`}
@@ -301,6 +334,35 @@ export default async function ZlecenieV17({
           ) : null}
         </div>
 
+        {zaproszenie?.status === 'PENDING' ? (
+          <div data-testid="zaproszenie">
+            <Info
+              ikona="envelope-simple"
+              akcje={
+                <>
+                  {brakProfilu || zaNisko ? null : (
+                    <a className="vbtn glowny" href="#oferta">
+                      Złóż ofertę
+                    </a>
+                  )}
+                  <ActionButton
+                    path={`/order-invitations/${zaproszenie.id}/decline`}
+                    label="Nie tym razem"
+                    className="vbtn obrys"
+                  />
+                </>
+              }
+            >
+              <b>{order.companyName} zaprasza Cię do tego zlecenia.</b> Przeczytaj opis i złóż
+              ofertę albo daj znać, że nie tym razem — firma nie będzie czekać.
+            </Info>
+          </div>
+        ) : zaproszenie?.status === 'DECLINED' ? (
+          <Info ikona="check">
+            Firma wie, że nie tym razem. Jeśli zmienisz zdanie, nadal możesz złożyć ofertę.
+          </Info>
+        ) : null}
+
         <div className="rn-2">
           <div className="rn-opis">
             {order.description.split(/\n{2,}/).map((p, i) => (
@@ -308,6 +370,21 @@ export default async function ZlecenieV17({
                 {p}
               </p>
             ))}
+            {zdjecia.length ? (
+              <div className="zdj zl-zdj" data-testid="zdjecia-zlecenia">
+                {zdjecia.map((z, i) => (
+                  <figure key={z.fileId}>
+                    <a href={fileVariantUrl(z.fileId, 'full')} target="_blank" rel="noreferrer">
+                      <img
+                        src={fileVariantUrl(z.fileId, 'thumb')}
+                        alt={`Zdjęcie ${i + 1} z ${zdjecia.length} do zlecenia`}
+                        loading="lazy"
+                      />
+                    </a>
+                  </figure>
+                ))}
+              </div>
+            ) : null}
           </div>
           <dl className="rn-dl">
             <div>
@@ -318,6 +395,18 @@ export default async function ZlecenieV17({
               <dt>Branża</dt>
               <dd>{order.industry.name}</dd>
             </div>
+            {miejsce ? (
+              <div>
+                <dt>Gdzie</dt>
+                <dd>{miejsce}</dd>
+              </div>
+            ) : null}
+            {order.deadlineAt ? (
+              <div>
+                <dt>Na kiedy</dt>
+                <dd>{formatTermin(order.deadlineAt)}</dd>
+              </div>
+            ) : null}
             <div>
               <dt>Poziom oferenta</dt>
               <dd>{wymog ? `od L${order.minLevel} · ${wymog.name}` : 'bez wymagań'}</dd>
@@ -438,7 +527,7 @@ export default async function ZlecenieV17({
               <Komunikat
                 ikona="hourglass-medium"
                 tytul="Pierwsze oferty jeszcze nie przyszły"
-                opis={`Zlecenie widzą Liderzy z branży ${order.industry.name}. Dostaniesz powiadomienie przy każdej ofercie.`}
+                opis={`Liderzy z branży ${order.industry.name} dostali powiadomienie o zleceniu. Odezwiemy się przy każdej ofercie. Możesz też zaprosić kogoś po imieniu — niżej.`}
               >
                 <Udostepnij
                   href={`/zlecenia/${order.id}`}
@@ -464,6 +553,17 @@ export default async function ZlecenieV17({
           </section>
         ) : null}
 
+        {mozeZapraszac && pasujacy ? (
+          <ZaprosLiderow
+            orderId={order.id}
+            szkic={order.status === 'DRAFT'}
+            zaproszenia={zaproszeni?.invitations ?? []}
+            pasujacy={pasujacy.leaders}
+            ile={pasujacy.total}
+            branza={order.industry.name}
+          />
+        ) : null}
+
         {viewer.myOffer ? (
           <p className="rn-akcje muted">
             Twoja oferta: <b>{OFFER_STATUS_LABELS[viewer.myOffer.status]}</b> ·{' '}
@@ -471,7 +571,34 @@ export default async function ZlecenieV17({
           </p>
         ) : null}
 
-        {canOffer ? <OfferForm orderId={order.id} /> : null}
+        {brakProfilu ? (
+          <div data-testid="oferta-profil">
+            <Info
+              ikona="identification-card"
+              akcje={
+                <Link className="vbtn glowny" href="/panel/profil">
+                  Utwórz profil Lidera
+                </Link>
+              }
+            >
+              <b>Oferty składa się z profilem Lidera.</b> Wystarczą branża i jedno zdanie o Tobie.
+              Potem wrócisz tu i złożysz ofertę.
+            </Info>
+          </div>
+        ) : zaNisko ? (
+          <Info ikona="lock-simple">
+            <b>
+              To zlecenie wymaga poziomu {order.minLevel}
+              {wymog ? ` · ${wymog.name}` : ''}.
+            </b>{' '}
+            Poziom rośnie po ocenach za zrealizowane zlecenia i za przyjęte odpowiedzi w Q&amp;A.{' '}
+            <Link href="/zlecenia?poziom=bez">Zobacz zlecenia bez wymagań</Link>.
+          </Info>
+        ) : canOffer ? (
+          <div id="oferta">
+            <OfferForm orderId={order.id} />
+          </div>
+        ) : null}
 
         {reviewsData && reviewsData.reviews.length > 0 ? (
           <section className="rn-sek">

@@ -15,6 +15,9 @@ const INDUSTRIES: Array<{ name: string; slug: string }> = [
   { name: 'HR i rekrutacja', slug: 'hr' },
   { name: 'Design i UX', slug: 'design-ux' },
   { name: 'Produkcja i logistyka', slug: 'produkcja-logistyka' },
+  // 24.12: lista była biurowa, a ekipy z Liderem na czele to w Polsce przede wszystkim budowa i instalacje.
+  // Firma szukająca hydraulika nie miała czego wybrać. Na produkcję wchodzi seedem przy wdrożeniu.
+  { name: 'Budownictwo i instalacje', slug: 'budownictwo-instalacje' },
 ];
 
 // Definicje poziomów trzymane w kodzie (modules/ladder/rules.ts) i lustrzanie

@@ -120,7 +120,7 @@ test('ścieżka krytyczna: rejestracja → zlecenie → oferta → cykl → ocen
     .getByLabel(/^Opis potrzeby/)
     .fill('Potrzebujemy zbudować prosty panel administracyjny w Next.js. Zakres do ustalenia.');
   // V17: zalogowana firma ma dwa kroki — potrzeba, potem budżet i poziom.
-  await companyPage.getByRole('button', { name: 'Dalej: budżet i poziom' }).click();
+  await companyPage.getByRole('button', { name: 'Dalej: budżet i warunki' }).click();
   await companyPage.getByLabel(/^Budżet od/).fill('4000');
   await companyPage.getByLabel(/^Budżet do/).fill('8000');
   await companyPage.getByRole('button', { name: 'Zapisz szkic zlecenia' }).click();

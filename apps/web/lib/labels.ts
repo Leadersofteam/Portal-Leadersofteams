@@ -16,6 +16,29 @@ export const OFFER_STATUS_LABELS: Record<string, string> = {
   REJECTED: 'Odrzucona',
 };
 
+export const WORK_MODE_LABELS: Record<string, string> = {
+  REMOTE: 'Zdalnie',
+  ONSITE: 'Na miejscu',
+  HYBRID: 'Częściowo na miejscu',
+};
+
+/** „Na miejscu · Kielce”, „Zdalnie” albo null, gdy firma nie podała trybu. */
+export function trybIMiejsce(mode?: string | null, city?: string | null): string | null {
+  const tryb = mode ? WORK_MODE_LABELS[mode] : null;
+  if (!tryb) return null;
+  return city ? `${tryb} · ${city}` : tryb;
+}
+
+/** Termin to DZIEŃ (API trzyma północ UTC) — strefa na sztywno, żeby data nie cofnęła się o dobę. */
+export function formatTermin(iso: string): string {
+  return new Date(iso).toLocaleDateString('pl-PL', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
+}
+
 export function formatBudget(min: number, max: number): string {
   const fmt = new Intl.NumberFormat('pl-PL');
   return min === max ? `${fmt.format(min)} zł` : `${fmt.format(min)}–${fmt.format(max)} zł`;
@@ -44,6 +67,12 @@ export function notificationMessage(type: string, payload: Record<string, unknow
   switch (type) {
     case 'offer_submitted':
       return 'Nowa oferta do Twojego zlecenia.';
+    case 'order_matching':
+      return `Nowe zlecenie w branży ${payload.industryName ?? 'Twojego profilu'}${payload.orderTitle ? `: „${payload.orderTitle}”` : ''}.`;
+    case 'leader_invited':
+      return `Firma zaprasza Cię do zlecenia${payload.orderTitle ? ` „${payload.orderTitle}”` : ''}.`;
+    case 'invitation_declined':
+      return `Zaproszony Lider nie podejmie się tym razem zlecenia${payload.orderTitle ? ` „${payload.orderTitle}”` : ''}.`;
     case 'inquiry_created':
       return `Nowe zapytanie o Twoją usługę${payload.listingTitle ? ` „${payload.listingTitle}"` : ''}.`;
     case 'inquiry_message':

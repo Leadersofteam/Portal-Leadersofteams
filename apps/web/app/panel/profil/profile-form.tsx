@@ -17,6 +17,7 @@ interface ProfileData {
   headline: string;
   bio: string | null;
   isVisible: boolean;
+  orderAlertsOptOutAt?: string | null;
   portfolioItems: Array<{
     id: string;
     title: string;
@@ -88,6 +89,7 @@ export function ProfileForm({
       headline: form.get('headline'),
       bio: form.get('bio') || undefined,
       isVisible: form.get('isVisible') === 'on',
+      ...(profile ? { orderAlerts: form.get('orderAlerts') === 'on' } : {}),
     };
     try {
       await apiFetch('/me/leader-profile', {
@@ -212,6 +214,18 @@ export function ProfileForm({
               Profil widoczny publicznie
             </label>
           </div>
+          {profile && (
+            <div className="field">
+              <label>
+                <input
+                  type="checkbox"
+                  name="orderAlerts"
+                  defaultChecked={!profile.orderAlertsOptOutAt}
+                />{' '}
+                Powiadamiaj mnie o nowych zleceniach w mojej branży
+              </label>
+            </div>
+          )}
           <button className="btn" type="submit" disabled={pending}>
             {pending ? 'Zapisywanie…' : profile ? 'Zapisz zmiany' : 'Utwórz profil'}
           </button>

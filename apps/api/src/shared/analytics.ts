@@ -98,6 +98,7 @@ const KNOWN_PATHS = new Set([
   '/zlecenia/branza/:id',
   '/zlecenia/nowe',
   '/zlecenia/:id',
+  '/zlecenia/:id/edytuj',
 ]);
 
 export const OTHER_PATH = '/inne';

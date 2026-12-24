@@ -8,6 +8,7 @@ import { Komunikat } from '@/components/v17/karty';
 import { Rama, Stopka } from '@/components/v17/rama';
 import { Naglowek, ofertyEtykieta } from '@/components/v17/rynek';
 import { Aw } from '@/components/v17/znaki';
+import { formatTermin, trybIMiejsce } from '@/lib/labels';
 import type { LevelRule } from '@/lib/levels';
 import { publicApi, serverApi } from '@/lib/server-api';
 import { budget, levelsOrFallback, nf, nf4, plural, temu } from '@/lib/v17';
@@ -42,6 +43,9 @@ interface Zlecenie {
   companyName: string;
   companyVerified?: boolean;
   offersCount?: number;
+  workMode?: string | null;
+  city?: string | null;
+  deadlineAt?: string | null;
 }
 interface Branza {
   id: string;
@@ -66,6 +70,13 @@ const POZIOM: Array<[string, string, Record<string, string>]> = [
   ['l4', 'Wymagany poziom L4 i wyżej', { minLevelFrom: '4' }],
 ];
 
+// „Częściowo na miejscu” pasuje do obu — API dokłada je samo.
+const TRYB: Array<[string, string, Record<string, string>]> = [
+  ['', 'Dowolnie', {}],
+  ['zdalnie', 'Zdalnie', { workMode: 'REMOTE' }],
+  ['miejsce', 'Na miejscu', { workMode: 'ONSITE' }],
+];
+
 const pierwszy = (v: string | string[] | undefined) => (typeof v === 'string' ? v : '');
 const lista = (v: string | string[] | undefined): string[] =>
   (Array.isArray(v) ? v : typeof v === 'string' ? [v] : [])
@@ -82,14 +93,20 @@ export default async function ZleceniaV17({
   const q = pierwszy(sp.q);
   const budzet = BUDZET.find(([k]) => k === pierwszy(sp.budzet)) ?? BUDZET[0]!;
   const poziom = POZIOM.find(([k]) => k === pierwszy(sp.poziom)) ?? null;
+  const tryb = TRYB.find(([k]) => k === pierwszy(sp.tryb)) ?? TRYB[0]!;
+  // Miejscowość ma sens tylko przy pracy na miejscu; bez tego warunku zostawałaby w adresie po zmianie trybu na „zdalnie”.
+  const miasto = tryb[0] === 'miejsce' ? pierwszy(sp.miasto).trim().slice(0, 80) : '';
   const pokaz = Math.min(Math.max(Number.parseInt(pierwszy(sp.pokaz), 10) || KROK, KROK), 48);
-  const maFiltry = Boolean(branzeWybrane.length || q || budzet[0] || poziom);
+  const maFiltry = Boolean(branzeWybrane.length || q || budzet[0] || poziom || tryb[0]);
 
   const query = new URLSearchParams({
     limit: String(pokaz),
     ...budzet[2],
     ...(poziom?.[2] ?? {}),
+    ...tryb[2],
   });
+  // Krótsze niż 2 znaki API odrzuca (400) — jedna litera nie może zamienić listy w ekran błędu.
+  if (miasto.length >= 2) query.set('city', miasto);
   if (branzeWybrane.length) query.set('industryIds', branzeWybrane.join(','));
   if (q) query.set('q', q);
 
@@ -123,6 +140,8 @@ export default async function ZleceniaV17({
       q,
       budzet: budzet[0],
       poziom: poziom?.[0] ?? '',
+      tryb: tryb[0],
+      miasto,
     };
     for (const [k, v] of Object.entries({ ...biezace, ...zmiana })) {
       for (const x of Array.isArray(v) ? v : v ? [v] : []) p.append(k, x);
@@ -140,7 +159,26 @@ export default async function ZleceniaV17({
     ...branzeWybrane.map((id) => branze.find((b) => b.id === id)?.name),
     budzet[0] ? `budżet ${budzet[1]}` : '',
     poziom ? poziom[1].toLowerCase() : '',
+    tryb[0] ? tryb[1].toLowerCase() : '',
+    miasto,
   ].filter(Boolean);
+
+  const poleMiasta = (
+    <span className="rn-miasto">
+      <input
+        type="text"
+        name="miasto"
+        defaultValue={miasto}
+        maxLength={80}
+        placeholder="Miejscowość"
+        aria-label="Miejscowość"
+        autoComplete="address-level2"
+      />
+      <button type="submit" aria-label="Szukaj w tej miejscowości">
+        <Ico n="magnifying-glass" />
+      </button>
+    </span>
+  );
 
   const filtrBok = (
     <aside className="bok" aria-label="Filtry">
@@ -162,6 +200,18 @@ export default async function ZleceniaV17({
               </label>
             ))}
           </div>
+        </div>
+        <div>
+          <h2>Gdzie</h2>
+          <div className="og">
+            {TRYB.map(([k, t]) => (
+              <label key={k}>
+                <input type="radio" name="tryb" value={k} defaultChecked={k === tryb[0]} />
+                {t}
+              </label>
+            ))}
+          </div>
+          {tryb[0] === 'miejsce' ? poleMiasta : null}
         </div>
         <div>
           <h2>Budżet</h2>
@@ -251,11 +301,16 @@ export default async function ZleceniaV17({
             </Link>
           ))}
         </nav>
-        <FiltrAuto className="rn-pasek" label="Budżet i poziom">
+        <FiltrAuto className="rn-pasek rn-3sel" label="Miejsce, budżet i poziom">
           {ukryte}
           {branzeWybrane.map((id) => (
             <input key={id} type="hidden" name="industryId" value={id} />
           ))}
+          <select className="rn-sel" name="tryb" aria-label="Gdzie" defaultValue={tryb[0]}>
+            <option value="">Gdzie: dowolnie</option>
+            <option value="zdalnie">Zdalnie</option>
+            <option value="miejsce">Na miejscu</option>
+          </select>
           <select className="rn-sel" name="budzet" aria-label="Budżet" defaultValue={budzet[0]}>
             {BUDZET.map(([k, t]) => (
               <option key={k} value={k}>
@@ -274,6 +329,7 @@ export default async function ZleceniaV17({
             <option value="do3">Poziom: do L3</option>
             <option value="l4">Poziom: L4 i wyżej</option>
           </select>
+          {tryb[0] === 'miejsce' ? poleMiasta : null}
         </FiltrAuto>
       </div>
 
@@ -304,7 +360,11 @@ export default async function ZleceniaV17({
           <Komunikat
             ikona="magnifying-glass"
             tytul="Nic nie pasuje do tych filtrów"
-            opis="Poluzuj budżet albo zostaw sam wybór branży."
+            opis={
+              miasto
+                ? 'Usuń miejscowość albo wybierz pracę zdalną.'
+                : 'Poluzuj budżet albo zostaw sam wybór branży.'
+            }
           >
             <Link className="vbtn obrys" href="/zlecenia">
               Wyczyść filtry
@@ -333,6 +393,7 @@ export default async function ZleceniaV17({
             const za =
               moja && reguly && z.minLevel > moja.level ? reguly.pointsRequired - moja.razem : 0;
             const of = z.offersCount ?? 0;
+            const gdzie = trybIMiejsce(z.workMode, z.city);
             return (
               <Link key={z.id} className="zl-w" href={`/zlecenia/${z.id}`}>
                 <Aw name={z.companyName} size={40} company industry={z.industry.name} />
@@ -349,6 +410,8 @@ export default async function ZleceniaV17({
                   <div className="zl-fakty">
                     <b>{budget(z.budgetMin, z.budgetMax, nf4)}</b>
                     <span>{z.industry.name}</span>
+                    {gdzie ? <span>{gdzie}</span> : null}
+                    {z.deadlineAt ? <span>do {formatTermin(z.deadlineAt)}</span> : null}
                   </div>
                   {reguly ? (
                     <div className={`zl-wym${za > 0 ? ' za-wysoko' : ''}`}>

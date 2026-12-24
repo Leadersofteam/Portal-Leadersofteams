@@ -476,6 +476,11 @@ export function createOrdersService({
             })
           : null;
 
+      // Bez profilu nie da się złożyć oferty — ekran mówi o tym przed formularzem, nie po jego wysłaniu.
+      const hasLeaderProfile = viewerId
+        ? (await prisma.leaderProfile.count({ where: { userId: viewerId } })) > 0
+        : false;
+
       return {
         order: {
           id: order.id,
@@ -501,7 +506,7 @@ export function createOrdersService({
           companyOrdersCount,
           offersCount,
         },
-        viewer: { isCompanyMember, isAwardedLeader, myOffer, myInvitation },
+        viewer: { isCompanyMember, isAwardedLeader, myOffer, myInvitation, hasLeaderProfile },
       };
     },
 

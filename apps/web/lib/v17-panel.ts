@@ -43,6 +43,8 @@ export interface ProfilLidera {
   headline: string;
   bio: string | null;
   isVisible: boolean;
+  /** Data wyłączenia powiadomień o zleceniach z branży; null = włączone. */
+  orderAlertsOptOutAt?: string | null;
   portfolioItems: Array<{
     id: string;
     title: string;

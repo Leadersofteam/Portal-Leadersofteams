@@ -32,7 +32,9 @@ const USER_LINKS = [
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
-  const pathname = usePathname();
+  // Serwer widzi adres po przepisaniu (/v17/zlecenia), przeglądarka zwykły — bez tego React zgłaszał
+  // rozjazd hydracji na każdym ekranie V17.
+  const pathname = usePathname().replace(/^\/v17(p6)?(?=\/|$)/, '') || '/';
   const close = () => setOpen(false);
   // ZASTANE do S17: nagłówek NIGDY nie czytał sesji, więc zalogowana osoba na
   // każdej stronie widziała „Zaloguj się / Dołącz". Zgłoszone przy S12.

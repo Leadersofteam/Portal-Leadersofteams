@@ -20,8 +20,13 @@ export interface UploadedDraft {
  * Kopiowanie jej rozjechałoby się przy pierwszej zmianie (np. limitu), a jest
  * tu kilka rzeczy, o które łatwo się potknąć — patrz komentarze niżej.
  */
-export function useImageUpload(max = SOCIAL_POST_MAX_IMAGES) {
-  const [images, setImages] = useState<UploadedDraft[]>([]);
+export function useImageUpload(
+  max = SOCIAL_POST_MAX_IMAGES,
+  // Rodzaj decyduje, kto zobaczy plik (moduł files): zdjęcie do zlecenia i ilustracja poradnika mają własne reguły.
+  kind: 'SOCIAL' | 'ORDER' | 'ACADEMY' = 'SOCIAL',
+  poczatkowe: UploadedDraft[] = [],
+) {
+  const [images, setImages] = useState<UploadedDraft[]>(poczatkowe);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -38,7 +43,7 @@ export function useImageUpload(max = SOCIAL_POST_MAX_IMAGES) {
       const room = max - images.length;
       for (const file of picked.slice(0, room)) {
         const form = new FormData();
-        form.append('kind', 'SOCIAL');
+        form.append('kind', kind);
         form.append('file', file);
         // Bez ręcznego content-type: przeglądarka MUSI sama ustawić granicę
         // multipart, inaczej upload po cichu się psuje (sprawdzona pułapka).
