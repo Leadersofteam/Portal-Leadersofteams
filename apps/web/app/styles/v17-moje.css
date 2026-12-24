@@ -402,6 +402,8 @@
   }
   .v17 .mj-p {
     grid-column: 2;
+    /* Trzy przyciski i czas nie mieszczą się w 390 px (poradniki): czas schodzi pod przyciski, zamiast rozpychać stronę. */
+    flex-wrap: wrap;
     justify-content: space-between;
     margin-top: 10px;
   }

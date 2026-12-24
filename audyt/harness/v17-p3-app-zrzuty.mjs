@@ -189,30 +189,31 @@ for (const [nazwa, sciezka, konto, akcja] of WIDOKI) {
     if (w < 500 || w > 3000) await p.screenshot({ path: `${baza}-ekran.png` });
     if (w < 500) await p.addStyleTag({ content: '.dolny,.fab{position:static!important}' });
     await p.screenshot({ path: `${baza}.png`, fullPage: w < 500 });
-    const m = await p.evaluate(() => ({
-      sw: document.documentElement.scrollWidth,
-      szerokie: [...document.querySelectorAll('.v17 *')]
-        .filter(
-          (e) => e.getBoundingClientRect().right > innerWidth + 0.5 && !e.closest('[data-przesuw]'),
-        )
-        .slice(0, 4)
-        .map((e) => `${e.tagName}.${e.getAttribute('class')}`),
-      v17: Boolean(document.querySelector('.v17')),
-      male: [...document.querySelectorAll('.v17 a, .v17 button, .v17 input, .v17 select')]
-        .filter((e) => {
-          const q = e.getBoundingClientRect();
-          return (
-            q.width &&
-            q.height &&
-            Math.min(q.width, q.height) < 43.5 &&
-            !e.closest('.nav,.sr,[data-cel-ok],.stopka') &&
-            !e.classList.contains('sr')
-          );
-        })
-        .map((e) =>
-          (e.getAttribute('aria-label') || e.textContent || e.className).trim().slice(0, 24),
-        ),
-    }));
+    const m = await p.evaluate(
+      (w) => ({
+        sw: document.documentElement.scrollWidth,
+        szerokie: [...document.querySelectorAll('.v17 *')]
+          .filter((e) => e.getBoundingClientRect().right > w + 0.5 && !e.closest('[data-przesuw]'))
+          .slice(0, 4)
+          .map((e) => `${e.tagName}.${e.getAttribute('class')}`),
+        v17: Boolean(document.querySelector('.v17')),
+        male: [...document.querySelectorAll('.v17 a, .v17 button, .v17 input, .v17 select')]
+          .filter((e) => {
+            const q = e.getBoundingClientRect();
+            return (
+              q.width &&
+              q.height &&
+              Math.min(q.width, q.height) < 43.5 &&
+              !e.closest('.nav,.sr,[data-cel-ok],.stopka') &&
+              !e.classList.contains('sr')
+            );
+          })
+          .map((e) =>
+            (e.getAttribute('aria-label') || e.textContent || e.className).trim().slice(0, 24),
+          ),
+      }),
+      w,
+    );
     if (
       r.status() !== 200 ||
       !m.v17 ||

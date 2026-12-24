@@ -609,6 +609,9 @@ tej samej listy — inaczej para makieta ↔ aplikacja pokazuje krótszą półk
 - **Nie buduj weba przy włączonym `next start` z tego samego katalogu.** Stary serwer dopisuje swój HTML do nowego `.next/server/route-cache`
   i po restarcie strona główna woła nieistniejące pliki JS (404). Lokalnie: `rm -rf apps/web/.next/server/route-cache` i restart.
   Produkcji nie dotyczy: `.dockerignore` pomija `.next`, obraz powstaje od zera.
+- **Przewijania w bok na telefonie nie mierz przez `innerWidth`.** Przy `isMobile` okno rośnie razem ze stroną, więc `scrollWidth - innerWidth` daje 0
+  także wtedy, gdy treść wystaje (24.12: `/panel/wiedza` miało 448 px przy ekranie 390). Porównuj ze stałą szerokością ekranu
+  albo z szerokością zrzutu (780 px przy podwójnej gęstości).
 - **`docker exec … sh -c 'echo "$x"'` zjada ukośniki** — do oglądania skompilowanego kodu używaj samego `grep`.
 - **`.partial()` na schemacie z `.default()` po cichu czyści pola.** `PATCH` bez pola dostaje wartość domyślną i ją zapisuje. Zod 4:
   albo zapis całości (`PUT`, jak poradniki), albo schemat łatki bez `.default()`.
