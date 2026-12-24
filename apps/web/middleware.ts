@@ -1,10 +1,11 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 
+import { czyOdslona } from '@/lib/odslona';
 import { decydujWyglad } from '@/lib/v17-routing';
 import type { WygladFlaga } from '@/lib/v17-routing';
 
-// Zliczanie odsłon (S12) — 0 zł, bez cookies, bez skryptu w przeglądarce.
+// Zliczanie odsłon (S12) — 0 zł, bez cookies. Tu pełne wejścia; przejścia wewnątrz portalu liczy `LicznikPrzejsc`.
 //
 // DLACZEGO tutaj, a nie w API: strony są SSR-owane, a jedno wejście użytkownika
 // potrafi wywołać kilka zapytań do API — licząc po stronie API liczylibyśmy
@@ -94,17 +95,7 @@ export function middleware(request: NextRequest) {
 
   const userAgent = request.headers.get('user-agent') ?? '';
   if (BOT_UA.test(userAgent)) return response;
-  // Robot z podrobionym User-Agent i Referer (24.12: jedna pula adresów, ~1000 „wejść z google.com” dziennie przy
-  // zerze rejestracji) zwykle nie wysyła nagłówków, które każda przeglądarka od 2023 r. dokłada sama.
-  // Wolimy zgubić kilka starych przeglądarek niż liczyć roboty jako ludzi.
-  if (!request.headers.has('sec-fetch-mode') || !request.headers.has('accept-language')) {
-    return response;
-  }
-
-  // Tylko realne nawigacje. Prefetch Next.js (`next/link` w tle) nie jest
-  // odsłoną — bez tego warunku sam najazd kursorem na menu podbijałby licznik.
-  if (request.headers.get('next-router-prefetch') === '1') return response;
-  if (request.headers.get('purpose') === 'prefetch') return response;
+  if (!czyOdslona(request.headers)) return response;
 
   // Strzał „wystrzel i zapomnij". Nie ma `await`: licznik NIE MA PRAWA opóźnić
   // ani wywrócić renderu strony. Timeout jest tu drugą linią obrony na wypadek,

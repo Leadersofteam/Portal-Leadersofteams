@@ -59,11 +59,12 @@ test('gość: opis potrzeby → konto i firma → szkic wraca → publikacja', a
 
   // 5) Fala 2 (21.10): panel Firmy mówi o JEJ zleceniu, nie o Drabince.
   await page.goto('/panel');
-  await expect(page.getByText('Panel firmy')).toBeVisible({ timeout: 30_000 });
-  await expect(
-    page.getByRole('heading', { name: `„Automatyzacja ofertowania ${stamp}” czeka na oferty` }),
-  ).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Zobacz zlecenie' })).toBeVisible();
+  await expect(page.locator('.mj-powit')).toContainText('Konto firmy', { timeout: 30_000 });
+  const zlecenia = page.locator('section', {
+    has: page.getByRole('heading', { name: 'Twoje zlecenia' }),
+  });
+  await expect(zlecenia).toContainText(`Automatyzacja ofertowania ${stamp}`);
+  await expect(zlecenia).toContainText('0 ofert');
 });
 
 test('fala 2: Firma jest akcją główną, /szukam-wykonawcy to 308 na /dla-firm', async ({ page }) => {

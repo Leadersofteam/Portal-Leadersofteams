@@ -57,7 +57,8 @@ echo "== build web (produkcyjny) =="
 NODE_ENV=production pnpm -C apps/web exec next build >/tmp/e2e-webbuild.log 2>&1 || { tail -30 /tmp/e2e-webbuild.log; exit 1; }
 
 echo "== api + worker + web =="
-setsid env NODE_ENV=development pnpm -C apps/api exec tsx src/main.ts >/tmp/e2e-api.log 2>&1 & pids+=($!)
+# Wszystkie konta testu wchodzą z jednego adresu: przy limicie 300/min panel po odmowie /auth/me pokazywał „Gość” (24.12).
+setsid env NODE_ENV=development RATE_LIMIT_MAX=3000 pnpm -C apps/api exec tsx src/main.ts >/tmp/e2e-api.log 2>&1 & pids+=($!)
 setsid env NODE_ENV=development pnpm -C apps/api exec tsx src/worker.ts >/tmp/e2e-worker.log 2>&1 & pids+=($!)
 setsid env NODE_ENV=production pnpm -C apps/web exec next start -p 3000 -H 127.0.0.1 >/tmp/e2e-web.log 2>&1 & pids+=($!)
 

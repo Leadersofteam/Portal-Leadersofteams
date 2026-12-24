@@ -5,6 +5,7 @@ import type { ReactNode } from 'react';
 import { BottomNav } from '@/components/bottom-nav';
 import { ServiceWorkerRegistrar } from '@/components/service-worker';
 import { SiteHeader } from '@/components/site-header';
+import { LicznikPrzejsc } from '@/components/licznik-przejsc';
 import { OdtworzMotyw } from '@/components/odtworz-motyw';
 import { StraznikNawigacji } from '@/components/straznik-nawigacji';
 import { SiteFooter } from '@/components/ui/footer';
@@ -119,6 +120,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <ServiceWorkerRegistrar />
         <StraznikNawigacji />
         <OdtworzMotyw />
+        <LicznikPrzejsc />
       </body>
     </html>
   );

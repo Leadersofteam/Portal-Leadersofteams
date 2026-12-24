@@ -57,7 +57,7 @@ test('zalogowany: „/" przekierowuje do /panel, furtka pokazuje landing bez kł
   await expect(stopka.getByRole('link', { name: 'Zaloguj się' })).toHaveCount(0);
 
   // 3. Po wylogowaniu „/" znów jest landingiem (cookie wyczyszczone przez API).
-  await page.goto('/panel');
+  await page.goto('/panel/konto');
   await page.getByRole('button', { name: 'Wyloguj się' }).click();
   await page.waitForURL(/\/(\?.*)?$/, { timeout: 30_000 });
   await page.goto('/');

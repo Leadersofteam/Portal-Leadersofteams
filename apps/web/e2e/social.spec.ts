@@ -91,7 +91,7 @@ test('wpis portalowy: kompozytor → feed społeczności → permalink → docen
   }).toPass({ timeout: 30_000 });
 
   await reader.goto('/panel/zapisane');
-  await expect(reader.getByRole('heading', { name: 'Zapisane' })).toBeVisible();
+  await expect(reader.getByRole('heading', { name: 'Zapisane', level: 1 })).toBeVisible();
   await expect(reader.getByText(body).first()).toBeVisible({ timeout: 15_000 });
 
   // Zdjęcie z półki działa z samej listy — i wpis z niej znika.

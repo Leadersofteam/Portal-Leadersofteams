@@ -33,7 +33,8 @@ test('reset hasła: prośba z logowania → link → nowe hasło → logowanie',
   await register(page, 'Zapominalski Testowy', email);
 
   // Wylogowanie — wchodzimy w buty osoby, która nie pamięta hasła.
-  await page.getByRole('button', { name: /Wyloguj/ }).click();
+  await page.goto('/panel/konto');
+  await page.getByRole('button', { name: 'Wyloguj się' }).click();
   await page.waitForURL(/\/(logowanie)?$/, { timeout: 30_000 });
 
   // 1. Z ekranu logowania MUSI dać się dojść do resetu. Do S15 tego linku nie było.
@@ -81,7 +82,7 @@ test('aktywacja: baner w panelu → ponowna wysyłka → link potwierdza adres',
   await register(page, 'Niepotwierdzony Testowy', email);
 
   // Baner widoczny dla konta bez potwierdzonego adresu.
-  await expect(page.getByRole('heading', { name: 'Potwierdź adres e-mail' })).toBeVisible();
+  await expect(page.getByText('Potwierdź adres e-mail.')).toBeVisible();
 
   const resend = page.waitForResponse(
     (r) => r.url().includes('/auth/resend-verification') && r.status() === 200,
@@ -92,13 +93,14 @@ test('aktywacja: baner w panelu → ponowna wysyłka → link potwierdza adres',
 
   // Link z maila prowadzi na DZIAŁAJĄCĄ stronę, nie w 404 (regresja z 13.08).
   await page.goto(`/weryfikacja?token=${token}`);
-  await expect(page.getByText('Twój adres e-mail jest potwierdzony')).toBeVisible({
+  await expect(page.getByRole('heading', { name: 'Adres e-mail potwierdzony' })).toBeVisible({
     timeout: 30_000,
   });
 
   // Po potwierdzeniu baner znika — stan czytany z bazy, nie z migawki sesji.
   await page.goto('/panel');
-  await expect(page.getByRole('heading', { name: 'Potwierdź adres e-mail' })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: /Cześć/ })).toBeVisible();
+  await expect(page.getByText('Potwierdź adres e-mail.')).toHaveCount(0);
 });
 
 test('zły token nie udaje sukcesu i tłumaczy, co robić dalej', async ({ page }) => {

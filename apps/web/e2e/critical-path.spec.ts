@@ -145,7 +145,7 @@ test('ścieżka krytyczna: rejestracja → zlecenie → oferta → cykl → ocen
   // Jedyne miejsce w tym pliku bez ponowienia — a formularz profilu jest tak samo
   // podatny na wyścig hydracji jak akcje zlecenia (klik przed podpięciem onSubmit
   // po prostu przepada). Ponawiamy w rytmie clickUntil: wypełnij → kliknij →
-  // sprawdź, czy przycisk zmienił etykietę na „Zapisz zmiany".
+  // sprawdź, czy przycisk zmienił etykietę na „Zapisz profil".
   await expect(async () => {
     const submit = leaderPage.getByRole('button', { name: 'Utwórz profil' });
     if (await submit.isVisible().catch(() => false)) {
@@ -159,7 +159,9 @@ test('ścieżka krytyczna: rejestracja → zlecenie → oferta → cykl → ocen
         .catch(() => {});
       await submit.click({ timeout: 1_500 }).catch(() => {});
     }
-    await expect(leaderPage.getByText('Zapisz zmiany')).toBeVisible({ timeout: 2_500 });
+    await expect(leaderPage.getByRole('button', { name: 'Zapisz profil' })).toBeVisible({
+      timeout: 2_500,
+    });
   }).toPass({ timeout: 30_000 });
 
   // 5) Lider: złożenie oferty na zlecenie (odporne na wyścig hydracji).
@@ -246,14 +248,14 @@ test('ścieżka krytyczna: rejestracja → zlecenie → oferta → cykl → ocen
   });
 
   // 9) Punkty Drabinki naliczone Liderowi (worker przez outbox → ladder).
-  //    Wpis pojawia się w karencji (PENDING → badge „Karencja (7 dni)"). Wartość
+  //    Wpis pojawia się w karencji (PENDING → dopisek „dojrzewa”). Wartość
   //    zależy od wag (świeża firma = waga dojrzałości 0.5 → 50 pkt z oceny 5/5),
   //    więc kotwiczymy się na FAKCIE naliczenia (badge), nie na kwocie.
   await expect(async () => {
     await leaderPage.goto('/panel/punkty');
-    await expect(leaderPage.getByText('Nie masz jeszcze punktów')).toBeHidden({ timeout: 2_000 });
-    await expect(leaderPage.getByText('Karencja (7 dni)').first()).toBeVisible({ timeout: 3_000 });
-    await expect(leaderPage.getByText(/za zlecenie/).first()).toBeVisible({ timeout: 3_000 });
+    const wiersz = leaderPage.locator('.mj-hist', { hasText: orderTitle });
+    await expect(wiersz.first()).toBeVisible({ timeout: 3_000 });
+    await expect(wiersz.first()).toContainText('dojrzewa', { timeout: 3_000 });
   }).toPass({ timeout: 45_000 });
 
   await companyCtx.close();

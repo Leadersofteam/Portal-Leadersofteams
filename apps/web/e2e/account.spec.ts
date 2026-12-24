@@ -41,7 +41,7 @@ test('konto: panel → eksport danych → usunięcie konta z potwierdzeniem', as
   //    przycisku — „sukces przez nieobecność" już raz w tym repo zameldował
   //    powodzenie akcji, która się nie wykonała.
   const downloadPromise = page.waitForEvent('download', { timeout: 30_000 });
-  await page.getByRole('button', { name: /Pobierz swoje dane/ }).click();
+  await page.getByRole('button', { name: 'Pobierz dane' }).click();
   const download = await downloadPromise;
   expect(download.suggestedFilename()).toMatch(
     /^leaders-of-teams-moje-dane-\d{4}-\d{2}-\d{2}\.json$/,
@@ -60,11 +60,12 @@ test('konto: panel → eksport danych → usunięcie konta z potwierdzeniem', as
 
   // 3. Usunięcie konta. Przycisk jest zablokowany, dopóki nie padnie słowo —
   //    operacji nieodwracalnej nie wolno wyklikać dwoma odruchami.
-  const deleteButton = page.getByRole('button', { name: 'Usuń konto na zawsze' });
+  await page.getByRole('button', { name: 'Usuń konto', exact: true }).click();
+  const deleteButton = page.getByRole('button', { name: 'Usuń konto na stałe' });
   await expect(deleteButton).toBeDisabled();
-  await page.getByLabel(/Wpisz/).fill('usuwam');
+  await page.getByLabel('Potwierdzenie').fill('usuwam');
   await expect(deleteButton, 'małe litery nie są potwierdzeniem').toBeDisabled();
-  await page.getByLabel(/Wpisz/).fill('USUWAM');
+  await page.getByLabel('Potwierdzenie').fill('USUWAM');
   await expect(deleteButton).toBeEnabled();
   await deleteButton.click();
 

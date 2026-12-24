@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 
+import { czyOdslona } from '../lib/odslona';
 import { decydujWyglad } from '../lib/v17-routing';
 
 // Decyzja flagi wyglądu V17 (middleware). Web nie ma vitesta, a to czysta funkcja — Playwright
@@ -293,5 +294,46 @@ test.describe('P2 domyślnie włączone', () => {
     for (const p of ['/grupy/a/b', '/watki', '/wpisy', '/tematy', '/watki/a/opengraph-image']) {
       expect(decydujWyglad(p, null, undefined).rewrite, p).toBe(false);
     }
+  });
+});
+
+test.describe('licznik odsłon', () => {
+  const przegladarka = {
+    accept: 'text/html,application/xhtml+xml,*/*;q=0.8',
+    'accept-language': 'pl',
+    'sec-fetch-mode': 'navigate',
+  };
+
+  test('liczy wejście człowieka, a nie robota ani link podczytany w tle', () => {
+    expect(czyOdslona(new Headers(przegladarka))).toBe(true);
+    // Podczytywanie i przejście routera: Next usuwa `next-router-prefetch` przed middleware, więc rozstrzyga `accept`.
+    expect(
+      czyOdslona(new Headers({ ...przegladarka, accept: '*/*', 'sec-fetch-mode': 'cors' })),
+    ).toBe(false);
+    expect(czyOdslona(new Headers({ ...przegladarka, 'sec-purpose': 'prefetch;prerender' }))).toBe(
+      false,
+    );
+    expect(czyOdslona(new Headers({ accept: 'text/html' }))).toBe(false);
+  });
+
+  test('przejście wewnątrz portalu to jedna odsłona, samo wejście liczy serwer', async ({
+    page,
+  }) => {
+    // Playwright przedstawia się jako automat, a licznik automaty pomija.
+    await page.addInitScript(() =>
+      Object.defineProperty(navigator, 'webdriver', { get: () => false }),
+    );
+    const trafienia: string[] = [];
+    page.on('response', (r) => {
+      if (r.url().endsWith('/api/v1/analytics/hit'))
+        trafienia.push(`${r.status()} ${r.request().postData()}`);
+    });
+    await page.goto('/zlecenia');
+    await page.waitForLoadState('networkidle');
+    expect(trafienia).toEqual([]);
+    await page.getByRole('navigation').first().getByRole('link', { name: 'Pytania' }).click();
+    await page.waitForURL('**/pytania');
+    await expect.poll(() => trafienia.length).toBe(1);
+    expect(trafienia[0]).toBe('204 {"path":"/pytania"}');
   });
 });
