@@ -11,10 +11,9 @@
 
 ## Zadania w kolejności
 
-1. **Limit API 300/min na adres klienta.** Strona V17 to 9–17 zapytań, więc ok. 20 stron na minutę z jednego łącza; dalej zalogowany widzi „Gościa”
-   albo 500 (zmierzone 24.12: 27 odmów w 7 s). Kilka osób z jednej firmy go wyczerpie. Podniesienie limitu na produkcji (`RATE_LIMIT_MAX` w env api)
-   tylko po wyraźnej zgodzie Macieja. Bez zgody: mniej zapytań na stronę (`/feed` 17, `/panel` 16) i odmowa odróżniona od „nie zalogowany”
-   w `loadJa()` / `serverApi` (dziś oba dają null).
+1. **Mniej zapytań na stronę i czytelna odmowa.** Jedna strona V17 to 9–17 zapytań do API (`/feed` 17, `/panel` 16). Limit podniesiony 24.12
+   z 300 do 1200/min na adres (za zgodą Macieja), więc nie pali się, ale przyczyna została: `loadJa()` / `serverApi` dają null i przy odmowie,
+   i przy braku logowania, przez co zalogowany widzi „Gościa”. Dalszej zmiany limitu nie rób bez zgody.
 2. Statystyka po tygodniu: ile prawdziwych wejść, skąd, czy ktoś wchodzi ze znaczka (`utm_source=znaczek`). Miara programu po 30 dniach (23.01):
    prawdziwe konta (dziś 2), zlecenia z ofertą, wejścia z Google po odcięciu robotów.
 3. Usunięcie konta firmy zostawia jej otwarte zlecenie na liście (Lider może złożyć ofertę do nikogo). Zastane, nienaprawione.
@@ -33,7 +32,6 @@
 
 ## Czeka na właściciela
 
-- **Limit API** (zadanie 1): czy podnieść na produkcji z 300 do 1200 zapytań na minutę na adres. Limity logowania i rejestracji zostają osobne.
 - Twój wpis z 4.09 (konto Macix) cytował Konrada i pokazuje dziś „Cytowany wpis nie jest już dostępny” na górze `/feed`. Usuń go, jeśli przeszkadza.
 - Zlecenie „Marketing” (HydroSpark, od sierpnia): anulować i opisać od nowa, opublikowanego nie da się edytować. Do tego 3–5 prawdziwych zleceń
   (szablony: `docs/szkice/zlecenia-hydrospark/README.md`).

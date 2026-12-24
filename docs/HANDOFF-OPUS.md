@@ -12,8 +12,9 @@
 > **Zastane i naprawione:** ukryty Lider zostawał z nazwiska w strumieniu realizacji; firmy usuniętych kont miały publiczne strony (teraz firma bez konta
 > z uchwytem = 404, tak samo jej zakończone zlecenia, chyba że wykonawca jest widoczny); usunięte wpisy podbijały popularne tematy;
 > **licznik odsłon liczył każdy link podczytany w tle** (e2e: 4092 → 349) — liczby sprzed 24.12 19:27 UTC są zawyżone.
-> **Otwarte:** limit API 300/min na adres. Strona V17 to 9–17 zapytań, więc ok. 20 stron na minutę z jednego łącza; dalej zalogowany widzi „Gościa”
-> albo 500 (zobaczone przy pomiarze, 27 odmów w 7 s). Limit nietknięty, patrz SESJA-NASTEPNA.
+> **Limit API:** strona V17 to 9–17 zapytań, więc domyślne 300/min na adres starczało na ok. 20 stron na minutę z jednego łącza; dalej zalogowany
+> widział „Gościa” albo 500 (27 odmów w 7 s przy pomiarze). Za zgodą Macieja od ok. 19:34 UTC `RATE_LIMIT_MAX` = 1200 (`infra/docker-compose.yml`).
+> Sprawdzone: 400 zapytań w 14 s z jednego adresu, same 200. Logowanie dalej 10/min, wyszukiwarka 60/min. Powrót: usunąć wiersz i `up -d --wait api`.
 
 > **🤝 2026-12-24 — program „Lider spotyka Firmę” na `feat/lider-spotyka-firme` (wdrożony tego samego dnia, wpis wyżej).**
 > Cztery paczki wybrane przez Macieja: (1) publikacja zlecenia powiadamia Liderów z branży, firma zaprasza do pięciu, `?lider=` naprawdę wysyła zaproszenie;

@@ -49,7 +49,11 @@ try {
     for (const t of TRASY) {
       bledy.length = 0;
       const url = BASE + t + (WYGLAD ? `${t.includes('?') ? '&' : '?'}wyglad=${WYGLAD}` : '');
-      const r = await s.page.goto(url, { waitUntil: 'load', timeout: 45000 }).catch(() => null);
+      const r = await s.page.goto(url, { waitUntil: 'load', timeout: 45000 }).catch((e) => {
+        // Powód do kolumny „błędy”: samo ERR nie mówi, czy padła strona, czy przeglądarka przerwała przejście.
+        bledy.push(e.message.split('\n')[0].slice(0, 110));
+        return null;
+      });
       await s.page.waitForTimeout(900);
       const m = await s.page.evaluate(() => ({
         v17: Boolean(document.querySelector('.v17, .v17p')),
