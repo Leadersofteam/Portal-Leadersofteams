@@ -1,4 +1,4 @@
-// /panel „Dziś” (P3, za opt-inem ?wyglad=v17p3). Lista działań wyprowadzona z istniejących endpointów —
+// /panel „Dziś” (P3, dla wszystkich od 24.12). Lista działań wyprowadzona z istniejących endpointów —
 // bez endpointu „zadania” i bez migracji. Makieta: docs/redesign-propozycje/v17/pro/panel.html (moje.js → panel()).
 import Link from 'next/link';
 import { redirect } from 'next/navigation';

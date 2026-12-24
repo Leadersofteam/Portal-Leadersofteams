@@ -210,6 +210,9 @@ export function createReviewsService({ prisma, identity }: ReviewsServiceDeps) {
           direction: 'COMPANY_TO_LEADER',
           publishedAt: { not: null },
           subjectLeaderUserId: { not: null },
+          // Lider, który ukrył profil, znika też ze strumienia (zastane do 24.12: katalog go chował, a strumień
+          // dalej pokazywał z nazwiska). Ocena zostaje w bazie i wraca razem z widocznością profilu.
+          order: { awardedOffer: { leaderProfile: { isVisible: true } } },
         },
         include: { order: { select: { title: true, companyId: true, industry: true } } },
         orderBy: [{ publishedAt: 'desc' }, { id: 'desc' }],

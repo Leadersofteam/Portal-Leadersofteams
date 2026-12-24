@@ -4,7 +4,7 @@
 // Wszystkie zaakceptowane ekrany V17 są domyślnie włączone: „Światło” od 25.11, „Rynek” od 26.11, a od 01.12 także reszta
 // Rynku i strony publiczne P6+P5 (Maciej: „Tak, włącz oba”). Po akceptacji 01.12 stare widoki tras z poniższych list
 // zostały USUNIĘTE: `?wyglad=off` ich nie wyłącza (nie ma do czego wracać, bez rewrite'u byłoby 404). „off” działa dalej
-// tylko tam, gdzie stary widok jeszcze żyje (ekran offline; P3–P4 nie mają jeszcze własnych tras).
+// tylko tam, gdzie stary widok jeszcze żyje (ekran offline i P3 „moje”; P4 nie ma jeszcze własnych tras).
 // P2 „Społeczność” też jest włączone od 01.12 (Maciej: „Włącz nowe widoki dla całego portalu i dopracuj audytem”,
 // „Akceptuję wszystkie”) i jej stare widoki zostały usunięte tego samego dnia: „off” nie wraca też do nich.
 // Kolejna paczka V17 przed akceptacją dostaje OSOBNĄ listę z opt-inem — dopisana tutaj byłaby publiczna od razu po wdrożeniu.
@@ -62,9 +62,9 @@ export const V17_P2_ROUTES = [
 ];
 
 /**
- * P3 „moje” (makieta przyjęta 02.12) — za OSOBNYM opt-inem `?wyglad=v17p3`. Stare widoki żyją, więc bez flagi
- * i z „off” nic się nie przepisuje. Dopisuj trasę dopiero, gdy ma stronę w `app/v17` — inaczej opt-in daje 404.
- * Moderacja, analityka i użytkownicy to P4 i tu nie należą.
+ * P3 „moje” — dla wszystkich od 24.12 (Maciej: „Wdróż całość … nowy panel dla wszystkich”). Stare widoki jeszcze żyją
+ * i wracają przez `?wyglad=off`: to wyjście awaryjne bez rollbacku obrazu. Po zgodzie na ich usunięcie przenieś listę
+ * do tras stałych. Moderacja, analityka i użytkownicy to P4 i tu nie należą.
  */
 export const V17_P3_ROUTES = [
   /^\/panel$/,
@@ -90,7 +90,7 @@ export const V17_NOWE_ROUTES = [
   /^\/panel\/wiedza\/[^/]+$/,
 ];
 
-// `v17`, `v17p6` i `v17p2` to dawne opt-iny: zapisane ciasteczka i linki nadal działają i znaczą to samo co brak flagi.
+// `v17`, `v17p6`, `v17p2` i `v17p3` to dawne opt-iny: zapisane ciasteczka i linki nadal działają i znaczą to samo co brak flagi.
 export type WygladFlaga = 'v17' | 'off' | 'v17p6' | 'v17p2' | 'v17p3';
 
 export interface WygladDecyzja {
@@ -133,7 +133,7 @@ export function decydujWyglad(
     return { rewrite: true, ...przyciety, ...dodatek };
   }
   // Parametr wygrywa z ciasteczkiem: `?wyglad=off` ma od razu pokazać stary widok, nie dopiero od następnego żądania.
-  if ((set ?? cookie) === 'v17p3' && V17_P3_ROUTES.some((re) => re.test(path))) {
+  if ((set ?? cookie) !== 'off' && V17_P3_ROUTES.some((re) => re.test(path))) {
     return { rewrite: true, ...przyciety, ...dodatek };
   }
   return { rewrite: false, ...dodatek };

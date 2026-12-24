@@ -474,6 +474,36 @@ describe.skipIf(!hasInfra)('marketplace — cykl życia zlecenia end-to-end', ()
     expect([...dates].sort().reverse()).toEqual(dates);
   });
 
+  it('Lider, który ukrył profil, znika ze strumienia realizacji, a po odkryciu wraca', async () => {
+    const { userId } = await ctx.prisma.leaderProfile.findUniqueOrThrow({
+      where: { id: leaderProfileId },
+    });
+    const ocena = await ctx.prisma.review.create({
+      data: {
+        orderId,
+        direction: 'COMPANY_TO_LEADER',
+        authorUserId: userId,
+        rating: 5,
+        subjectLeaderUserId: userId,
+        publishedAt: new Date(),
+      },
+    });
+    const wStrumieniu = async () => {
+      const res = await ctx.app.inject({ method: 'GET', url: '/api/v1/realizations?limit=50' });
+      return res
+        .json()
+        .realizations.some((r: { leader: { userId: string } }) => r.leader.userId === userId);
+    };
+    const ustaw = (isVisible: boolean) =>
+      ctx.prisma.leaderProfile.update({ where: { id: leaderProfileId }, data: { isVisible } });
+    expect(await wStrumieniu()).toBe(true);
+    await ustaw(false);
+    expect(await wStrumieniu()).toBe(false);
+    await ustaw(true);
+    expect(await wStrumieniu()).toBe(true);
+    await ctx.prisma.review.delete({ where: { id: ocena.id } });
+  });
+
   it('outbox zawiera pełny ślad zdarzeń domenowych cyklu życia', async () => {
     const events = await ctx.prisma.outboxEvent.findMany({
       where: { payload: { path: '$.orderId', equals: orderId } },

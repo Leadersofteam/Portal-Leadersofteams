@@ -46,7 +46,7 @@ test.describe('flaga wyglądu V17', () => {
     expect(decydujWyglad('/pytania/', null, 'off').cel).toBe('/v17/pytania');
   });
 
-  test('P3 „moje”: tylko z opt-inem v17p3', () => {
+  test('P3 „moje”: dla wszystkich, „off” przywraca stary widok', () => {
     for (const p of [
       '/panel',
       '/panel/konto',
@@ -61,15 +61,17 @@ test.describe('flaga wyglądu V17', () => {
       '/powiadomienia',
       '/weryfikacja',
     ]) {
-      expect(decydujWyglad(p, null, undefined).rewrite, p).toBe(false);
-      expect(decydujWyglad(p, null, 'v17').rewrite, p).toBe(false);
+      expect(decydujWyglad(p, null, undefined), p).toEqual({ rewrite: true });
+      expect(decydujWyglad(p, null, 'v17'), p).toEqual({ rewrite: true });
+      expect(decydujWyglad(p, null, 'off'), p).toEqual({ rewrite: false });
+      expect(decydujWyglad(p, 'v17', 'off'), p).toEqual({ rewrite: true, set: 'v17' });
       expect(decydujWyglad(p, 'v17p3', undefined), p).toEqual({ rewrite: true, set: 'v17p3' });
       expect(decydujWyglad(p, null, 'v17p3'), p).toEqual({ rewrite: true });
       expect(decydujWyglad(p, 'off', 'v17p3'), p).toEqual({ rewrite: false, set: 'off' });
     }
-    expect(decydujWyglad('/panel/', null, 'v17p3').cel).toBe('/v17/panel');
+    expect(decydujWyglad('/panel/', null, undefined).cel).toBe('/v17/panel');
     for (const p of ['/panel/moderacja', '/panel/analityka', '/panel/uzytkownicy']) {
-      expect(decydujWyglad(p, 'v17p3', undefined).rewrite, p).toBe(false);
+      expect(decydujWyglad(p, null, undefined).rewrite, p).toBe(false);
     }
   });
 
