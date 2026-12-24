@@ -5,6 +5,7 @@ import type { ReactNode } from 'react';
 import { BottomNav } from '@/components/bottom-nav';
 import { ServiceWorkerRegistrar } from '@/components/service-worker';
 import { SiteHeader } from '@/components/site-header';
+import { OdtworzMotyw } from '@/components/odtworz-motyw';
 import { StraznikNawigacji } from '@/components/straznik-nawigacji';
 import { SiteFooter } from '@/components/ui/footer';
 import { SITE_DESCRIPTION, SITE_URL } from '@/lib/site';
@@ -117,6 +118,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <BottomNav />
         <ServiceWorkerRegistrar />
         <StraznikNawigacji />
+        <OdtworzMotyw />
       </body>
     </html>
   );

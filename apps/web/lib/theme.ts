@@ -48,6 +48,13 @@ function pomaluj(jasny: boolean) {
     );
 }
 
+/** Przywraca zapisany motyw na <html>, nie zmieniając wyboru. Ta sama logika co skrypt startowy w app/layout.tsx. */
+export function odtworzMotyw() {
+  const motyw = odczytajMotyw();
+  const jasny = motyw === 'light' || (motyw === 'system' && systemJasny());
+  if (jasny !== (document.documentElement.dataset.theme === 'light')) pomaluj(jasny);
+}
+
 let nasluch: ((e: MediaQueryListEvent) => void) | null = null;
 
 /** Ustawia motyw, zapisuje wybór i zarządza nasłuchem systemowym. */

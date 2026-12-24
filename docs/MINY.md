@@ -602,6 +602,10 @@ tej samej listy — inaczej para makieta ↔ aplikacja pokazuje krótszą półk
 - **`router.refresh()` po `history.replaceState` na adres z innym segmentem montuje stronę od nowa** i kasuje stan formularza (edytor poradnika
   gubił tekst dopisany po pierwszym zapisie).
 - **Decyzja człowieka niesie wersję tego, co przeczytał** (`updatedAt` w warunku zapisu). Sam stan `PENDING` nie wystarcza: autor zmienia treść w trakcie.
+- **Sporadyczny React #418 na `/zlecenia/[id]`, `/oferty/[id]`, `/zapytania` — PRZYCZYNA (24.12).** Te strony celowo nie mają `loading.tsx` (404),
+  więc React ożywia cały dokument naraz, zanim dojdzie reszta danych (`readyState = loading`). Wtedy rysuje `<html>` od nowa i gubi `data-theme`.
+  Skutek naprawia `components/odtworz-motyw.tsx`. Granica Suspense wokół `Rama` usuwałaby źródło, ale React wysyła dużą granicę osobno i strona
+  zaczynałaby się od pustego ekranu. Pomiar: przeglądarka z ograniczonym łączem, 12 wejść, konto zalogowane.
 - **`docker exec … sh -c 'echo "$x"'` zjada ukośniki** — do oglądania skompilowanego kodu używaj samego `grep`.
 - **`.partial()` na schemacie z `.default()` po cichu czyści pola.** `PATCH` bez pola dostaje wartość domyślną i ją zapisuje. Zod 4:
   albo zapis całości (`PUT`, jak poradniki), albo schemat łatki bez `.default()`.
