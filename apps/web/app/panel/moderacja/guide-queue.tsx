@@ -15,6 +15,7 @@ export interface PendingGuide {
   title: string;
   summary: string;
   submittedAt: string | null;
+  updatedAt: string;
   /** Poradnik był już raz zdjęty — moderator ma wiedzieć, że sprawdza poprawioną wersję. */
   wasHidden: boolean;
   authorDisplayName: string;
@@ -22,7 +23,7 @@ export interface PendingGuide {
   lessons: Czesc[];
 }
 
-function Decision({ id }: { id: string }) {
+function Decision({ id, version }: { id: string; version: string }) {
   const router = useRouter();
   const [note, setNote] = useState('');
   const [returning, setReturning] = useState(false);
@@ -38,11 +39,13 @@ function Decision({ id }: { id: string }) {
     try {
       await apiFetch(`/moderation/guides/${id}/decision`, {
         method: 'POST',
-        body: JSON.stringify({ decision, note: decision === 'RETURN' ? note : '' }),
+        body: JSON.stringify({ decision, version, note: decision === 'RETURN' ? note : '' }),
       });
       router.refresh();
     } catch (err) {
       setError(err instanceof ApiRequestError ? err.message : 'Coś poszło nie tak.');
+      // Autor zmienił tekst w trakcie czytania — pokaż od razu nową wersję, komunikat zostaje.
+      if (err instanceof ApiRequestError && err.status === 409) router.refresh();
     } finally {
       setPending(false);
     }
@@ -151,7 +154,7 @@ export function GuideQueue({ guides }: { guides: PendingGuide[] }) {
               </div>
             ))}
           </details>
-          <Decision id={g.id} />
+          <Decision id={g.id} version={g.updatedAt} />
         </div>
       ))}
     </section>

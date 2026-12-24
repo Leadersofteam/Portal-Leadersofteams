@@ -231,7 +231,8 @@ async function runDigest() {
     // Znacznik PRZED wysyłką: przy awarii w połowie lepiej zgubić jeden digest
     // niż bombardować tych samych ludzi duplikatami co 10 minut do skutku.
     const today = new Date().toISOString().slice(0, 10);
-    await prisma.workerState.upsert({
+    const poprzedni = await prisma.workerState.findUnique({ where: { key: DIGEST_STATE_KEY } });
+    const znacznik = await prisma.workerState.upsert({
       where: { key: DIGEST_STATE_KEY },
       create: { key: DIGEST_STATE_KEY, value: today },
       update: { value: today },
@@ -240,6 +241,11 @@ async function runDigest() {
       mail,
       identity.getDigestRecipients,
       config.APP_BASE_URL,
+      {
+        // Po dłuższej przerwie workera nie wysyłamy zaległości starszych niż dwie doby — to już nie są nowości.
+        od: new Date(Math.max(poprzedni?.updatedAt.getTime() ?? 0, Date.now() - 48 * 3_600_000)),
+        do: znacznik.updatedAt,
+      },
     );
     if (sent > 0) logger.info({ sent }, 'Wysłano dzienny digest powiadomień');
   } catch (err) {

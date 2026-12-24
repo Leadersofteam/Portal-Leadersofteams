@@ -194,19 +194,30 @@ describe.skipIf(!hasInfra)('poradniki Liderów', () => {
     expect(await publiczny(g.slug)).toBe(404);
 
     expect((await wolaj(o.nowy, 'GET', '/moderation/guides')).statusCode).toBe(403);
+    const wersja = async () => {
+      const { guides } = (await wolaj(o.moderator, 'GET', '/moderation/guides')).json() as {
+        guides: Array<{ id: string; updatedAt: string }>;
+      };
+      return guides.find((x) => x.id === g.id)!.updatedAt;
+    };
+    let version = await wersja();
     expect(
-      (await wolaj(o.nowy, 'POST', `/moderation/guides/${g.id}/decision`, { decision: 'APPROVE' }))
-        .statusCode,
+      (
+        await wolaj(o.nowy, 'POST', `/moderation/guides/${g.id}/decision`, {
+          decision: 'APPROVE',
+          version,
+        })
+      ).statusCode,
     ).toBe(403);
-    const kolejka = await wolaj(o.moderator, 'GET', '/moderation/guides');
-    expect(kolejka.json().guides.map((x: { id: string }) => x.id)).toContain(g.id);
 
     const bezPowodu = await wolaj(o.moderator, 'POST', `/moderation/guides/${g.id}/decision`, {
       decision: 'RETURN',
+      version,
     });
     expect(bezPowodu.statusCode).toBe(400);
     const zwrot = await wolaj(o.moderator, 'POST', `/moderation/guides/${g.id}/decision`, {
       decision: 'RETURN',
+      version,
       note: 'Dopisz, czym zmierzyć pion.',
     });
     expect(zwrot.json().status).toBe('DRAFT');
@@ -215,8 +226,19 @@ describe.skipIf(!hasInfra)('poradniki Liderów', () => {
     );
 
     await wolaj(o.nowy, 'POST', `/guides/${g.id}/submit`);
+    // Autor podmienia czekający tekst, gdy moderator czyta poprzedni: zgoda na nieprzeczytaną wersję nie przechodzi.
+    const przeczytana = await wersja();
+    await wolaj(o.nowy, 'PUT', `/guides/${g.id}`, poradnik({ title: 'Podmieniony po cichu' }));
+    const spozniona = await wolaj(o.moderator, 'POST', `/moderation/guides/${g.id}/decision`, {
+      decision: 'APPROVE',
+      version: przeczytana,
+    });
+    expect(spozniona.statusCode).toBe(409);
+    expect(await publiczny(g.slug)).toBe(404);
+    version = await wersja();
     const zgoda = await wolaj(o.moderator, 'POST', `/moderation/guides/${g.id}/decision`, {
       decision: 'APPROVE',
+      version,
     });
     expect(zgoda.json().status).toBe('PUBLISHED');
     expect(await publiczny(g.slug)).toBe(200);
@@ -225,6 +247,7 @@ describe.skipIf(!hasInfra)('poradniki Liderów', () => {
       (
         await wolaj(o.moderator, 'POST', `/moderation/guides/${g.id}/decision`, {
           decision: 'APPROVE',
+          version,
         })
       ).statusCode,
     ).toBe(409);

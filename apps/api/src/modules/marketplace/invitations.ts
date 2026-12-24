@@ -19,7 +19,12 @@ import {
   NotFoundError,
 } from '../../shared/errors';
 import { emitEvent } from '../../shared/outbox';
-import { enforceFreshAccountQuota, FRESH_ACCOUNT_LIMITS } from '../../shared/quota';
+import {
+  ACCOUNT_LIMITS,
+  enforceAccountQuota,
+  enforceFreshAccountQuota,
+  FRESH_ACCOUNT_LIMITS,
+} from '../../shared/quota';
 import type { Redis } from '../../shared/redis';
 import type { IdentityService } from '../identity/index';
 import type { LadderService } from '../ladder/index';
@@ -95,6 +100,33 @@ export function createOrderInvitations({ prisma, identity, ladder, redis }: Orde
     }
   }
 
+  async function assertRoom(db: Prisma.TransactionClient, orderId: string) {
+    const [pending, total] = await Promise.all([
+      db.orderInvitation.count({ where: { orderId, status: 'PENDING' } }),
+      db.orderInvitation.count({ where: { orderId } }),
+    ]);
+    if (pending >= MAX_ORDER_INVITATIONS || total >= MAX_INVITATIONS_TOTAL) {
+      throw new DomainError(
+        'INVITATION_LIMIT',
+        `Na odpowiedź może czekać najwyżej ${MAX_ORDER_INVITATIONS} zaproszeń do jednego zlecenia`,
+        400,
+      );
+    }
+  }
+
+  /** Każde zaproszenie liczy się osobno, także te zapisane razem ze szkicem — inaczej 10 zleceń po 5 osób omijałoby limit. */
+  async function countInvites(userId: string, ile: number) {
+    for (let i = 0; i < ile; i += 1) {
+      await enforceFreshAccountQuota(
+        redis,
+        identity.getUserCreatedAt,
+        userId,
+        FRESH_ACCOUNT_LIMITS.order_invite,
+      );
+      await enforceAccountQuota(redis, userId, ACCOUNT_LIMITS.order_invite);
+    }
+  }
+
   async function emitInvited(
     tx: Prisma.TransactionClient,
     order: { id: string; title: string; companyId: string },
@@ -114,6 +146,7 @@ export function createOrderInvitations({ prisma, identity, ladder, redis }: Orde
   return {
     /** Dla orders.service: walidacja przed utworzeniem szkicu z zaproszeniami. */
     assertInvitable,
+    countInvites,
 
     /** Podniesienie progu w szkicu nie może po cichu wykluczyć kogoś już zaproszonego. */
     async assertThresholdFits(orderId: string, minLevel: number) {
@@ -148,30 +181,18 @@ export function createOrderInvitations({ prisma, identity, ladder, redis }: Orde
           );
         }
         await assertInvitable(order.companyId, order.minLevel, [leaderProfileId]);
-        const [pending, total, offer] = await Promise.all([
-          prisma.orderInvitation.count({ where: { orderId, status: 'PENDING' } }),
-          prisma.orderInvitation.count({ where: { orderId } }),
-          prisma.offer.findUnique({
-            where: { orderId_leaderProfileId: { orderId, leaderProfileId } },
-            select: { id: true },
-          }),
-        ]);
+        const offer = await prisma.offer.findUnique({
+          where: { orderId_leaderProfileId: { orderId, leaderProfileId } },
+          select: { id: true },
+        });
         if (offer) throw new ConflictError('OFFER_EXISTS', 'Ten Lider złożył już ofertę');
-        if (pending >= MAX_ORDER_INVITATIONS || total >= MAX_INVITATIONS_TOTAL) {
-          throw new DomainError(
-            'INVITATION_LIMIT',
-            `Na odpowiedź może czekać najwyżej ${MAX_ORDER_INVITATIONS} zaproszeń do jednego zlecenia`,
-            400,
-          );
-        }
-        await enforceFreshAccountQuota(
-          redis,
-          identity.getUserCreatedAt,
-          userId,
-          FRESH_ACCOUNT_LIMITS.order_invite,
-        );
+        await assertRoom(prisma, orderId);
+        await countInvites(userId, 1);
         try {
           return await prisma.$transaction(async (tx) => {
+            // Blokada wiersza zlecenia, potem liczenie: inaczej kilka kliknięć naraz przeszłoby limit razem.
+            await tx.$queryRaw`SELECT id FROM orders WHERE id = ${orderId} FOR UPDATE`;
+            await assertRoom(tx, orderId);
             const invitation = await tx.orderInvitation.create({
               data: { orderId, leaderProfileId, invitedByUserId: userId },
               select: { id: true, leaderProfile: { select: { userId: true } } },

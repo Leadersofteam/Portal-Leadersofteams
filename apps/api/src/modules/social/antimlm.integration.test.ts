@@ -29,7 +29,12 @@ async function academyDecyzja(ctx: AppContext, guideId: string) {
     ladder: createLadderService(ctx.prisma),
     profiles: createProfilesService(ctx.prisma, identity),
   });
-  await academy.decide(guideId, { decision: 'APPROVE', note: '' });
+  const guide = await ctx.prisma.guide.findUniqueOrThrow({ where: { id: guideId } });
+  await academy.decide(guideId, {
+    decision: 'APPROVE',
+    note: '',
+    version: guide.updatedAt.toISOString(),
+  });
 }
 
 const hasInfra = Boolean(process.env.DATABASE_URL && process.env.REDIS_URL);

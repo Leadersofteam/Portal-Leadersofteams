@@ -2363,7 +2363,8 @@ body:has(.v17) {
   color: var(--text-strong);
   background: none;
 }
-.v17 .filtr[aria-current='true'] {
+.v17 .filtr[aria-current='true'],
+.v17 .filtr[aria-pressed='true'] {
   background: none;
   color: var(--text-strong);
   font-weight: 700;

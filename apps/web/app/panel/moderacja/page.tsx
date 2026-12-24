@@ -27,9 +27,10 @@ export default async function ModerationPage() {
       </div>
       <h1>Moderacja — otwarte sprawy</h1>
       <p className="muted">
-        Dwa rodzaje spraw. <strong>Zgłoszenia</strong> od użytkowników dotyczą treści — możesz ją
-        otworzyć i ukryć. <strong>Sygnały antyfraudowe</strong> wstrzymują punkty w karencji do
-        decyzji człowieka (ADR-004) — „Zwolnij" przywraca je do karencji, „Odrzuć" cofa trwale.
+        Trzy rodzaje spraw. <strong>Poradniki</strong> czekają na Twoją zgodę na publikację.{' '}
+        <strong>Zgłoszenia</strong> od użytkowników dotyczą treści — możesz ją otworzyć i ukryć.{' '}
+        <strong>Sygnały antyfraudowe</strong> wstrzymują punkty w karencji do decyzji człowieka
+        (ADR-004) — „Zwolnij" przywraca je do karencji, „Odrzuć" cofa trwale.
       </p>
 
       <GuideQueue guides={guides?.guides ?? []} />

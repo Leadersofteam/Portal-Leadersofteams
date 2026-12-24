@@ -29,6 +29,12 @@ export const FRESH_ACCOUNT_LIMITS = {
   social_post: { action: 'social_post', limit: 20, windowSeconds: 86_400 },
 } as const satisfies Record<string, QuotaLimit>;
 
+// Limity dla KAŻDEGO konta, także dojrzałego: czynności, po których od razu idzie mail do obcej osoby.
+export const ACCOUNT_LIMITS = {
+  order_invite: { action: 'order_invite_all', limit: 30, windowSeconds: 86_400 },
+  guide_review: { action: 'guide_review', limit: 5, windowSeconds: 86_400 },
+} as const satisfies Record<string, QuotaLimit>;
+
 export function isFreshAccount(createdAt: Date | null, now = new Date()): boolean {
   if (!createdAt) return true; // brak daty → traktuj ostrożnie jak świeże
   return now.getTime() - createdAt.getTime() < FRESH_ACCOUNT_DAYS * 86_400_000;
@@ -51,12 +57,28 @@ export async function enforceFreshAccountQuota(
   await enforceQuota(redis, userId, limit);
 }
 
+/** Limit dla każdego konta. W testach zdjęty z tego samego powodu co wyżej. */
+export async function enforceAccountQuota(
+  redis: Redis | undefined,
+  userId: string,
+  limit: QuotaLimit,
+): Promise<void> {
+  if (!redis || process.env.NODE_ENV === 'test') return;
+  await enforceQuota(
+    redis,
+    userId,
+    limit,
+    `Dzienny limit tej czynności to ${limit.limit}. Spróbuj ponownie jutro.`,
+  );
+}
+
 // Atomowy licznik okna: INCR + EXPIRE przy pierwszym trafieniu. Przekroczenie →
 // 429. Utrata Redisa nie blokuje publikacji (fail-open — dostępność > twardość).
 export async function enforceQuota(
   redis: Redis,
   userId: string,
   { action, limit, windowSeconds }: QuotaLimit,
+  message = `Nowe konta mają dzienny limit tej czynności (${limit}). Limit odnowi się wkrótce — dojrzałe konta nie mają tego ograniczenia.`,
 ): Promise<void> {
   const key = `quota:${action}:${userId}`;
   let count: number;
@@ -67,10 +89,6 @@ export async function enforceQuota(
     return; // fail-open: nie karzemy użytkownika za awarię cache
   }
   if (count > limit) {
-    throw new DomainError(
-      'RATE_LIMITED_FRESH_ACCOUNT',
-      `Nowe konta mają dzienny limit tej czynności (${limit}). Limit odnowi się wkrótce — dojrzałe konta nie mają tego ograniczenia.`,
-      429,
-    );
+    throw new DomainError('RATE_LIMITED_FRESH_ACCOUNT', message, 429);
   }
 }

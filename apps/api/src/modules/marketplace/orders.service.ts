@@ -312,6 +312,7 @@ export function createOrdersService({
         input.minLevel,
         input.inviteLeaderProfileIds ?? [],
       );
+      await invitations.countInvites(userId, invited.length);
       const order = await prisma.order.create({
         data: {
           companyId: input.companyId,

@@ -181,3 +181,10 @@ export function guideJsonLd(g: {
     publisher: { '@type': 'Organization', name: 'Leaders of Teams', url: SITE_URL },
   };
 }
+
+/**
+ * Treść znacznika JSON-LD. Tytuły, opisy i nazwy wpisują użytkownicy, a JSON.stringify nie koduje „<”: do 24.12 tytuł
+ * z `</script><script>…` wykonywał się u każdego czytelnika. `\u003c` to w JSON ten sam znak — Google czyta dane bez zmian.
+ */
+export const jsonLdTekst = (data: Record<string, unknown>) =>
+  JSON.stringify(data).replace(/</g, '\\u003c');

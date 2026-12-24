@@ -9,6 +9,7 @@ import type { MailMessage, MailService } from '../../shared/mail';
 import { createIdentityService } from '../identity/index';
 import { createLadderService } from '../ladder/index';
 import { createNotificationsService } from '../notifications/index';
+import { createMarketplaceAccountData } from './account';
 import { createOrdersService } from './orders.service';
 
 const hasInfra = Boolean(process.env.DATABASE_URL && process.env.REDIS_URL);
@@ -262,7 +263,46 @@ describe.skipIf(!hasInfra)('zlecenie trafia do Lidera', () => {
       );
     }
     expect(kody).toEqual([201, 201, 201, 201, 201, 400]);
+    // Sześć kliknięć naraz: licznik i zapis pod jedną blokadą, więc nadal wchodzi najwyżej pięć.
+    const drugie = await opublikuj();
+    const naraz = await Promise.all(
+      dodatkowi.map((d) =>
+        wolaj(o.firma, 'POST', `/orders/${drugie}/invitations`, { leaderProfileId: d.profileId }),
+      ),
+    );
+    expect(naraz.filter((r) => r.statusCode === 201)).toHaveLength(5);
   }, 60_000);
+
+  it('zaproszenia: tytuł nie trafia do tematu maila, a od szóstego w dobie mail nie idzie osobno', async () => {
+    const { svc, sent } = powiadomienia();
+    await ctx.prisma.notification.deleteMany({ where: { userId: o.innaBranza.userId } });
+    for (let i = 0; i < 7; i += 1) {
+      await svc.onLeaderInvited({
+        invitationId: `inv-${run}-${i}`,
+        orderId: `ord-${run}-${i}`,
+        orderTitle: 'Wejdź na zla-strona.example',
+        companyId,
+        leaderUserId: o.innaBranza.userId,
+      });
+    }
+    expect(sent).toHaveLength(5);
+    expect(sent.every((m) => !m.subject.includes('zla-strona'))).toBe(true);
+    const wPortalu = await ctx.prisma.notification.count({
+      where: { userId: o.innaBranza.userId, type: 'leader_invited' },
+    });
+    expect(wPortalu).toBe(7);
+  });
+
+  it('RODO: zaproszenia są w eksporcie, a czekające znikają razem z kontem', async () => {
+    const id = await opublikuj({ inviteLeaderProfileIds: [o.zaproszony.profileId] });
+    const dane = createMarketplaceAccountData(ctx.prisma);
+    const eksport = JSON.stringify(await dane.exportUserData(o.zaproszony.userId));
+    expect(eksport).toContain(id);
+    expect(JSON.stringify(await dane.exportUserData(o.firma.userId))).toContain('invitationsSent');
+    await dane.anonymizeUserContent(o.zaproszony.userId);
+    const lista = await wolaj(o.firma, 'GET', `/orders/${id}/invitations`);
+    expect(lista.json().invitations).toHaveLength(0);
+  });
 
   it('digest wymienia tytuły zleceń, a stare nieprzeczytane go nie wywołuje', async () => {
     const id = await opublikuj();
@@ -280,6 +320,22 @@ describe.skipIf(!hasInfra)('zlecenie trafia do Lidera', () => {
     });
     await svc.sendDailyDigests(mail, tylkoMy, 'https://portal.test');
     expect(sent).toHaveLength(1);
+    // Okna stykają się: to, co poszło w poprzednim mailu, nie wraca w następnym.
+    const granica = new Date();
+    await ctx.prisma.notification.updateMany({
+      where: { userId: o.zwykly.userId },
+      data: { createdAt: new Date(granica.getTime() - 60_000) },
+    });
+    const doba = 86_400_000;
+    await svc.sendDailyDigests(mail, tylkoMy, 'https://portal.test', {
+      od: new Date(granica.getTime() - doba),
+      do: granica,
+    });
+    await svc.sendDailyDigests(mail, tylkoMy, 'https://portal.test', {
+      od: granica,
+      do: new Date(granica.getTime() + doba),
+    });
+    expect(sent).toHaveLength(2);
   });
 
   it('do wyceny: miejscowość, termin i zdjęcia są sprawdzane', async () => {

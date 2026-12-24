@@ -18,6 +18,10 @@ export function createMarketplaceAccountData(prisma: PrismaClient): AccountDataM
           where: { leaderProfileId: profile.id },
           data: { message: '[treść usunięta]' },
         });
+        // Firma nie ma czekać na odpowiedź od kogoś, kogo już nie ma; skasowanie zwalnia też miejsce na inne zaproszenie.
+        await prisma.orderInvitation.deleteMany({
+          where: { leaderProfileId: profile.id, status: 'PENDING' },
+        });
         await prisma.leaderProfile.update({
           where: { userId },
           data: { headline: 'Profil usunięty', bio: null, isVisible: false },
@@ -34,9 +38,22 @@ export function createMarketplaceAccountData(prisma: PrismaClient): AccountDataM
       const offers = leaderProfile
         ? await prisma.offer.findMany({ where: { leaderProfileId: leaderProfile.id } })
         : [];
+      const invitationsReceived = leaderProfile
+        ? await prisma.orderInvitation.findMany({ where: { leaderProfileId: leaderProfile.id } })
+        : [];
+      const invitationsSent = await prisma.orderInvitation.findMany({
+        where: { invitedByUserId: userId },
+      });
       const ordersCreated = await prisma.order.findMany({ where: { createdById: userId } });
       const reviewsAuthored = await prisma.review.findMany({ where: { authorUserId: userId } });
-      return { leaderProfile, offers, ordersCreated, reviewsAuthored };
+      return {
+        leaderProfile,
+        offers,
+        invitationsReceived,
+        invitationsSent,
+        ordersCreated,
+        reviewsAuthored,
+      };
     },
   };
 }

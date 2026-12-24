@@ -877,6 +877,7 @@
 .v17 .mj-weryf {
   max-width: none;
   border: 0;
+  padding-top: 0; /* globalne `main` ma 40 px, makieta liczy odstęp od góry ekranu */
 }
 @media (max-width: 720px) {
   .v17 .mj-pow-pasek .filtry {

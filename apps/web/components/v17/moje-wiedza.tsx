@@ -267,24 +267,30 @@ export function EdytorPoradnika({
   start,
   branze,
   sam,
-  kopia,
+  konto,
 }: {
   start: Start;
   branze: Array<{ id: string; name: string }>;
   /** true = publikacja od razu; false = najpierw moderator. */
   sam: boolean;
-  /** Klucz kopii w przeglądarce (zawiera konto, bo z komputera może korzystać więcej osób). */
-  kopia: string;
+  /** Id konta do klucza kopii w przeglądarce — z komputera może korzystać więcej osób. */
+  konto: string;
 }) {
   const router = useRouter();
   const formRef = useRef<HTMLFormElement>(null);
   const licznik = useRef(start.czesci.length);
   const [id, setId] = useState(start.id);
+  // Klucz idzie za id, a nie za adresem z pierwszego wejścia: po zapisaniu nowego szkicu odświeżona strona szuka kopii pod jego id.
+  const kopia = `poradnik:${konto}:${id ?? 'nowy'}`;
   const [pola, setPola] = useState<Pola>({
     title: start.title,
     summary: start.summary,
     industryId: start.industryId,
     czesci: start.czesci.map((c, klucz) => ({ ...c, klucz })),
+  });
+  const polaTeraz = useRef(pola);
+  useEffect(() => {
+    polaTeraz.current = pola;
   });
   const [bledy, setBledy] = useState<Bledy>({});
   const [blad, setBlad] = useState<string | null>(null);
@@ -377,7 +383,9 @@ export function EdytorPoradnika({
         window.history.replaceState(null, '', `/panel/wiedza/${idTeraz}`);
       }
       usunKopie();
-      setZmieniony(false);
+      // Kto pisał dalej w trakcie zapisu, ma nadal niezapisane zmiany.
+      const pisalDalej = polaTeraz.current !== pola;
+      setZmieniony(pisalDalej);
       if (publikacja) {
         const { status } = await apiFetch<{ status: GuideStatus }>(`/guides/${idTeraz}/submit`, {
           method: 'POST',
@@ -386,8 +394,8 @@ export function EdytorPoradnika({
         router.refresh();
         return;
       }
-      setZapisano(true);
-      router.refresh();
+      // Bez router.refresh(): po zmianie adresu z „nowy” na id Next montuje edytor od nowa i gubi tekst dopisany po zapisie.
+      setZapisano(!pisalDalej);
     } catch (e) {
       setBlad(tresc(e, 'Nie udało się zapisać. Tekst nadal jest w tym oknie — spróbuj ponownie.'));
       skupPasek(formRef.current);

@@ -193,6 +193,9 @@ interface AnswerAcceptedPayload {
   groupId: string;
 }
 
+/** Ile zaproszeń w dobie dostaje od razu własny mail. */
+const MAX_INVITE_MAILS = 5;
+
 export function createNotificationsService({
   prisma,
   identity,
@@ -279,7 +282,25 @@ export function createNotificationsService({
     },
 
     // Zaproszenie imienne: konkretna Firma czeka na konkretnego Lidera — mail od razu.
+    // Limit po stronie adresata: zaprosić może każdy zarejestrowany, więc od szóstego zaproszenia w dobie mail nie idzie
+    // osobno. Powiadomienie zostaje, a wieczorem zbierze je dzienny mail.
     async onLeaderInvited(p: LeaderInvitedPayload) {
+      const wDobie = await prisma.notification.count({
+        where: {
+          userId: p.leaderUserId,
+          type: 'leader_invited',
+          createdAt: { gte: new Date(Date.now() - 86_400_000) },
+        },
+      });
+      const mail: InstantMail = {
+        // Bez tytułu zlecenia w temacie: wpisuje go nieznana osoba, a nadawcą jest nasza domena.
+        subject: 'Firma zaprasza Cię do zlecenia',
+        lines: [
+          `Firma zaprasza Cię do zlecenia${quoted(p.orderTitle)} w portalu Leaders of Teams.`,
+          'Możesz złożyć ofertę albo odpowiedzieć „Nie tym razem” — wtedy firma nie będzie czekać.',
+        ],
+        path: `/zlecenia/${p.orderId}`,
+      };
       return deliver(
         [
           {
@@ -289,14 +310,7 @@ export function createNotificationsService({
             payload: { orderId: p.orderId, orderTitle: p.orderTitle, invitationId: p.invitationId },
           },
         ],
-        {
-          subject: `Zaproszenie do zlecenia${quoted(p.orderTitle)}`,
-          lines: [
-            `Firma zaprasza Cię do zlecenia${quoted(p.orderTitle)} w portalu Leaders of Teams.`,
-            'Możesz złożyć ofertę albo odpowiedzieć „Nie tym razem” — wtedy firma nie będzie czekać.',
-          ],
-          path: `/zlecenia/${p.orderId}`,
-        },
+        wDobie < MAX_INVITE_MAILS ? mail : undefined,
       );
     },
 
@@ -723,13 +737,17 @@ export function createNotificationsService({
       mail: MailService,
       getRecipients: (userIds: string[]) => Promise<Map<string, { email: string; token: string }>>,
       appBaseUrl: string,
+      // Od poprzedniej wysyłki do tej. Stałe okno „wczoraj z zapasem” powtarzało te same tytuły w dwóch mailach z rzędu.
+      okno: { od: Date; do: Date } = {
+        od: new Date(Date.now() - 26 * 3_600_000),
+        do: new Date(),
+      },
     ): Promise<number> {
       if (!mail.enabled) return 0;
       // Mail tylko wtedy, gdy od wczoraj coś doszło. Do 24.12 jedno nieprzeczytane powiadomienie wysyłało ten sam mail
-      // codziennie bez końca — ponaglanie, którego zakazuje ADR-010. 26 h zamiast 24: zapas na poślizg godziny wysyłki.
-      const od = new Date(Date.now() - 26 * 3_600_000);
+      // codziennie bez końca — ponaglanie, którego zakazuje ADR-010.
       const swieze = await prisma.notification.findMany({
-        where: { readAt: null, createdAt: { gte: od } },
+        where: { readAt: null, createdAt: { gte: okno.od, lt: okno.do } },
         select: { userId: true, type: true, payload: true },
         orderBy: { createdAt: 'desc' },
       });

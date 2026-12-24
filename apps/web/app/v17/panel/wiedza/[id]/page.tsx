@@ -31,7 +31,7 @@ export default async function EdytorV17({ params }: { params: Promise<{ id: stri
     <EkranPanelu d={d} akt="/panel/wiedza" tytul={nowy ? 'Nowy poradnik' : 'Edycja poradnika'}>
       <EdytorPoradnika
         key={id}
-        kopia={`poradnik:${d.user.id}:${id}`}
+        konto={d.user.id}
         branze={branze}
         sam={g?.publishesAlone ?? lista?.publishesAlone ?? false}
         start={{

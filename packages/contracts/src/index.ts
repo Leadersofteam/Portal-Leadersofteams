@@ -815,6 +815,9 @@ export const guideDecisionSchema = z
   .object({
     decision: z.enum(['APPROVE', 'RETURN']),
     note: z.string().trim().max(1000).default(''),
+    // `updatedAt` wersji, którą moderator ma przed oczami. Autor może zmieniać czekający poradnik — bez tego zgoda
+    // opublikowałaby tekst, którego nikt nie przeczytał.
+    version: z.iso.datetime(),
   })
   // Zwrot bez powodu zostawia autora z niczym — nie wie, co poprawić.
   .refine((d) => d.decision === 'APPROVE' || d.note.length >= 10, {

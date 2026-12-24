@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 
+import { jsonLdTekst } from '../lib/jsonld';
 import { bloki, minutyCzytania } from '../lib/poradniki';
 import { kodyZnaczka, tekstyZnaczka, znaczekSvg, type Znaczek } from '../lib/znaczek';
 
@@ -33,6 +34,13 @@ test.describe('czyste funkcje', () => {
     expect(bloki('2024. rok był dobry')).toEqual([{ typ: 'akapit', tekst: '2024. rok był dobry' }]);
     expect(bloki('<b>x</b>')).toEqual([{ typ: 'akapit', tekst: '<b>x</b>' }]);
     expect(minutyCzytania([{ body: 'słowo '.repeat(401) }])).toBe(3);
+  });
+
+  test('dane dla Google: tytuł z </script> nie zamyka znacznika', () => {
+    const headline = 'Rury </script><script>alert(1)</script> <!-- x';
+    const tekst = jsonLdTekst({ headline });
+    expect(tekst).not.toContain('<');
+    expect(JSON.parse(tekst)).toEqual({ headline });
   });
 
   test('znaczek: bez ocen nie ma liczb, nazwa nie wychodzi poza tekst SVG', () => {
@@ -98,13 +106,13 @@ test('Lider: znaczek → szkic poradnika → wysłany do sprawdzenia, niewidoczn
   await expect(lider.getByText(/znakach, komu i w czym pomoże/)).toBeVisible();
   await lider.getByRole('button', { name: 'Zapisz szkic' }).click();
   await expect(lider).toHaveURL(/\/panel\/wiedza\/c[a-z0-9]{20,}$/);
-  await expect(lider.getByRole('status').getByText('Zapisano')).toBeVisible();
-
-  // Niezapisany tekst przeżywa zamknięcie karty.
+  // Bez czekania na „Zapisano”: tekst dopisany tuż po zapisie nie może zniknąć, gdy strona zmienia adres (24.12 znikał).
   await lider
     .getByLabel(/^Wstęp/)
     .fill('Dla właściciela lokalu, który nie wie, czy instalacja jest szczelna.');
-  await lider.waitForTimeout(1_200);
+  await expect(lider.getByLabel(/^Wstęp/)).toHaveValue(/Dla właściciela lokalu/);
+  // Niezapisany tekst przeżywa też zamknięcie karty: kopia powstaje po 0,8 s ciszy.
+  await lider.waitForTimeout(1_500);
   await lider.reload();
   await lider.getByRole('button', { name: 'Przywróć' }).click();
   await expect(lider.getByLabel(/^Wstęp/)).toHaveValue(/Dla właściciela lokalu/);

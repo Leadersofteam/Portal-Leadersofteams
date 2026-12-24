@@ -80,13 +80,13 @@ export function notificationMessage(type: string, payload: Record<string, unknow
     case 'guide_returned':
       return `Moderator prosi o poprawki w poradniku${payload.guideTitle ? ` „${payload.guideTitle}”` : ''}.`;
     case 'inquiry_created':
-      return `Nowe zapytanie o Twoją usługę${payload.listingTitle ? ` „${payload.listingTitle}"` : ''}.`;
+      return `Nowe zapytanie o Twoją usługę${payload.listingTitle ? ` „${payload.listingTitle}”` : ''}.`;
     case 'inquiry_message':
       return 'Nowa wiadomość w zapytaniu o usługę.';
     case 'offer_accepted':
       return 'Twoja oferta została przyjęta.';
     case 'offer_message':
-      return `Nowa wiadomość w rozmowie o ofercie${payload.orderTitle ? ` „${payload.orderTitle}"` : ''}.`;
+      return `Nowa wiadomość w rozmowie o ofercie${payload.orderTitle ? ` „${payload.orderTitle}”` : ''}.`;
     case 'order_delivered':
       return 'Lider oddał pracę — sprawdź ją i potwierdź wykonanie.';
     case 'order_confirmed':

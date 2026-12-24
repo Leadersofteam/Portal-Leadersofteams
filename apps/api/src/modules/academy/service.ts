@@ -13,7 +13,12 @@ import type { PrismaClient } from '../../shared/db';
 import { DomainError, InvalidTransitionError, NotFoundError } from '../../shared/errors';
 import { toBooleanQuery } from '../../shared/fulltext';
 import { emitEvent } from '../../shared/outbox';
-import { FRESH_ACCOUNT_LIMITS, enforceFreshAccountQuota } from '../../shared/quota';
+import {
+  ACCOUNT_LIMITS,
+  FRESH_ACCOUNT_LIMITS,
+  enforceAccountQuota,
+  enforceFreshAccountQuota,
+} from '../../shared/quota';
 import type { Redis } from '../../shared/redis';
 import { slugify } from '../../shared/slug';
 import type { IdentityService } from '../identity/index';
@@ -239,12 +244,16 @@ export function createAcademyService({
           );
         }
       }
-      await enforceFreshAccountQuota(
-        redis,
-        identity.getUserCreatedAt,
-        userId,
-        FRESH_ACCOUNT_LIMITS.guide_submit,
-      );
+      // Wysłanie do moderatora to mail do człowieka, więc limit obejmuje każdego, także stare konto: pętla
+      // „wyślij → wycofaj → wyślij” zasypywałaby mu skrzynkę.
+      if (sam) {
+        await enforceFreshAccountQuota(
+          redis,
+          identity.getUserCreatedAt,
+          userId,
+          FRESH_ACCOUNT_LIMITS.guide_submit,
+        );
+      } else await enforceAccountQuota(redis, userId, ACCOUNT_LIMITS.guide_review);
       await prisma.$transaction(async (tx) => {
         await tx.guide.update({
           where: { id: guideId },
@@ -377,9 +386,9 @@ export function createAcademyService({
       const now = new Date();
       const zatwierdz = input.decision === 'APPROVE';
       await prisma.$transaction(async (tx) => {
-        // `status: 'PENDING'` w warunku: autor mógł wycofać poradnik między odczytem a decyzją.
+        // Stan i wersja w warunku, nie w osobnym odczycie: autor mógł wycofać albo zmienić poradnik, gdy moderator go czytał.
         const zmiana = await tx.guide.updateMany({
-          where: { id: guideId, status: 'PENDING' },
+          where: { id: guideId, status: 'PENDING', updatedAt: new Date(input.version) },
           data: zatwierdz
             ? {
                 status: 'PUBLISHED',
@@ -390,7 +399,9 @@ export function createAcademyService({
             : { status: 'DRAFT', moderatorNote: input.note },
         });
         if (zmiana.count === 0) {
-          throw new InvalidTransitionError('Autor właśnie wycofał ten poradnik');
+          throw new InvalidTransitionError(
+            'Autor zmienił albo wycofał ten poradnik. Odśwież stronę i przeczytaj nową wersję.',
+          );
         }
         await emitEvent(tx, zatwierdz ? 'academy.guide_approved' : 'academy.guide_returned', {
           guideId,
