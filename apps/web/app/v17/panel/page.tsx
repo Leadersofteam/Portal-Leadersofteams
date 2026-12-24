@@ -78,6 +78,20 @@ function zPowiadomienia(n: Powiadomienie): Omit<Dzialanie, 'href' | 'czas' | 'no
         opis: 'Możesz zaprosić kogoś innego',
         cta: 'Zaproś innego',
       };
+    case 'guide_returned':
+      return {
+        ikona: 'note-pencil',
+        tytul: `Moderator prosi o poprawki w poradniku${t('guideTitle')}`,
+        opis: w('note') || 'Popraw go i wyślij jeszcze raz',
+        cta: 'Popraw',
+      };
+    case 'guide_submitted':
+      return {
+        ikona: 'book-open',
+        tytul: `Poradnik czeka na sprawdzenie${t('guideTitle')}`,
+        opis: 'Autor czeka na odpowiedź',
+        cta: 'Sprawdź',
+      };
     case 'offer_message':
       return {
         ikona: 'chat-teardrop-text',

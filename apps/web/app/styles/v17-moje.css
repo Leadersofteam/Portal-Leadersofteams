@@ -479,3 +479,407 @@
     margin-top: 6px;
   }
 }
+
+/* Wizytówka Lidera (/panel/wizytowka, 24.12). */
+.v17 .wz {
+  display: grid;
+  gap: 20px;
+}
+.v17 .wz-podglad {
+  display: grid;
+  place-items: center;
+  padding: 28px 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  /* Tło celowo spoza motywu Portalu: udaje obcą stronę, na której znaczek stanie. */
+  background: #eef0f5;
+}
+.v17 .wz-podglad[data-motyw='ciemny'] {
+  background: #05060a;
+}
+.v17 .wz-podglad img {
+  max-width: 100%;
+  height: auto;
+}
+.v17 .wz-motyw {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.v17 .wz-motyw legend {
+  float: left;
+  padding: 0;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+.v17 .wz-motyw label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-size: 14.5px;
+  color: var(--text-strong);
+  cursor: pointer;
+}
+.v17 .wz-forma {
+  display: grid;
+  gap: 10px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+.v17 .wz-forma h2 {
+  margin: 0;
+  font: 700 17px/1.25 var(--font-display);
+  color: var(--text-strong);
+}
+.v17 .wz-forma p {
+  margin: 0;
+  max-width: 60ch;
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+.v17 .wz-forma pre {
+  margin: 0;
+  padding: 12px 14px;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-2);
+  font:
+    500 12.5px/1.55 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    monospace;
+  color: var(--text-body);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.v17 .wz-forma pre.proza {
+  font: 500 14.5px/1.55 var(--font-sans);
+}
+.v17 .wz-kopiuj {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  font-size: 13.5px;
+  color: var(--text-muted);
+}
+
+/* Poradniki Liderów (/wiedza i /panel/wiedza, 24.12). */
+.v17 .wd-branze {
+  display: flex;
+  gap: 8px;
+  padding: 12px 20px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  border-bottom: 1px solid var(--line);
+}
+.v17 .wd-branze .filtr {
+  flex: none;
+}
+.v17 .wd-w {
+  display: grid;
+  gap: 8px;
+  padding: 20px;
+  border-bottom: 1px solid var(--line);
+}
+.v17 .wd-w h2 {
+  margin: 0;
+  font: 800 20px/1.25 var(--font-display);
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+.v17 .wd-w h2 a {
+  color: var(--text-strong);
+  text-decoration: none;
+}
+.v17 .wd-w h2 a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.v17 .wd-w p {
+  margin: 0;
+  max-width: 68ch;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--text-body);
+}
+.v17 .wd-meta,
+.v17 .wd-kto {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  font-size: 13.5px;
+  color: var(--text-muted);
+}
+.v17 .wd-kto b {
+  color: var(--text-strong);
+  font-weight: 650;
+}
+.v17 .wd-det {
+  padding: 4px 20px 32px;
+}
+.v17 .wd-art {
+  max-width: 68ch;
+}
+.v17 .wd-art h1,
+.v17 .wd-art .wd-tyt {
+  margin: 6px 0 0;
+  font: 800 32px/1.15 var(--font-display);
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+  color: var(--text-strong);
+}
+.v17 .wd-branza {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 650;
+}
+.v17 .wd-lead {
+  margin: 14px 0 0;
+  font-size: 18px;
+  line-height: 1.55;
+  color: var(--text-strong);
+}
+.v17 .wd-podpis {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 20px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--line);
+}
+.v17 .wd-podpis > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 10px;
+  flex: 1;
+  min-width: 0;
+}
+.v17 .wd-podpis b {
+  color: var(--text-strong);
+}
+.v17 .wd-podpis small {
+  width: 100%;
+  font-size: 13.5px;
+  color: var(--text-muted);
+}
+.v17 .wd-spis {
+  margin-top: 20px;
+}
+.v17 .wd-spis h2 {
+  margin: 0;
+  font: 700 15px/1.3 var(--font-sans);
+  color: var(--text-muted);
+}
+.v17 .wd-spis ol {
+  margin: 4px 0 0;
+  padding-left: 22px;
+}
+.v17 .wd-spis a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+}
+.v17 .wd-czesc {
+  margin-top: 36px;
+  /* Nagłówek strony jest przyklejony: bez zapasu skok ze spisu chowa pod nim tytuł części. */
+  scroll-margin-top: 84px;
+}
+.v17 .wd-czesc h2 {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0;
+  font: 800 23px/1.25 var(--font-display);
+  letter-spacing: -0.02em;
+  color: var(--text-strong);
+}
+.v17 .wd-czesc h2 .nr {
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.v17 .wd-czesc p,
+.v17 .wd-czesc li {
+  font-size: 16.5px;
+  line-height: 1.68;
+  color: var(--text-body);
+  overflow-wrap: anywhere;
+}
+.v17 .wd-czesc p {
+  margin: 14px 0 0;
+}
+.v17 .wd-czesc ul,
+.v17 .wd-czesc ol {
+  margin: 12px 0 0;
+  padding-left: 24px;
+}
+.v17 .wd-czesc li + li {
+  margin-top: 6px;
+}
+.v17 .wd-zdj {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 18px;
+}
+.v17 .wd-zdj.jedno {
+  grid-template-columns: 1fr;
+}
+.v17 .wd-zdj img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.v17 .wd-zdj.jedno img {
+  aspect-ratio: auto;
+  max-height: 560px;
+}
+.v17 .wd-autor {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 16px;
+  margin-top: 40px;
+  padding: 18px;
+  border: 1px solid var(--line-2);
+  border-radius: 14px;
+  background: var(--surface);
+}
+.v17 .wd-autor > div {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+.v17 .wd-autor h2 {
+  margin: 0;
+  font: 800 18px/1.25 var(--font-display);
+}
+.v17 .wd-autor h2 a {
+  color: var(--text-strong);
+}
+.v17 .wd-autor p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin: 4px 0 0;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+.v17 .wd-zglos {
+  margin-top: 10px;
+}
+.v17 .wd-inne {
+  margin: 32px -20px 0;
+  border-top: 1px solid var(--line);
+}
+.v17 .wd-inne > h2 {
+  margin: 20px 20px 0;
+  font: 800 18px/1.25 var(--font-display);
+  color: var(--text-strong);
+}
+.v17 .wd-uwaga {
+  display: block;
+  margin-top: 4px;
+  color: var(--text-body);
+}
+.v17 .wd-ed {
+  position: relative;
+}
+.v17 .wd-ed-ak {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: -8px;
+}
+.v17 .wd-ed-ak .ikonka:disabled {
+  opacity: 0.35;
+}
+.v17 .wd-dodaj {
+  margin-top: 22px;
+}
+.v17 .wd-edytor .info + .info,
+.v17 .wd-edytor .info + form {
+  margin-top: 12px;
+}
+.v17 .wd-kolejka {
+  padding: 18px 20px;
+  border-bottom: 1px solid var(--line);
+}
+@media (max-width: 720px) {
+  .v17 .wd-branze,
+  .v17 .wd-w {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+  .v17 .wd-det {
+    padding: 4px 16px 28px;
+  }
+  .v17 .wd-inne {
+    margin-inline: -16px;
+  }
+  .v17 .wd-inne > h2 {
+    margin-inline: 16px;
+  }
+  .v17 .wd-art h1,
+  .v17 .wd-art .wd-tyt {
+    font-size: 26px;
+  }
+  .v17 .wd-lead {
+    font-size: 17px;
+  }
+  .v17 .wd-autor .vbtn {
+    width: 100%;
+  }
+}
+
+/* /powiadomienia i /weryfikacja (P3, 24.12) — makieta miała te odstępy w atrybutach style. */
+.v17 .mj-pow-pasek {
+  justify-content: space-between;
+  align-items: center;
+}
+.v17 .mj-pow-pasek .filtry {
+  padding: 0;
+  min-width: 0;
+}
+.v17 .mj-pow {
+  margin-top: 12px;
+}
+.v17 .gora .ikonka {
+  position: relative;
+}
+.v17 .gora .kropka {
+  position: absolute;
+  top: 2px;
+  right: 0;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: var(--primary-500);
+  color: var(--on-accent);
+  font: 700 11px/18px var(--font-sans);
+  text-align: center;
+}
+.v17 .mj-weryf {
+  max-width: none;
+  border: 0;
+}
+@media (max-width: 720px) {
+  .v17 .mj-pow-pasek .filtry {
+    flex: 1 1 100%;
+  }
+}

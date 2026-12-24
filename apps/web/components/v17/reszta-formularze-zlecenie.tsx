@@ -8,7 +8,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties, FormEvent } from 'react';
 
-import { MAX_ORDER_ATTACHMENTS, fileVariantUrl } from '@lot/contracts';
+import { MAX_ORDER_ATTACHMENTS } from '@lot/contracts';
 
 import { DRAFT_KEY, type ForLeader } from '@/lib/szkic-zlecenia';
 import { ApiRequestError, apiFetch } from '@/lib/api';
@@ -22,6 +22,7 @@ import { Info, Pole } from './formy';
 import { Ico } from './ico';
 import { SzkieletFormularza, calkowita, kontrolka, skupBlad, skupPasek } from './reszta-formularze';
 import { Wstecz, zl } from './rynek';
+import { ZdjeciaPole } from './zdjecia-pole';
 import { Aw, Szczebelki } from './znaki';
 
 interface Firma {
@@ -122,63 +123,6 @@ function zapiszSzkic(p: Pola, lider: ForLeader | null) {
 }
 
 /** Zdjęcia tylko po zalogowaniu: plik musi mieć właściciela, a gość jeszcze nie ma konta. */
-function ZdjeciaZlecenia({ upload }: { upload: ReturnType<typeof useImageUpload> }) {
-  return (
-    <div className={upload.error ? 'pf zle' : 'pf'}>
-      <span className="et">
-        Zdjęcia
-        <small>
-          opcjonalnie, {upload.images.length} z {upload.max}
-        </small>
-      </span>
-      <div className="miniatury" style={{ marginTop: 0 }}>
-        {upload.images.map((z, i) => (
-          <span className="mini" key={z.fileId}>
-            <img src={fileVariantUrl(z.fileId, 'thumb')} alt={z.name} />
-            <button
-              type="button"
-              aria-label={`Usuń zdjęcie ${i + 1}`}
-              onClick={() => upload.remove(z.fileId)}
-            >
-              <Ico n="x" zwykla />
-            </button>
-          </span>
-        ))}
-        {upload.full ? null : (
-          <button
-            className="mini dodaj"
-            type="button"
-            aria-label="Dodaj zdjęcia"
-            disabled={upload.uploading}
-            onClick={() => upload.inputRef.current?.click()}
-          >
-            <Ico n={upload.uploading ? 'hourglass-medium' : 'plus'} zwykla />
-          </button>
-        )}
-      </div>
-      <input
-        ref={upload.inputRef}
-        type="file"
-        accept="image/jpeg,image/png,image/webp"
-        multiple
-        hidden
-        aria-label="Zdjęcia do zlecenia"
-        onChange={(e) => void upload.onPick(e)}
-      />
-      {upload.error ? (
-        <span className="err" role="alert">
-          <Ico n="warning-circle" />
-          {upload.error}
-        </span>
-      ) : null}
-      <span className="pom">
-        Pokaż, co jest dziś: miejsce, instalację, ekran, plan. JPEG, PNG lub WebP, do 5 MB.{' '}
-        <b>Zdjęcia zobaczy każdy, kto otworzy zlecenie</b> — bez twarzy, dokumentów i adresów.
-      </span>
-    </div>
-  );
-}
-
 export function ZlecenieFormularz({
   gosc,
   firmy,
@@ -578,7 +522,13 @@ export function ZlecenieFormularz({
                   Wstaw pytania do opisu
                 </button>
               </div>
-              {gosc ? null : <ZdjeciaZlecenia upload={upload} />}
+              {gosc ? null : (
+                <ZdjeciaPole upload={upload} opis="Zdjęcia do zlecenia">
+                  Pokaż, co jest dziś: miejsce, instalację, ekran, plan. JPEG, PNG lub WebP, do 5
+                  MB. <b>Zdjęcia zobaczy każdy, kto otworzy zlecenie</b> — bez twarzy, dokumentów i
+                  adresów.
+                </ZdjeciaPole>
+              )}
               {gosc && (
                 <>
                   {budzet}

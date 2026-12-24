@@ -216,7 +216,7 @@ export function Zglos({
   subjectId,
   etykieta = true,
 }: {
-  subjectType: 'POST' | 'THREAD' | 'SOCIAL_POST';
+  subjectType: 'POST' | 'THREAD' | 'SOCIAL_POST' | 'GUIDE';
   subjectId: string;
   etykieta?: boolean;
 }) {

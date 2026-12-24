@@ -148,3 +148,36 @@ export function threadQaJsonLd(t: {
     },
   };
 }
+
+/** Poradnik Lidera: Article z autorem. Bez ocen i liczby czytelników — nie zbieramy ich (ADR-010). */
+export function guideJsonLd(g: {
+  slug: string;
+  title: string;
+  summary: string;
+  publishedAt: string | null;
+  updatedAt: string;
+  industry: { name: string } | null;
+  lessons: Array<{ images: string[] }>;
+  author: { displayName: string; handle: string | null };
+}): Json {
+  const zdjecie = g.lessons.flatMap((l) => l.images)[0];
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: g.title,
+    description: g.summary,
+    mainEntityOfPage: `${SITE_URL}/wiedza/${g.slug}`,
+    inLanguage: 'pl',
+    isAccessibleForFree: true,
+    ...(g.publishedAt ? { datePublished: g.publishedAt } : {}),
+    dateModified: g.updatedAt,
+    ...(g.industry ? { articleSection: g.industry.name } : {}),
+    ...(zdjecie ? { image: `${SITE_URL}/api/v1/files/${zdjecie}` } : {}),
+    author: {
+      '@type': 'Person',
+      name: g.author.displayName,
+      ...(g.author.handle ? { url: `${SITE_URL}/profil/${g.author.handle}` } : {}),
+    },
+    publisher: { '@type': 'Organization', name: 'Leaders of Teams', url: SITE_URL },
+  };
+}

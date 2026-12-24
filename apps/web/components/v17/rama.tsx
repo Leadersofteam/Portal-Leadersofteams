@@ -8,6 +8,7 @@ import { ECOSYSTEM_OTHERS } from '@/lib/ecosystem';
 import { Ico } from './ico';
 import type { IcoName } from './ico';
 import { KontoMenu, KontoWyzwalacz } from './konto';
+import { LicznikPowiadomien } from './licznik';
 import { TloSiec } from './tlo-siec';
 import { Aw, Odznaka } from './znaki';
 
@@ -25,6 +26,7 @@ export type MenuKlucz =
   | 'zlecenia'
   | 'uslugi'
   | 'pytania'
+  | 'wiedza'
   | 'liderzy'
   | 'drabinka'
   | 'powiadomienia'
@@ -36,6 +38,7 @@ const MENU: Array<[Exclude<MenuKlucz, ''>, string, IcoName, string]> = [
   ['zlecenia', 'Zlecenia', 'clipboard-text', '/zlecenia'],
   ['uslugi', 'Usługi', 'storefront', '/uslugi'],
   ['pytania', 'Pytania', 'chats-circle', '/pytania'],
+  ['wiedza', 'Poradniki', 'book-open', '/wiedza'],
   ['liderzy', 'Liderzy', 'users-three', '/liderzy'],
   ['drabinka', 'Drabinka', 'ladder', '/drabinka'],
   ['powiadomienia', 'Powiadomienia', 'bell', '/powiadomienia'],
@@ -128,8 +131,10 @@ export function Rama({
           <Ico n="magnifying-glass" />
         </Link>
         {goscP1b ? null : (
-          <Link className="ikonka" href="/powiadomienia" aria-label="Powiadomienia">
+          <Link className="ikonka" href="/powiadomienia">
             <Ico n="bell" />
+            <span className="sr">Powiadomienia</span>
+            {ja ? <LicznikPowiadomien /> : null}
           </Link>
         )}
         {ja ? (
@@ -166,6 +171,9 @@ export function Rama({
                 >
                   <Ico n={ik} />
                   <span className="etk">{t}</span>
+                  {ja && k === 'powiadomienia' ? (
+                    <LicznikPowiadomien className="kropka etk" />
+                  ) : null}
                 </Link>
               </li>
             ))}

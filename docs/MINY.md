@@ -588,3 +588,21 @@ tej samej listy — inaczej para makieta ↔ aplikacja pokazuje krótszą półk
   Zmierzone: prod `/feed` 2 z 12 kliknięć, lokalnie `/feed` i `/panel/punkty` podobnie. Przyczyna w Next/React NIEUSTALONA (next 15.5.29).
 - W teście wygląda to na niestabilny test („timeout na waitForURL”) — nie wydłużaj czekania, policz udane kliknięcia w serii.
 - Gdy serwer i tak ma całą listę, odsłaniaj wiersze w kliencie (`components/v17/moje-porcje.tsx`).
+- **PRZYCZYNA (24.12):** React wbudowany w Next 15.5 (`19.2.0-canary-0bdb9206`) gubi sygnał „obietnica gotowa”. Korzeń zostaje z
+  `pendingLanes === suspendedLanes`, `pingedLanes = 0` i bez zaplanowanego zadania; dowolna zmiana stanu go wznawia (48 ms).
+- **OCHRONA:** `components/straznik-nawigacji.tsx` po każdej odpowiedzi `_rsc=` szturcha Reacta pustą zmianą stanu (50/400/1500/4000 ms).
+  Ta sama budowa, `/feed`: bez strażnika 3 z 8 zgubione, ze strażnikiem 0 z 30. Po podniesieniu Next powtórz obie serie
+  (`audyt/harness/klikniecia-seria.mjs … bez-straznika`) i dopiero wtedy decyduj o zdjęciu.
+
+## 24.12 — program „Lider spotyka Firmę”
+
+- **`.partial()` na schemacie z `.default()` po cichu czyści pola.** `PATCH` bez pola dostaje wartość domyślną i ją zapisuje. Zod 4:
+  albo zapis całości (`PUT`, jak poradniki), albo schemat łatki bez `.default()`.
+- **`next/og` z polskimi literami pobiera kroje z `fonts.googleapis.com`** (3 żądania na obraz, zmierzone) — złamanie ADR-009 bez śladu w kodzie.
+  Kroje leżą w `apps/web/public/fonty`, a `czystyTekst()` w `lib/og.tsx` wycina znaki spoza nich (emoji i gwiazdki też szły po sieć).
+- **`.next/server/route-cache`** — od Next 15.5.29 odświeżone odpowiedzi idą obok `app`, więc `chown` w `Dockerfile.web` musi go obejmować
+  (134 wpisy `EACCES` na dobę na produkcji).
+- **Komponent kliencki nie importuje wartości z `lib/znaczek.ts`** (ciągnie `server-api` → `next/headers`). Kody liczy strona, klient dostaje tekst.
+- **`:not()` podnosi wagę selektora.** Reguła bazowa `.pf input:not(…)×3` wygrywała z `.pf.zle input` i ramka błędu nie działała na żadnym
+  polu jednowierszowym. Wariant musi powtórzyć te same `:not()`.
+- **`next dev` jest na tym VPS za wolny do testów** (kompilacja strony 20–60 s) — zrzuty i pomiary rób na `next build` + `next start`.

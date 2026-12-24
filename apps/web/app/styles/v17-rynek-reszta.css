@@ -215,7 +215,8 @@
   line-height: 1.5;
   color: var(--text-muted);
 }
-.v17 .pf.zle input,
+/* Te same :not() co w regule bazowej — bez nich ramka błędu przegrywała przy polach jednowierszowych (zastane do 24.12). */
+.v17 .pf.zle input:not([type='radio']):not([type='checkbox']):not([type='file']),
 .v17 .pf.zle textarea,
 .v17 .pf.zle select {
   border-color: var(--danger);

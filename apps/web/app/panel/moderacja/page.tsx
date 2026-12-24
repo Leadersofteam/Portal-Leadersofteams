@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation';
 import { moderationSubjectHref, subjectLabel, type ModerationCase } from '@/lib/moderation';
 import { serverApi } from '@/lib/server-api';
 
+import { GuideQueue, type PendingGuide } from './guide-queue';
 import { ResolveButtons } from './resolve-buttons';
 
 export const metadata = { title: 'Moderacja — Leaders of Teams' };
@@ -13,7 +14,10 @@ export default async function ModerationPage() {
   if (!me?.user) redirect('/logowanie');
   if (!['MODERATOR', 'ADMIN'].includes(me.user.role)) redirect('/panel');
 
-  const data = await serverApi<{ cases: ModerationCase[] }>('/moderation/cases?status=OPEN');
+  const [data, guides] = await Promise.all([
+    serverApi<{ cases: ModerationCase[] }>('/moderation/cases?status=OPEN'),
+    serverApi<{ guides: PendingGuide[] }>('/moderation/guides'),
+  ]);
   const cases = data?.cases ?? [];
 
   return (
@@ -27,6 +31,8 @@ export default async function ModerationPage() {
         otworzyć i ukryć. <strong>Sygnały antyfraudowe</strong> wstrzymują punkty w karencji do
         decyzji człowieka (ADR-004) — „Zwolnij" przywraca je do karencji, „Odrzuć" cofa trwale.
       </p>
+
+      <GuideQueue guides={guides?.guides ?? []} />
 
       {cases.length === 0 ? (
         <p className="muted">Brak otwartych spraw. 🎉</p>

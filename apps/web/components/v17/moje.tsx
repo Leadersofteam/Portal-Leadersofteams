@@ -10,6 +10,8 @@ const ZAKLADKI_LIDERA: Array<[string, string]> = [
   ['/panel/profil', 'Profil'],
   ['/panel/uslugi', 'Usługi'],
   ['/panel/oferty', 'Oferty'],
+  // Poradniki (24.12) — obok usług i ofert, bo to też rzecz, którą Lider pokazuje na zewnątrz.
+  ['/panel/wiedza', 'Poradniki'],
   ['/panel/zapisane', 'Zapisane'],
   ['/panel/punkty', 'Punkty'],
   ['/panel/konto', 'Konto i dane'],

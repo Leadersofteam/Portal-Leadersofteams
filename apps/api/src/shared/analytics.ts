@@ -70,6 +70,9 @@ const KNOWN_PATHS = new Set([
   '/panel/uslugi',
   '/panel/uzytkownicy',
   '/panel/zapros',
+  '/panel/wizytowka',
+  '/panel/wiedza',
+  '/panel/wiedza/:id',
   '/panel/zapisane',
   '/panel/zlecenia',
   '/porownanie/:id',
@@ -91,6 +94,8 @@ const KNOWN_PATHS = new Set([
   '/uslugi/:id/edytuj',
   '/watki/:id',
   '/weryfikacja',
+  '/wiedza',
+  '/wiedza/:id',
   '/wpisy/:id',
   '/wypis-digest',
   '/zapytania/:id',
@@ -125,7 +130,7 @@ const STATIC_SEGMENTS = new Set(['nowa', 'nowe', 'pytania', 'post', 'branza']);
 // PL4: `branza` i `porownanie` niosą po sobie slug (`/uslugi/branza/marketing`,
 // `/porownanie/oferteo`) — krótszy niż próg, więc bez tej listy huby SEO
 // wpadałyby do `/inne`, czyli dokładnie ruch, który PL4 ma zmierzyć.
-const DYNAMIC_PARENTS = new Set(['profil', 'tematy', 'uslugi', 'branza', 'porownanie']);
+const DYNAMIC_PARENTS = new Set(['profil', 'tematy', 'uslugi', 'branza', 'porownanie', 'wiedza']);
 
 function isIdentifierSegment(segment: string, parent: string | undefined): boolean {
   if (STATIC_SEGMENTS.has(segment)) return false;

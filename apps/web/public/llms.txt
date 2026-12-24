@@ -9,6 +9,7 @@
 - [Dla firm](https://leadersofteams.pl/dla-firm): jak opisać potrzebę bez konta, oferty, rozmowa przy ofercie, cykl zlecenia i obustronna ocena.
 - [Szukam wykonawcy](https://leadersofteams.pl/szukam-wykonawcy): trzy drogi do Lidera — zlecenie, gotowa usługa, konkretny Lider.
 - [Usługi Liderów](https://leadersofteams.pl/uslugi), [Zlecenia](https://leadersofteams.pl/zlecenia), [Liderzy](https://leadersofteams.pl/liderzy): katalogi z hubami per branża (`/uslugi/branza/<slug>`, `/zlecenia/branza/<slug>`, `/liderzy/branza/<slug>`).
+- [Poradniki Liderów](https://leadersofteams.pl/wiedza): darmowe poradniki pisane przez Liderów, z poziomem i ocenami autora; czytanie bez konta, publikacja nie daje punktów.
 - [Pytania i odpowiedzi](https://leadersofteams.pl/pytania): rozwiązane wątki Q&A z grup branżowych.
 - Porównania: [Oferteo](https://leadersofteams.pl/porownanie/oferteo), [Fixly](https://leadersofteams.pl/porownanie/fixly), [Useme](https://leadersofteams.pl/porownanie/useme).
 

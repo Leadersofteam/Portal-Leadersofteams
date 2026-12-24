@@ -58,6 +58,8 @@ test.describe('flaga wyglądu V17', () => {
       '/panel/ulubione',
       '/panel/punkty',
       '/panel/zapros',
+      '/powiadomienia',
+      '/weryfikacja',
     ]) {
       expect(decydujWyglad(p, null, undefined).rewrite, p).toBe(false);
       expect(decydujWyglad(p, null, 'v17').rewrite, p).toBe(false);
@@ -68,6 +70,20 @@ test.describe('flaga wyglądu V17', () => {
     expect(decydujWyglad('/panel/', null, 'v17p3').cel).toBe('/v17/panel');
     for (const p of ['/panel/moderacja', '/panel/analityka', '/panel/uzytkownicy']) {
       expect(decydujWyglad(p, 'v17p3', undefined).rewrite, p).toBe(false);
+    }
+  });
+
+  test('ekrany z 24.12 (poradniki, wizytówka): V17 bez żadnej flagi', () => {
+    for (const p of [
+      '/wiedza',
+      '/wiedza/jak-przygotowac-dom-a1b2c3',
+      '/panel/wizytowka',
+      '/panel/wiedza',
+      '/panel/wiedza/nowy',
+    ]) {
+      for (const cookie of [undefined, 'v17p3', 'off']) {
+        expect(decydujWyglad(p, null, cookie).rewrite, `${p} ${cookie}`).toBe(true);
+      }
     }
   });
 

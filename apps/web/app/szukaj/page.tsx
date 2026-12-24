@@ -13,11 +13,11 @@ export const metadata = {
   robots: { index: false, follow: true },
 };
 
-type Tab = 'uslugi' | 'liderzy' | 'zlecenia' | 'wpisy' | 'pytania';
+type Tab = 'uslugi' | 'liderzy' | 'zlecenia' | 'wpisy' | 'pytania' | 'poradniki';
 
 interface SearchResults {
   q: string;
-  counts: Record<'listings' | 'leaders' | 'orders' | 'posts' | 'threads', number>;
+  counts: Record<'listings' | 'leaders' | 'orders' | 'posts' | 'threads' | 'guides', number>;
   listings: Array<{
     id: string;
     slug: string;
@@ -55,6 +55,13 @@ interface SearchResults {
     author: { displayName: string; handle: string | null };
   }>;
   threads: Array<{ id: string; title: string; status: string }>;
+  guides: Array<{
+    id: string;
+    slug: string;
+    title: string;
+    summary: string;
+    authorDisplayName: string;
+  }>;
 }
 
 const TABS: Array<{ key: Tab; label: string; countKey: keyof SearchResults['counts'] }> = [
@@ -63,6 +70,7 @@ const TABS: Array<{ key: Tab; label: string; countKey: keyof SearchResults['coun
   { key: 'zlecenia', label: 'Zlecenia', countKey: 'orders' },
   { key: 'wpisy', label: 'Wpisy', countKey: 'posts' },
   { key: 'pytania', label: 'Pytania', countKey: 'threads' },
+  { key: 'poradniki', label: 'Poradniki', countKey: 'guides' },
 ];
 
 export default async function SearchPage({
@@ -108,8 +116,8 @@ export default async function SearchPage({
 
       {q.length < 2 ? (
         <EmptyState art="search" title="Wpisz, czego szukasz">
-          Przeszukamy naraz usługi Liderów, katalog Liderów, otwarte zlecenia, wpisy społeczności i
-          pytania w grupach.
+          Przeszukamy naraz usługi Liderów, katalog Liderów, otwarte zlecenia, wpisy społeczności,
+          pytania w grupach i poradniki.
         </EmptyState>
       ) : total === 0 ? (
         <EmptyState
@@ -239,6 +247,23 @@ export default async function SearchPage({
                     <h3>
                       <Link href={`/watki/${t.id}`}>{t.title}</Link>
                     </h3>
+                  </div>
+                </div>
+              ))
+            ))}
+
+          {tab === 'poradniki' &&
+            (data!.guides.length === 0 ? (
+              <p className="muted">Brak poradników dla tej frazy.</p>
+            ) : (
+              data!.guides.map((g) => (
+                <div key={g.id} className="list-row list-row--stack">
+                  <div>
+                    <h3>
+                      <Link href={`/wiedza/${g.slug}`}>{g.title}</Link>
+                    </h3>
+                    <div className="meta">{g.authorDisplayName}</div>
+                    <p>{g.summary}</p>
                   </div>
                 </div>
               ))

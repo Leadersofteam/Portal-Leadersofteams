@@ -73,6 +73,12 @@ export function notificationMessage(type: string, payload: Record<string, unknow
       return `Firma zaprasza Cię do zlecenia${payload.orderTitle ? ` „${payload.orderTitle}”` : ''}.`;
     case 'invitation_declined':
       return `Zaproszony Lider nie podejmie się tym razem zlecenia${payload.orderTitle ? ` „${payload.orderTitle}”` : ''}.`;
+    case 'guide_submitted':
+      return `Poradnik czeka na sprawdzenie${payload.guideTitle ? `: „${payload.guideTitle}”` : ''}.`;
+    case 'guide_approved':
+      return `Twój poradnik jest opublikowany${payload.guideTitle ? `: „${payload.guideTitle}”` : ''}.`;
+    case 'guide_returned':
+      return `Moderator prosi o poprawki w poradniku${payload.guideTitle ? ` „${payload.guideTitle}”` : ''}.`;
     case 'inquiry_created':
       return `Nowe zapytanie o Twoją usługę${payload.listingTitle ? ` „${payload.listingTitle}"` : ''}.`;
     case 'inquiry_message':
@@ -132,6 +138,9 @@ export function notificationHref(type: string, payload: Record<string, unknown>)
   // widzi listę ofert, a odpowiedź pisze się w wątku (PL1).
   if ((type === 'offer_message' || type === 'offer_submitted') && payload.offerId)
     return `/oferty/${payload.offerId}`;
+  if (type === 'guide_submitted') return '/panel/moderacja';
+  if (type === 'guide_approved' && payload.slug) return `/wiedza/${payload.slug}`;
+  if (type === 'guide_returned' && payload.guideId) return `/panel/wiedza/${payload.guideId}`;
   if (payload.orderId) return `/zlecenia/${payload.orderId}`;
   if (type === 'level_achieved') return '/panel/punkty';
   return '/powiadomienia';

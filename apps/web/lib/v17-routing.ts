@@ -77,6 +77,17 @@ export const V17_P3_ROUTES = [
   /^\/panel\/ulubione$/,
   /^\/panel\/punkty$/,
   /^\/panel\/zapros$/,
+  /^\/powiadomienia$/,
+  /^\/weryfikacja$/,
+];
+
+/** Ekrany napisane od razu w V17 (24.12): starego widoku nigdy nie było, więc nie zależą od żadnej flagi. */
+export const V17_NOWE_ROUTES = [
+  /^\/wiedza$/,
+  /^\/wiedza\/[^/]+$/,
+  /^\/panel\/wizytowka$/,
+  /^\/panel\/wiedza$/,
+  /^\/panel\/wiedza\/[^/]+$/,
 ];
 
 // `v17`, `v17p6` i `v17p2` to dawne opt-iny: zapisane ciasteczka i linki nadal działają i znaczą to samo co brak flagi.
@@ -114,7 +125,11 @@ export function decydujWyglad(
   }
   // Bez `cel` middleware składa adres z surowej ścieżki, więc przy obciętym ukośniku podajemy go sami.
   const przyciety = path === adres ? {} : { cel: `/v17${path}` };
-  if ([...V17_ROUTES, ...V17_RYNEK_ROUTES, ...V17_P2_ROUTES].some((re) => re.test(path))) {
+  if (
+    [...V17_ROUTES, ...V17_RYNEK_ROUTES, ...V17_P2_ROUTES, ...V17_NOWE_ROUTES].some((re) =>
+      re.test(path),
+    )
+  ) {
     return { rewrite: true, ...przyciety, ...dodatek };
   }
   // Parametr wygrywa z ciasteczkiem: `?wyglad=off` ma od razu pokazać stary widok, nie dopiero od następnego żądania.

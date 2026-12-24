@@ -55,6 +55,8 @@ const KONTO: Array<[IcoName, string, string]> = [
 ];
 const PORTAL: Array<[IcoName, string, string]> = [
   ['users-three', 'Liderzy', '/liderzy'],
+  // Dolny pasek na telefonie ma pięć miejsc — poradniki są tam dostępne z tego menu.
+  ['book-open', 'Poradniki', '/wiedza'],
   ['users', 'Grupy branżowe', '/grupy'],
   ['footprints', 'Droga Lidera', '/droga'],
   ['buildings', 'Dla firm', '/dla-firm'],

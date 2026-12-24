@@ -59,6 +59,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: url('/dla-firm'), changeFrequency: 'weekly', priority: 0.8 },
     // PL4: baza wiedzy Q&A i strony porównawcze.
     { url: url('/pytania'), changeFrequency: 'daily', priority: 0.7 },
+    { url: url('/wiedza'), changeFrequency: 'daily', priority: 0.8 },
     ...POROWNANIA.map((p): Entry => ({
       url: url(`/porownanie/${p.slug}`),
       changeFrequency: 'monthly',
@@ -66,13 +67,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     })),
   ];
 
-  const [leaderRows, orderRows, groupRows, listingRows, industriesData] = await Promise.all([
-    collectAll<{ id: string }>('/leaders', 'leaders'),
-    collectAll<{ id: string }>('/orders', 'orders'),
-    collectAll<{ id: string }>('/groups', 'groups'),
-    collectAll<{ slug: string }>('/listings', 'listings'),
-    publicApi<{ industries: Array<{ slug: string }> }>('/industries', 3600).catch(() => null),
-  ]);
+  const [leaderRows, orderRows, groupRows, listingRows, guideRows, industriesData] =
+    await Promise.all([
+      collectAll<{ id: string }>('/leaders', 'leaders'),
+      collectAll<{ id: string }>('/orders', 'orders'),
+      collectAll<{ id: string }>('/groups', 'groups'),
+      collectAll<{ slug: string }>('/listings', 'listings'),
+      collectAll<{ slug: string; updatedAt: string }>('/guides', 'guides'),
+      publicApi<{ industries: Array<{ slug: string }> }>('/industries', 3600).catch(() => null),
+    ]);
   const leaders = { leaders: leaderRows };
   const orders = { orders: orderRows };
   const groups = { groups: groupRows };
@@ -91,6 +94,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.7,
   }));
 
+  const guideEntries: Entry[] = guideRows.map((g) => ({
+    url: url(`/wiedza/${g.slug}`),
+    lastModified: g.updatedAt,
+    changeFrequency: 'monthly',
+    priority: 0.8,
+  }));
   const leaderEntries: Entry[] = (leaders?.leaders ?? []).map((l) => ({
     url: url(`/liderzy/${l.id}`),
     changeFrequency: 'weekly',
@@ -121,6 +130,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...staticEntries,
     ...hubEntries,
     ...listingEntries,
+    ...guideEntries,
     ...leaderEntries,
     ...orderEntries,
     ...groupEntries,

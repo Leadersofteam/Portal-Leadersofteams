@@ -10,9 +10,12 @@ import { Rama, Stopka } from '@/components/v17/rama';
 import type { Ja } from '@/components/v17/rama';
 import { OkladkaProfilu } from '@/components/v17/scena';
 import { Udostepnij } from '@/components/v17/udostepnij';
+import { WierszPoradnika } from '@/components/v17/wiedza';
 import { Aw, Miernik, Odznaka, Okladka, Schodki, rodzajZBranzy } from '@/components/v17/znaki';
 import type { LevelRule } from '@/lib/levels';
+import type { PoradnikWiersz } from '@/lib/poradniki';
 import { serverApi, serverApiStatus } from '@/lib/server-api';
+import { obrazOg } from '@/lib/og-obraz';
 import { levelsOrFallback, nf, plural, progress } from '@/lib/v17';
 import { dniDoDojrzenia, loadJa, loadSwiatlo, mojaZLedgera } from '@/lib/v17-data';
 
@@ -75,6 +78,10 @@ export async function generateMetadata({
     title: `${data.user.displayName} (@${handle}) | Leaders of Teams`,
     description: data.leaderProfile?.headline ?? `Profil @${handle} w Leaders of Teams.`,
     alternates: { canonical: `/profil/${handle}` },
+    openGraph: {
+      title: `${data.user.displayName} — Leaders of Teams`,
+      images: obrazOg(`/profil/${handle}`, `Profil: ${data.user.displayName}`),
+    },
   };
 }
 
@@ -158,13 +165,14 @@ async function ProfilTresc({
   const u = data.user;
   const isSelf = ja?.id === u.id;
   const lid = data.leaderProfile?.id ?? null;
-  const [full, rev, list, lv, follow, swiatlo] = await Promise.all([
+  const [full, rev, list, lv, follow, swiatlo, wiedza] = await Promise.all([
     lid ? serverApi<LeaderFull>(`/leaders/${lid}`) : null,
     lid ? serverApi<{ reviews: Review[] }>(`/leaders/${lid}/reviews`) : null,
     lid ? serverApi<{ listings: Listing[] }>(`/listings?leaderProfileId=${lid}&limit=6`) : null,
     serverApi<{ levels: LevelRule[] }>('/ladder/levels'),
     ja && !isSelf ? serverApi<{ following: boolean }>(`/users/${u.id}/follow`) : null,
     loadSwiatlo(handle, Math.max(12, okno)),
+    lid ? serverApi<{ guides: PoradnikWiersz[] }>(`/guides?authorUserId=${u.id}&limit=3`) : null,
   ]);
   const rules = levelsOrFallback(lv?.levels);
   // Punkty po wagach są publiczne (decyzja 25.11) — te same liczby dla własnego i cudzego profilu.
@@ -400,6 +408,7 @@ async function ProfilTresc({
                   Usługi<span className="ile">{list.listings.length}</span>
                 </a>
               ) : null}
+              {wiedza?.guides.length ? <a href="#poradniki">Poradniki</a> : null}
             </nav>
           </div>
 
@@ -566,6 +575,17 @@ async function ProfilTresc({
                   </Link>
                 ))}
               </div>
+            </section>
+          ) : null}
+
+          {wiedza?.guides.length ? (
+            <section className="sekcja" id="poradniki">
+              <header>
+                <h2>Poradniki</h2>
+              </header>
+              {wiedza.guides.map((g) => (
+                <WierszPoradnika key={g.id} p={g} bezAutora />
+              ))}
             </section>
           ) : null}
 

@@ -319,6 +319,7 @@ function Stopka() {
           ['/zlecenia', 'Zlecenia'],
           ['/liderzy', 'Liderzy'],
           ['/grupy', 'Grupy branżowe'],
+          ['/wiedza', 'Poradniki Liderów'],
           ['/droga', 'Droga Lidera'],
           ['/drabinka', 'Zasady punktacji'],
           ['/dla-firm', 'Dla firm'],

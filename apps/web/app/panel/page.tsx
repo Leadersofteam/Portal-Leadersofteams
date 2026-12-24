@@ -164,6 +164,16 @@ export default async function PanelPage() {
             Moje oferty
           </Link>
         )}
+        {hasProfile && (
+          <Link className="btn secondary" href="/panel/wiedza">
+            Poradniki
+          </Link>
+        )}
+        {hasProfile && (
+          <Link className="btn secondary" href="/panel/wizytowka">
+            Wizytówka
+          </Link>
+        )}
         {hasCompany && (
           <Link className="btn secondary" href="/panel/zlecenia">
             Zlecenia firmy
