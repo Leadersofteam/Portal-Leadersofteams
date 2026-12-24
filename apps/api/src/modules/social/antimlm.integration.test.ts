@@ -87,6 +87,7 @@ describe.skipIf(!hasInfra)('anty-MLM: aktywność społeczna nie daje ani jedneg
     await ctx.prisma.order.deleteMany({ where: { companyId } });
     await ctx.prisma.company.deleteMany({ where: { id: companyId } });
     await ctx.prisma.user.deleteMany({ where: { email: { in: emails } } });
+    await ctx.prisma.industry.deleteMany({ where: { slug: `antymlm-${run}` } });
     await ctx.close();
   });
 
@@ -173,7 +174,10 @@ describe.skipIf(!hasInfra)('anty-MLM: aktywność społeczna nie daje ani jedneg
 
     // ZAPROSZENIE DO ZLECENIA (24.12): publikacja, imienne zaproszenie i odmowa. Prefiks `marketplace.` jest dla laddera
     // dozwolony, więc sam prefiks tu NIE chroni — strażnik musi zobaczyć te zdarzenia na własne oczy.
-    const branza = await ctx.prisma.industry.findFirstOrThrow();
+    // Własna branża, nie „pierwsza z bazy”: na świeżej bazie bez seeda strażnik padał, zanim cokolwiek sprawdził.
+    const branza = await ctx.prisma.industry.create({
+      data: { name: `Strażnik anty-MLM ${run}`, slug: `antymlm-${run}` },
+    });
     const profilB = await ctx.app.inject({
       method: 'POST',
       url: '/api/v1/me/leader-profile',
