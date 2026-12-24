@@ -1,5 +1,6 @@
 import { credentialCard, OG_SIZE, levelColor } from '@/lib/og';
 import { serverApi } from '@/lib/server-api';
+import { ocena } from '@/lib/znaczek';
 
 // Dynamiczny obraz OG profilu Lidera — Drabinka jako dzielony, prestiżowy
 // credential (nazwisko + poziom + ocena + branża). Wspólny szablon: lib/og.tsx.
@@ -30,7 +31,9 @@ export default async function OgImage({ params }: { params: Promise<{ id: string
     chips: p
       ? [
           { label: `Poziom ${p.level} w Drabince`, color: levelColor(p.level) },
-          ...(p.reviewCount > 0 ? [{ label: `★ ${p.averageRating}/5 (${p.reviewCount})` }] : []),
+          ...(p.reviewCount > 0
+            ? [{ label: `Ocena ${ocena(p.averageRating)} z 5 (${p.reviewCount})` }]
+            : []),
           ...(p.industry?.name ? [{ label: p.industry.name }] : []),
         ]
       : [],

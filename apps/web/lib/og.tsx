@@ -1,4 +1,18 @@
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+
 import { ImageResponse } from 'next/og';
+
+import {
+  KOLORY_ZNACZKA,
+  SLUPKI,
+  ZNACZEK_CACHE,
+  ZNACZEK_ADRES,
+  ZNACZEK_ROZMIAR,
+  tekstyZnaczka,
+  type MotywZnaczka,
+  type Znaczek,
+} from './znaczek';
 
 /**
  * Wspólny szablon obrazów OG — „credential card" Leaders of Teams.
@@ -7,6 +21,42 @@ import { ImageResponse } from 'next/og';
  * opengraph-image.tsx encji (lider/zlecenie/grupa/wątek). Renderuje next/og — 0 zł.
  */
 export const OG_SIZE = { width: 1200, height: 630 };
+
+// Fonty z dysku, nie z sieci (ADR-009). Bez nich next/og przy KAŻDEJ polskiej literze pobiera krój z fonts.googleapis.com,
+// a przy emoji obrazek z CDN — zmierzone 24.12: trzy żądania na jeden obraz. To były jedyne wywołania wychodzące Portalu
+// poza pocztą. Pliki: @fontsource (OFL, licencje obok), `public/` jest kopiowane do obrazu kontenera.
+const FONTY = [
+  ['Bricolage', 'bricolage-grotesque-latin-700-normal', 700],
+  ['Bricolage ext', 'bricolage-grotesque-latin-ext-700-normal', 700],
+  ...([500, 700] as const).flatMap((w) => [
+    ['Inter', `inter-latin-${w}-normal`, w] as const,
+    ['Inter ext', `inter-latin-ext-${w}-normal`, w] as const,
+    ['Inter cyr', `inter-cyrillic-${w}-normal`, w] as const,
+  ]),
+] as const;
+const TEKST = 'Inter, "Inter ext", "Inter cyr"';
+const NAGLOWEK = `Bricolage, "Bricolage ext", ${TEKST}`;
+
+let fonty: Promise<Array<{ name: string; data: Buffer; weight: 500 | 700; style: 'normal' }>>;
+function wczytajFonty() {
+  fonty ??= Promise.all(
+    FONTY.map(async ([name, plik, weight]) => ({
+      name,
+      data: await readFile(join(process.cwd(), 'public/fonty', `${plik}.woff`)),
+      weight,
+      style: 'normal' as const,
+    })),
+  );
+  return fonty;
+}
+
+/** Zostawia tylko znaki, które mamy w fontach. Każdy inny (emoji, gwiazdka) next/og próbowałby pobrać z sieci. */
+export function czystyTekst(t: string): string {
+  return t
+    .replace(/[^\u0020-\u007e\u00a0-\u024f\u0400-\u045f\u0490\u0491\u2010-\u2026\u20ac]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
 
 const LEVEL_COLORS: Record<number, string> = {
   1: '#94a3b8',
@@ -27,7 +77,7 @@ export interface OgChip {
   color?: string;
 }
 
-export function credentialCard({
+export async function credentialCard({
   kicker,
   title,
   subtitle,
@@ -49,7 +99,8 @@ export function credentialCard({
         padding: '72px',
         background: 'linear-gradient(135deg, #0a0b12 0%, #1e1b4b 55%, #4f46e5 130%)',
         color: '#ffffff',
-        fontFamily: 'sans-serif',
+        fontFamily: TEKST,
+        fontWeight: 500,
       }}
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: 18 }}>
@@ -76,7 +127,7 @@ export function credentialCard({
           <rect x="9.43" y="7.7" width="13.13" height="2.6" fill="#fbbf24" />
         </svg>
         <div style={{ display: 'flex', fontSize: 30, opacity: 0.9, letterSpacing: 1 }}>
-          {kicker}
+          {czystyTekst(kicker)}
         </div>
       </div>
       <div style={{ display: 'flex', flexDirection: 'column' }}>
@@ -84,15 +135,16 @@ export function credentialCard({
           style={{
             display: 'flex',
             fontSize: title.length > 60 ? 52 : 66,
+            fontFamily: NAGLOWEK,
             fontWeight: 700,
             lineHeight: 1.05,
           }}
         >
-          {title}
+          {czystyTekst(title)}
         </div>
         {subtitle ? (
           <div style={{ display: 'flex', fontSize: 32, opacity: 0.85, marginTop: 16 }}>
-            {subtitle}
+            {czystyTekst(subtitle)}
           </div>
         ) : null}
       </div>
@@ -108,14 +160,70 @@ export function credentialCard({
               borderRadius: 16,
               padding: '14px 26px',
               fontSize: 30,
-              fontWeight: 600,
+              fontWeight: 700,
             }}
           >
-            {chip.label}
+            {czystyTekst(chip.label)}
           </div>
         ))}
       </div>
     </div>,
-    OG_SIZE,
+    { ...OG_SIZE, fonts: await wczytajFonty() },
+  );
+}
+
+/** Znaczek Lidera jako PNG (stopka maila: Gmail i Outlook nie pokazują SVG). Dwukrotny rozmiar — ostry na telefonie. */
+export async function znaczekPng(z: Znaczek, motyw: MotywZnaczka) {
+  const k = KOLORY_ZNACZKA[motyw];
+  const { nazwa, szczebel, dowod } = tekstyZnaczka(z);
+  const s = 2;
+  return new ImageResponse(
+    <div
+      style={{
+        width: '100%',
+        height: '100%',
+        display: 'flex',
+        alignItems: 'center',
+        gap: 14 * s,
+        padding: `0 ${16 * s}px`,
+        background: k.tlo,
+        border: `${s}px solid ${k.linia}`,
+        borderRadius: 12 * s,
+        fontFamily: TEKST,
+        fontWeight: 500,
+      }}
+    >
+      <div style={{ display: 'flex', alignItems: 'flex-end', gap: 2 * s, height: 40 * s }}>
+        {SLUPKI.map((h, i) => (
+          <div
+            key={i}
+            style={{
+              width: 5 * s,
+              height: h * s,
+              borderRadius: 2 * s,
+              background: i < z.level ? k.poziomy[z.level - 1] : k.pusty,
+            }}
+          />
+        ))}
+      </div>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 3 * s }}>
+        <div style={{ fontSize: 15 * s, fontWeight: 700, color: k.tekst }}>
+          {czystyTekst(nazwa)}
+        </div>
+        <div
+          style={{ fontSize: 12 * s, fontWeight: 700, color: k.poziomy[z.level - 1] ?? k.cichy }}
+        >
+          {szczebel}
+        </div>
+        <div style={{ fontSize: 12 * s, color: k.cichy }}>{dowod}</div>
+        <div style={{ fontSize: 11 * s, color: k.cichy }}>{ZNACZEK_ADRES}</div>
+      </div>
+    </div>,
+    {
+      width: ZNACZEK_ROZMIAR.width * s,
+      height: ZNACZEK_ROZMIAR.height * s,
+      fonts: await wczytajFonty(),
+      headers: { 'cache-control': ZNACZEK_CACHE, 'cross-origin-resource-policy': 'cross-origin' },
+    },
   );
 }

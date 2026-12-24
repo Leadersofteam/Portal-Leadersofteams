@@ -98,6 +98,11 @@ export function BokPanelu({
             <Ico n="user-circle" />
             Zobacz profil publiczny
           </Link>
+          {/* Wizytówka jest dla Lidera: znaczek pokazuje szczebel i oceny z jego profilu. */}
+          <Link className="vbtn obrys" href="/panel/wizytowka">
+            <Ico n="identification-badge" />
+            Wizytówka na stronę i do maila
+          </Link>
           <Link className="vbtn obrys" href="/panel/zapros">
             <Ico n="paper-plane-tilt" />
             Zaproś Lidera
