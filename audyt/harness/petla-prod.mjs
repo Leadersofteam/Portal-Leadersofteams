@@ -1,7 +1,9 @@
 // Pętla „Lider spotyka Firmę” na żywo (24.12.2026): gość opisuje zlecenie z profilu Lidera → konto i firma → publikacja →
 // zaproszenie u Lidera → oferta → firma ją widzi. Zakłada dwa konta `test-*@test.invalid` i ZAWSZE sprząta: anuluje zlecenie, DELETE /me.
-//   /root/scripts/vps-kolejka.sh zrzuty -- node audyt/harness/petla-prod.mjs [--base URL] [--zrzuty <katalog>]
+//   /root/scripts/vps-kolejka.sh zrzuty -- node audyt/harness/petla-prod.mjs [--base URL] [--baza <kontener mysql>] [--zrzuty <katalog>]
+// Publikacja wymaga potwierdzonego adresu, a konto testowe nie ma skrzynki: skrypt potwierdza SQL-em wyłącznie własne konto testowe.
 // Zlecenie idzie w branżę „Budownictwo i instalacje”. Jeśli są w niej prawdziwi Liderzy, dostaną powiadomienie o teście — sprawdź przed startem.
+import { execFileSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { mkdirSync } from 'node:fs';
 import { otworz } from '../../wyprawa/harness/harness.mjs';
@@ -9,6 +11,7 @@ import { otworz } from '../../wyprawa/harness/harness.mjs';
 const arg = (k, d) => (process.argv.includes(k) ? process.argv[process.argv.indexOf(k) + 1] : d);
 const BASE = arg('--base', 'https://leadersofteams.pl');
 const ZRZUTY = arg('--zrzuty', '');
+const BAZA = arg('--baza', 'portal-prod-mysql-1');
 if (ZRZUTY) mkdirSync(ZRZUTY, { recursive: true });
 const st = Date.now();
 const haslo = randomBytes(18).toString('base64url') + 'a1!';
@@ -100,6 +103,24 @@ try {
     'szkic niewidoczny dla Lidera',
     (await lider.goto(`${BASE}/zlecenia/${zlecenie}`)).status() === 404,
   );
+  const bezPotwierdzenia = await wyslij(firma, `/orders/${zlecenie}/publish`);
+  krok(
+    'publikacja bez potwierdzonego adresu odrzucona',
+    bezPotwierdzenia.status() >= 400,
+    String(bezPotwierdzenia.status()),
+  );
+  execFileSync(
+    'docker',
+    [
+      'exec',
+      BAZA,
+      'sh',
+      '-c',
+      `mysql -uroot -p"$MYSQL_ROOT_PASSWORD" portal -e "UPDATE users SET emailVerifiedAt=NOW(3) WHERE email='test-petla-f-${st}@test.invalid'"`,
+    ],
+    { stdio: 'pipe' },
+  );
+  await firma.reload();
   const zapr = firma.getByTestId('zaproszenia');
   krok(
     'publikacja i zaproszenie',
