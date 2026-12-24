@@ -34,6 +34,8 @@
 
 - **Trzy decyzje przed wdrożeniem:** (1) migracja bazy i nowa branża „Budownictwo i instalacje”, (2) nowy panel dla wszystkich,
   (3) ukrycie 5 person testowych i ich ocen (rekomendacja: tak; zmienia decyzję z 22.08).
+- Wiersz `portal-staging` w `/root/docs/LIDERZY.md` nadal mówi „zamrożony” (zmienia go Lider VPS albo Maciej). Do tego czasu hook startu
+  i Pulpit pokazują Portal jako zamrożony mimo decyzji z 24.12.
 - 3–5 prawdziwych zleceń HydroSpark (szablony: `docs/szkice/zlecenia-hydrospark/README.md`) i otwarte od sierpnia zlecenie „Marketing”:
   anulować i opisać od nowa (opublikowanego zlecenia nie da się edytować, bo ktoś mógł złożyć ofertę do tamtej treści).
 - Sprawdzenie trzech szkiców poradników (`docs/szkice/poradniki/`) — treść branżowa, publikacja pod jego nazwiskiem.

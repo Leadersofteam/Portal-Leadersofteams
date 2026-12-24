@@ -1,5 +1,20 @@
 # Handoff dla Claude Code — stan projektu i plan sprintów
 
+> **🤝 2026-12-24 — program „Lider spotyka Firmę” na `feat/lider-spotyka-firme`, NIEWDROŻONY (czeka na trzy decyzje Macieja, patrz SESJA-NASTEPNA).**
+> Cztery paczki wybrane przez Macieja: (1) publikacja zlecenia powiadamia Liderów z branży, firma zaprasza do pięciu, `?lider=` naprawdę wysyła zaproszenie;
+> (2) tryb pracy, miejscowość, termin, do 5 zdjęć, pytania pomocnicze dla branż, filtry; (3) znaczek `/profil/[handle]/znaczek.svg|png`
+> i `/panel/wizytowka`; (4) moduł `academy`: `/wiedza`, edytor, moderacja poniżej 1. szczebla (ADR-012, część darmowa). Wszystko daje 0 punktów (test anty-MLM).
+> P3 domknięte: `/powiadomienia` i `/weryfikacja`, razem 12 z 12 ekranów, nadal za `v17p3`. Dwie migracje, obie tylko dodają; nowa branża w `infra/sql/`.
+> **Zastane i naprawione:** „Pokaż więcej” na `/feed` (błąd Reacta w Next 15.5, `straznik-nawigacji.tsx`: było 3 z 8 zgubionych, jest 0 z 30);
+> znikający jasny motyw przy React #418 (`odtworz-motyw.tsx`: ginął 5 na 5, teraz 0 na 3); `EACCES` na `route-cache` w obrazie web; statystyka liczyła roboty.
+> **Zdjęcia z niewydanych szkiców otworzy każdy, kto zna adres pliku** — tak działa cały moduł `files` od początku (chroni losowy identyfikator); formularz mówi to wprost.
+> Bramka: API 282/282, e2e 69/69, lint i typy czyste (`35f0ace`). Telefon 360 i 390 px: dziewięć ekranów bez przewijania w bok, mierzone stałą szerokością.
+
+> **🛡️ 2026-12-24 ~14:05 UTC — PROD: łatka zapisanego XSS w danych dla Google (JSON-LD), tylko web (`4c6a39a`, gałąź `fix/jsonld-skrypt`).**
+> Tytuł zlecenia, usługi albo pytania z `</script>` wykonywał skrypt u każdego, kto otworzył stronę (zastane od 14.07). Odtworzone lokalnie, naprawione
+> (`jsonLdTekst()` w `lib/jsonld.ts`), sprawdzone na żywo; w bazie prod 0 śladów wykorzystania. Powrót: `portal-web:przed-1224-1359`.
+> Ta sama poprawka jest na `feat/lider-spotyka-firme` (`efbd46e`). Konto testowe usunięte.
+
 > **🧩 2026-12-23 wieczór — P3 część 5 na `claude/modest-engelbart-3e7137`, NIEWDROŻONE.** `/panel/punkty` i `/panel/zapros` za `v17p3`
 > (10 z 12 ekranów), bez zmian API/bazy. Sędzia: zgodne poza 6 odstępstwami (przyjęte 23.12, PROGRAM-V17 „Część 5”). Wysłanie zaproszenia, błąd pola
 > i „Pokaż więcej” sprawdzone kliknięciem na lokalnym stosie. Seed P3: 23 wpisy punktowe, pięć najnowszych z prawdziwymi źródłami.
