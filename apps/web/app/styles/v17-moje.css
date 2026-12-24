@@ -11,6 +11,8 @@
 }
 .v17 .mj-zak.zakladki a {
   min-height: 48px;
+  /* Osiem zakładek (24.12 doszły „Poradniki”) w kolumnie 640 px: przy 12 px ostatnia stykała się z krawędzią. */
+  padding-inline: 9px;
 }
 .v17 .mj-wstep {
   margin: 0;

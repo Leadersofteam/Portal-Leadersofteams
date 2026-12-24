@@ -596,6 +596,13 @@ tej samej listy — inaczej para makieta ↔ aplikacja pokazuje krótszą półk
 
 ## 24.12 — program „Lider spotyka Firmę”
 
+- **JSON w `<script>` musi mieć zakodowane `<`.** `JSON.stringify` tego nie robi: tytuł zlecenia `</script><script>…` wykonywał się u każdego
+  czytelnika (JSON-LD, zastane od 14.07, naprawione i sprawdzone na produkcji 24.12, `4c6a39a`). Każde nowe osadzenie danych przez
+  `dangerouslySetInnerHTML` idzie przez `jsonLdTekst()` z `lib/jsonld.ts`.
+- **`router.refresh()` po `history.replaceState` na adres z innym segmentem montuje stronę od nowa** i kasuje stan formularza (edytor poradnika
+  gubił tekst dopisany po pierwszym zapisie).
+- **Decyzja człowieka niesie wersję tego, co przeczytał** (`updatedAt` w warunku zapisu). Sam stan `PENDING` nie wystarcza: autor zmienia treść w trakcie.
+- **`docker exec … sh -c 'echo "$x"'` zjada ukośniki** — do oglądania skompilowanego kodu używaj samego `grep`.
 - **`.partial()` na schemacie z `.default()` po cichu czyści pola.** `PATCH` bez pola dostaje wartość domyślną i ją zapisuje. Zod 4:
   albo zapis całości (`PUT`, jak poradniki), albo schemat łatki bez `.default()`.
 - **`next/og` z polskimi literami pobiera kroje z `fonts.googleapis.com`** (3 żądania na obraz, zmierzone) — złamanie ADR-009 bez śladu w kodzie.
