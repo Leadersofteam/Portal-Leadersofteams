@@ -504,6 +504,47 @@ describe.skipIf(!hasInfra)('marketplace — cykl życia zlecenia end-to-end', ()
     await ctx.prisma.review.delete({ where: { id: ocena.id } });
   });
 
+  it('firma i zakończone zlecenie znikają, gdy żadna ze stron nie jest publiczna; uczestnik widzi je dalej', async () => {
+    const wlasciciel = await ctx.prisma.user.findUniqueOrThrow({
+      where: { email: emails.company },
+    });
+    const kod = async (url: string, cookie?: string) =>
+      (
+        await ctx.app.inject({
+          method: 'GET',
+          url: `/api/v1${url}`,
+          headers: cookie ? { cookie } : {},
+        })
+      ).statusCode;
+    const uchwyt = (handle: string | null) =>
+      ctx.prisma.user.update({ where: { id: wlasciciel.id }, data: { handle } });
+    const profil = (isVisible: boolean) =>
+      ctx.prisma.leaderProfile.update({ where: { id: leaderProfileId }, data: { isVisible } });
+
+    expect(wlasciciel.handle).not.toBeNull();
+    expect(await kod(`/companies/${companyId}`)).toBe(200);
+
+    // Konto firmy ukryte: jej strona znika, ale zlecenie zostaje dowodem pracy widocznego Lidera.
+    await uchwyt(null);
+    expect(await kod(`/companies/${companyId}`)).toBe(404);
+    expect(await kod(`/orders/${orderId}`)).toBe(200);
+
+    // Ukryty także Lider: zlecenie i oceny widzą już tylko uczestnicy.
+    await profil(false);
+    for (const url of [`/orders/${orderId}`, `/orders/${orderId}/reviews`]) {
+      expect(await kod(url)).toBe(404);
+      expect(await kod(url, noProfileCookie)).toBe(404);
+      expect(await kod(url, companyCookie)).toBe(200);
+      expect(await kod(url, leaderCookie)).toBe(200);
+    }
+
+    // Sama firma publiczna też wystarcza; po cofnięciu wszystko wraca.
+    await uchwyt(wlasciciel.handle);
+    expect(await kod(`/orders/${orderId}`)).toBe(200);
+    await profil(true);
+    expect(await kod(`/companies/${companyId}`)).toBe(200);
+  });
+
   it('outbox zawiera pełny ślad zdarzeń domenowych cyklu życia', async () => {
     const events = await ctx.prisma.outboxEvent.findMany({
       where: { payload: { path: '$.orderId', equals: orderId } },

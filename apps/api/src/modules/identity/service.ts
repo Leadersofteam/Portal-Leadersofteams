@@ -90,6 +90,8 @@ export interface IdentityService {
   getCompanyMeta(
     companyId: string,
   ): Promise<(CompanySummary & { createdAt: Date; description: string | null }) | null>;
+  /** Czy za Firmą stoi choć jedno publiczne konto. Bez niego (konto usunięte albo ukryte) strona Firmy to 404. */
+  isCompanyPublic(companyId: string): Promise<boolean>;
   // Wiek konta użytkownika — dla progu dojrzałości głosu Q&A i limitów świeżych
   // kont (kwalifikacja/limit rozstrzygana w modułach; identity tylko dostarcza datę).
   getUserCreatedAt(userId: string): Promise<Date | null>;
@@ -539,6 +541,14 @@ export function createIdentityService(
         select: { id: true, name: true, createdAt: true, nipVerifiedAt: true, description: true },
       });
       return company;
+    },
+
+    async isCompanyPublic(companyId) {
+      // Uchwyt ma każde konto od rejestracji; traci go tylko konto usunięte (anonimizacja) albo ukryte przez właściciela.
+      const jawni = await prisma.companyMember.count({
+        where: { companyId, user: { handle: { not: null }, anonymizedAt: null } },
+      });
+      return jawni > 0;
     },
 
     async getModeratorUserIds() {

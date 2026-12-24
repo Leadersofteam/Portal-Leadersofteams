@@ -29,7 +29,10 @@ export interface MarketplaceRoutesDeps {
   ladder: Pick<LadderService, 'getLevel' | 'getLevels' | 'getAchievements' | 'getReviewPoints'>;
   // Dane firmy do publicznego profilu — przez publiczne API identity (ADR-002),
   // marketplace nie czyta tabeli `companies`.
-  identity: Pick<IdentityService, 'getCompanyMeta' | 'getPublicUsers' | 'getUserCreatedAt'>;
+  identity: Pick<
+    IdentityService,
+    'getCompanyMeta' | 'getPublicUsers' | 'getUserCreatedAt' | 'isCompanyPublic'
+  >;
   auth: AuthHelpers;
 }
 
@@ -56,7 +59,8 @@ export function marketplaceRoutes({
      */
     app.get<{ Params: { id: string } }>('/companies/:id', async (request, reply) => {
       const company = await identity.getCompanyMeta(request.params.id);
-      if (!company) throw new NotFoundError('Firma nie istnieje');
+      if (!company || !(await identity.isCompanyPublic(company.id)))
+        throw new NotFoundError('Firma nie istnieje');
       const [stats, recentReviews, recentOrders] = await Promise.all([
         reviews.getCompanyPublicStats(company.id),
         reviews.getCompanyReviews(company.id),
@@ -367,6 +371,8 @@ export function marketplaceRoutes({
     app.get('/orders/:id/reviews', async (request, reply) => {
       const { id } = request.params as { id: string };
       const viewer = await auth.currentUser(request);
+      // Oceny widzi ten, kto widzi zlecenie — getOrder rzuca 404 dla niepublicznych.
+      await orders.getOrder(id, viewer?.id ?? null);
       return reply.send(await reviews.listReviews(id, viewer?.id ?? null));
     });
 

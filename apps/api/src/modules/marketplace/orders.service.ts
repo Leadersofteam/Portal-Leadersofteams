@@ -39,6 +39,7 @@ export interface OrdersServiceDeps {
     | 'getUserCreatedAt'
     | 'getVerificationStatus'
     | 'getCompanyMemberUserIds'
+    | 'isCompanyPublic'
   >;
   ladder: LadderService;
   // Walidacja własności zdjęć do zlecenia (moduł files); opcjonalna w testach i w workerze.
@@ -469,6 +470,17 @@ export function createOrdersService({
               select: { id: true, status: true, message: true, proposedBudget: true },
             })
           : null;
+      // Zlecenie bez ani jednej publicznej strony (firma usunięta lub ukryta, wykonawca niewidoczny) widzą już tylko
+      // uczestnicy. Do 24.12 zostawało pod swoim adresem razem z ocenami i nazwiskami. Otwartego (PUBLISHED) nie
+      // chowamy: jest na liście /zlecenia, więc link z listy prowadziłby donikąd.
+      if (order.status !== 'PUBLISHED' && !isCompanyMember && !isAwardedLeader && !myOffer) {
+        const jawne =
+          (await identity.isCompanyPublic(order.companyId)) ||
+          (await prisma.offer.count({
+            where: { awardedFor: { id: orderId }, leaderProfile: { isVisible: true } },
+          })) > 0;
+        if (!jawne) throw new NotFoundError('Zlecenie nie istnieje');
+      }
       const myInvitation =
         viewerId && !isCompanyMember && !myOffer && order.status === 'PUBLISHED'
           ? await prisma.orderInvitation.findFirst({
