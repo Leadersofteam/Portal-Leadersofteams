@@ -587,6 +587,13 @@ export default async function PanelV17() {
               href={profilHref}
             />
             <Wiersz
+              ikona="identification-badge"
+              tytul="Wizytówka na stronę i do maila"
+              opis="Znaczek z Twoim szczeblem i ocenami od firm"
+              cta="Otwórz"
+              href="/panel/wizytowka"
+            />
+            <Wiersz
               ikona="paper-plane-tilt"
               tytul="Zaproś Lidera"
               opis="Zaproszenie nie daje punktów ani prowizji"

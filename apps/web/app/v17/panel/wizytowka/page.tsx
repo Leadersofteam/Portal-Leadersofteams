@@ -67,7 +67,7 @@ export default async function WizytowkaV17() {
   const t = tekstyZnaczka(z);
   return (
     <EkranPanelu d={d} akt="/panel/profil" tytul="Wizytówka">
-      <p className="mj-wstep">
+      <p className="mj-wstep luz">
         Klient, który dostaje od Ciebie maila, może od razu sprawdzić, co mówią o Tobie firmy.{' '}
         {z.oceny === 0
           ? 'Średnia i liczba ocen pojawią się na znaczku same, po pierwszej ocenie.'

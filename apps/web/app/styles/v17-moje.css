@@ -22,6 +22,11 @@
   color: var(--text-muted);
   max-width: 64ch;
 }
+/* Ekrany z 24.12 (poradniki, wizytówka): wstęp stoi zaraz pod zakładkami i przy 4 px się z nimi sklejał.
+   Ekrany z przyjętej makiety P3 zostają bez zmian. */
+.v17 .mj-wstep.luz {
+  padding-top: 16px;
+}
 .v17 .mj-wstep b {
   color: var(--text-strong);
   font-weight: 650;
@@ -526,6 +531,18 @@
   font-size: 14.5px;
   color: var(--text-strong);
   cursor: pointer;
+}
+.v17 .wz-motyw input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--text-strong);
+}
+@media (max-width: 600px) {
+  .v17 .wz-motyw legend {
+    float: none;
+    width: 100%;
+  }
 }
 .v17 .wz-forma {
   display: grid;

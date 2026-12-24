@@ -59,7 +59,7 @@ export default async function MojeWiedzaV17({
           </Info>
         </div>
       ) : null}
-      <p className="mj-wstep">
+      <p className="mj-wstep luz">
         Napisz raz to, o co klienci pytają Cię w kółko. Poradnik czyta każdy, bez konta, a pod nim
         stoi Twój profil i przycisk zaproszenia do zlecenia.{' '}
         {dane.publishesAlone
