@@ -14,8 +14,23 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { buildServer } from '../../server';
 import type { AppContext } from '../../server';
 import { loadConfig } from '../../shared/config';
+import { createAcademyService } from '../academy/index';
+import { createIdentityService } from '../identity/index';
 import { ladderSubscriptions } from '../ladder/events';
+import { createLadderService } from '../ladder/index';
 import type { LadderService } from '../ladder/index';
+import { createProfilesService } from '../marketplace/index';
+
+async function academyDecyzja(ctx: AppContext, guideId: string) {
+  const identity = createIdentityService(ctx.prisma);
+  const academy = createAcademyService({
+    prisma: ctx.prisma,
+    identity,
+    ladder: createLadderService(ctx.prisma),
+    profiles: createProfilesService(ctx.prisma, identity),
+  });
+  await academy.decide(guideId, { decision: 'APPROVE', note: '' });
+}
 
 const hasInfra = Boolean(process.env.DATABASE_URL && process.env.REDIS_URL);
 const run = Date.now();
@@ -63,6 +78,7 @@ describe.skipIf(!hasInfra)('anty-MLM: aktywność społeczna nie daje ani jedneg
     await ctx.prisma.socialPost.deleteMany({ where: { authorUserId: { in: [aId, bId] } } });
     await ctx.prisma.topic.deleteMany({ where: { slug: { startsWith: 'antymlm' } } });
     await ctx.prisma.activityItem.deleteMany({ where: { actorId: { in: [aId, bId] } } });
+    await ctx.prisma.guide.deleteMany({ where: { authorUserId: { in: [aId, bId] } } });
     await ctx.prisma.order.deleteMany({ where: { companyId } });
     await ctx.prisma.company.deleteMany({ where: { id: companyId } });
     await ctx.prisma.user.deleteMany({ where: { email: { in: emails } } });
@@ -200,6 +216,35 @@ describe.skipIf(!hasInfra)('anty-MLM: aktywność społeczna nie daje ani jedneg
     });
     expect(odmowa.statusCode).toBe(200);
 
+    // PORADNIK (24.12, ADR-012): napisanie, wysłanie do moderatora, zatwierdzenie i przeczytanie. Nauczanie jest blisko
+    // mentoringu, który punkty daje — dlatego strażnik musi zobaczyć, że tu nie daje ich NIC.
+    const poradnik = await ctx.app.inject({
+      method: 'POST',
+      url: '/api/v1/guides',
+      headers: { cookie: bCookie },
+      payload: {
+        title: `Poradnik strażnika ${run}`,
+        summary: 'Dla kogoś, kto pierwszy raz zleca wdrożenie i chce porównać oferty.',
+        lessons: [{ title: 'Pierwsza część', body: 'Spisz, co dziś robicie ręcznie. '.repeat(10) }],
+      },
+    });
+    expect(poradnik.statusCode, poradnik.body).toBe(201);
+    const { id: poradnikId, slug: poradnikSlug } = poradnik.json() as { id: string; slug: string };
+    const wyslany = await ctx.app.inject({
+      method: 'POST',
+      url: `/api/v1/guides/${poradnikId}/submit`,
+      headers: { cookie: bCookie },
+    });
+    expect(wyslany.json().status).toBe('PENDING');
+    // Decyzja przez serwis, nie przez rolę w sesji: ważne są zdarzenia, które wypuszcza, a nie to, kto kliknął.
+    await academyDecyzja(ctx, poradnikId);
+    const czytanie = await ctx.app.inject({
+      method: 'GET',
+      url: `/api/v1/guides/slug/${poradnikSlug}`,
+      headers: { cookie: aCookie },
+    });
+    expect(czytanie.statusCode).toBe(200);
+
     const przedNagroda = await ctx.prisma.outboxEvent.count({
       where: { createdAt: { gte: startedAt } },
     });
@@ -272,6 +317,8 @@ describe.skipIf(!hasInfra)('anty-MLM: aktywność społeczna nie daje ani jedneg
     expect(types).toContain('social.post_quoted');
     expect(types).toContain('marketplace.leader_invited');
     expect(types).toContain('marketplace.invitation_declined');
+    expect(types).toContain('academy.guide_submitted');
+    expect(types).toContain('academy.guide_approved');
 
     // Żadne z nich nie może być konsumowane przez ladder.
     const ladderTypes = Object.keys(ladderSubscriptions({} as LadderService));

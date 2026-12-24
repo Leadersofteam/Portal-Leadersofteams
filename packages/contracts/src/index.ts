@@ -179,7 +179,14 @@ export type PortfolioItemInput = z.infer<typeof portfolioItemInputSchema>;
 // Files — upload obrazów (awatary, portfolio, galerie usług)
 // ---------------------------------------------------------------------------
 
-export const fileKindSchema = z.enum(['AVATAR', 'PORTFOLIO', 'LISTING', 'SOCIAL', 'ORDER']);
+export const fileKindSchema = z.enum([
+  'AVATAR',
+  'PORTFOLIO',
+  'LISTING',
+  'SOCIAL',
+  'ORDER',
+  'ACADEMY',
+]);
 export type FileKind = z.infer<typeof fileKindSchema>;
 
 export const uploadedFileSchema = z.object({
@@ -473,7 +480,7 @@ export interface HumancheckChallenge {
   maxNumber: number;
 }
 
-export const reportSubjectTypeSchema = z.enum(['POST', 'THREAD', 'ORDER', 'SOCIAL_POST']);
+export const reportSubjectTypeSchema = z.enum(['POST', 'THREAD', 'ORDER', 'SOCIAL_POST', 'GUIDE']);
 export type ReportSubjectType = z.infer<typeof reportSubjectTypeSchema>;
 
 export const reportInputSchema = z.object({
@@ -759,3 +766,59 @@ export interface AdminUserListItem {
   createdAt: string;
   emailVerifiedAt: string | null;
 }
+
+// ---------------------------------------------------------------------------
+// Poradniki Liderów (moduł academy, ADR-012 — część darmowa).
+// UWAGA (anty-MLM, ADR-004): napisanie, publikacja i czytanie poradnika = 0 punktów.
+// ---------------------------------------------------------------------------
+
+export const guideStatusSchema = z.enum(['DRAFT', 'PENDING', 'PUBLISHED', 'HIDDEN']);
+export type GuideStatus = z.infer<typeof guideStatusSchema>;
+
+/** Od tego poziomu Drabinki Lider publikuje sam; niżej poradnik czeka na moderatora. */
+export const GUIDE_PUBLISH_MIN_LEVEL = 1;
+export const MAX_GUIDE_LESSONS = 15;
+export const MAX_GUIDE_LESSON_IMAGES = 4;
+/** Progi PUBLIKACJI, nie zapisu: szkic można odłożyć w połowie zdania. */
+export const GUIDE_MIN_SUMMARY = 40;
+export const GUIDE_MIN_LESSON_BODY = 200;
+
+export const guideLessonInputSchema = z.object({
+  title: z.string().trim().min(3, 'Tytuł części: min. 3 znaki').max(120),
+  body: z.string().trim().max(20_000, 'Jedna część może mieć do 20 000 znaków').default(''),
+  imageFileIds: z.array(idSchema).max(MAX_GUIDE_LESSON_IMAGES).default([]),
+});
+export type GuideLessonInput = z.infer<typeof guideLessonInputSchema>;
+
+// Zapis jest zawsze CAŁOŚCIĄ (PUT), nie łatką: `.partial()` na polach z `.default()` po cichu czyści to, czego nie wysłano.
+export const guideInputSchema = z.object({
+  title: z.string().trim().min(8, 'Tytuł poradnika: min. 8 znaków').max(140),
+  summary: z.string().trim().max(400, 'Wstęp może mieć do 400 znaków').default(''),
+  industryId: idSchema.nullable().default(null),
+  lessons: z
+    .array(guideLessonInputSchema)
+    .min(1, 'Poradnik potrzebuje co najmniej jednej części')
+    .max(MAX_GUIDE_LESSONS, `Poradnik może mieć do ${MAX_GUIDE_LESSONS} części`),
+});
+export type GuideInput = z.infer<typeof guideInputSchema>;
+
+export const guideFiltersSchema = z.object({
+  industryId: idSchema.optional(),
+  authorUserId: idSchema.optional(),
+  q: z.string().trim().min(2).max(200).optional(),
+  cursor: z.string().optional(),
+  limit: z.coerce.number().int().min(1).max(50).default(20),
+});
+export type GuideFilters = z.infer<typeof guideFiltersSchema>;
+
+export const guideDecisionSchema = z
+  .object({
+    decision: z.enum(['APPROVE', 'RETURN']),
+    note: z.string().trim().max(1000).default(''),
+  })
+  // Zwrot bez powodu zostawia autora z niczym — nie wie, co poprawić.
+  .refine((d) => d.decision === 'APPROVE' || d.note.length >= 10, {
+    message: 'Napisz autorowi, co poprawić (min. 10 znaków)',
+    path: ['note'],
+  });
+export type GuideDecision = z.infer<typeof guideDecisionSchema>;

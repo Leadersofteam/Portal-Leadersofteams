@@ -7,7 +7,7 @@ export interface ModerationSubject {
   excerpt: string | null;
   authorUserId: string | null;
   authorDisplayName: string | null;
-  context?: { groupId?: string };
+  context?: { groupId?: string; slug?: string };
   canHide: boolean;
 }
 
@@ -29,6 +29,7 @@ const SUBJECT_LABELS: Record<ReportSubjectType, string> = {
   POST: 'Post w grupie',
   THREAD: 'Pytanie w grupie',
   ORDER: 'Zlecenie',
+  GUIDE: 'Poradnik',
 };
 
 export function subjectLabel(subjectType: string | null): string {
@@ -44,7 +45,7 @@ export function subjectLabel(subjectType: string | null): string {
 export function moderationSubjectHref(
   subjectType: string | null,
   subjectId: string | null,
-  context?: { groupId?: string },
+  context?: { groupId?: string; slug?: string },
 ): string | null {
   if (!subjectType || !subjectId) return null;
   switch (subjectType as ReportSubjectType) {
@@ -59,6 +60,9 @@ export function moderationSubjectHref(
       // że treść już nie istnieje — wtedy lepiej nie dawać linku niż dać taki,
       // który prowadzi w 404.
       return context?.groupId ? `/grupy/${context.groupId}/post/${subjectId}` : null;
+    case 'GUIDE':
+      // Poradnik ma adres ze sluga; po zdjęciu z publikacji strona i tak odpowie 404.
+      return context?.slug ? `/wiedza/${context.slug}` : null;
     default:
       return null;
   }

@@ -27,7 +27,7 @@ export interface NotificationMailer {
 
 export interface NotificationsServiceDeps {
   prisma: PrismaClient;
-  identity: Pick<IdentityService, 'getCompanyMemberUserIds'>;
+  identity: Pick<IdentityService, 'getCompanyMemberUserIds' | 'getModeratorUserIds'>;
   signal?: NotificationSignal;
   mailer?: NotificationMailer;
   // Kto ma się dowiedzieć o nowym zleceniu — liczy marketplace, bo zna branże i progi (ADR-002).
@@ -75,6 +75,19 @@ interface InvitationDeclinedPayload {
   orderId: string;
   orderTitle: string;
   companyId: string;
+}
+interface GuideSubmittedPayload {
+  guideId: string;
+  title: string;
+  submittedAt: string;
+}
+interface GuideDecidedPayload {
+  guideId: string;
+  slug: string;
+  title: string;
+  authorUserId: string;
+  decidedAt: string;
+  note?: string;
 }
 interface OfferAcceptedPayload {
   offerId: string;
@@ -296,6 +309,68 @@ export function createNotificationsService({
           dedupeKey: `invitation_declined:${p.invitationId}`,
           payload: { orderId: p.orderId, orderTitle: p.orderTitle },
         })),
+      );
+    },
+
+    // Poradnik czeka na człowieka. Mail od razu: moderator to dziś jedna osoba, a bez sygnału kolejka stałaby tygodniami.
+    // `submittedAt` w kluczu — ten sam poradnik po poprawkach wraca do kolejki i znów trzeba o nim powiedzieć.
+    async onGuideSubmitted(p: GuideSubmittedPayload) {
+      const recipients = await identity.getModeratorUserIds();
+      return deliver(
+        recipients.map((userId) => ({
+          userId,
+          type: 'guide_submitted',
+          dedupeKey: `guide_submitted:${p.guideId}:${p.submittedAt}`,
+          payload: { guideId: p.guideId, guideTitle: p.title },
+        })),
+        {
+          subject: `Poradnik do sprawdzenia${quoted(p.title)}`,
+          lines: [
+            `Lider wysłał poradnik${quoted(p.title)} i czeka na zgodę na publikację.`,
+            'Możesz go opublikować albo odesłać z uwagami.',
+          ],
+          path: '/panel/moderacja',
+        },
+      );
+    },
+
+    async onGuideApproved(p: GuideDecidedPayload) {
+      return deliver(
+        [
+          {
+            userId: p.authorUserId,
+            type: 'guide_approved',
+            dedupeKey: `guide_approved:${p.guideId}:${p.decidedAt}`,
+            payload: { guideId: p.guideId, slug: p.slug, guideTitle: p.title },
+          },
+        ],
+        {
+          subject: `Twój poradnik jest opublikowany${quoted(p.title)}`,
+          lines: [`Poradnik${quoted(p.title)} jest już widoczny w portalu Leaders of Teams.`],
+          path: `/wiedza/${p.slug}`,
+        },
+      );
+    },
+
+    async onGuideReturned(p: GuideDecidedPayload) {
+      return deliver(
+        [
+          {
+            userId: p.authorUserId,
+            type: 'guide_returned',
+            dedupeKey: `guide_returned:${p.guideId}:${p.decidedAt}`,
+            payload: { guideId: p.guideId, guideTitle: p.title, note: p.note ?? '' },
+          },
+        ],
+        {
+          subject: `Poradnik do poprawy${quoted(p.title)}`,
+          lines: [
+            `Moderator odesłał poradnik${quoted(p.title)} z uwagą:`,
+            p.note ?? '',
+            'Po poprawkach możesz wysłać go ponownie.',
+          ],
+          path: `/panel/wiedza/${p.guideId}`,
+        },
       );
     },
 

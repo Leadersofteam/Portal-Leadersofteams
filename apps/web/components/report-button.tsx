@@ -1,5 +1,6 @@
 'use client';
 
+import type { ReportSubjectType } from '@lot/contracts';
 import { useState } from 'react';
 
 import { ApiRequestError, apiFetch } from '@/lib/api';
@@ -10,7 +11,7 @@ export function ReportButton({
   subjectType,
   subjectId,
 }: {
-  subjectType: 'POST' | 'THREAD' | 'ORDER' | 'SOCIAL_POST';
+  subjectType: ReportSubjectType;
   subjectId: string;
 }) {
   const [open, setOpen] = useState(false);

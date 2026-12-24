@@ -31,7 +31,7 @@ describe('granica anty-MLM: subskrypcje modułu ladder', () => {
       // rozmowa o ofercie to nie praca — punkt jest dopiero za ocenioną realizację.
       // `published|invit` (24.12): opublikowanie zlecenia, zaproszenie Lidera i jego odmowa — żadna z nich nie jest pracą.
       // Wyjątek: `review_published` JEST źródłem punktów (ocena po realizacji).
-      expect(type).not.toMatch(/listing|inquiry|message|invit|order_published/);
+      expect(type).not.toMatch(/listing|inquiry|message|invit|order_published|academy|guide/);
     }
   });
 

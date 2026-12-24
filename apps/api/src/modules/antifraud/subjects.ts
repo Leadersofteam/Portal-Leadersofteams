@@ -20,7 +20,7 @@ export interface ModerationSubjectPreview {
   authorUserId: string | null;
   authorDisplayName: string | null;
   /** Kontekst potrzebny frontowi do zbudowania linku (np. post w grupie). */
-  context?: { groupId?: string };
+  context?: { groupId?: string; slug?: string };
 }
 
 export interface ModerationSubjectModule {

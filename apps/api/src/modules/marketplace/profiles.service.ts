@@ -30,6 +30,8 @@ export interface ProfilesService {
   updateProfile(userId: string, input: UpdateLeaderProfileInput): Promise<{ id: string }>;
   getMyProfile(userId: string): Promise<unknown | null>;
   getPublicProfile(profileId: string): Promise<unknown>;
+  // userId → id widocznego profilu (moduł academy linkuje autora poradnika); ukryty profil nie trafia do mapy.
+  getVisibleProfileIds(userIds: string[]): Promise<Map<string, string>>;
   addPortfolioItem(userId: string, input: PortfolioItemInput): Promise<{ id: string }>;
   removePortfolioItem(userId: string, itemId: string): Promise<void>;
   // Lejek (PL0): liczba profili Liderów założonych w oknie — sama liczba.
@@ -148,6 +150,8 @@ export function createProfilesService(
     async getPublicProfile(profileId) {
       const profile = await prisma.leaderProfile.findFirst({
         where: { id: profileId, isVisible: true },
+        // Ustawienie prywatne — nie ma czego szukać w publicznej odpowiedzi.
+        omit: { orderAlertsOptOutAt: true },
         include: {
           industry: true,
           portfolioItems: { orderBy: { createdAt: 'desc' } },
@@ -155,13 +159,20 @@ export function createProfilesService(
       });
       if (!profile) throw new NotFoundError('Profil Lidera nie istnieje lub jest ukryty');
       const users = await identity.getPublicUsers([profile.userId]);
-      // Ustawienie prywatne — nie ma czego szukać w publicznej odpowiedzi.
-      const { orderAlertsOptOutAt: _ustawienie, ...publiczne } = profile;
       return {
-        ...publiczne,
+        ...profile,
         displayName: users.get(profile.userId)?.displayName ?? 'Lider',
         avatarFileId: users.get(profile.userId)?.avatarFileId ?? null,
       };
+    },
+
+    async getVisibleProfileIds(userIds) {
+      if (userIds.length === 0) return new Map();
+      const rows = await prisma.leaderProfile.findMany({
+        where: { userId: { in: userIds }, isVisible: true },
+        select: { id: true, userId: true },
+      });
+      return new Map(rows.map((r) => [r.userId, r.id]));
     },
 
     async addPortfolioItem(userId, input) {

@@ -23,6 +23,8 @@ export const FRESH_ACCOUNT_LIMITS = {
   // Zaproszenie Lidera do zlecenia: mail idzie od razu, więc świeże konto nie może rozsyłać ich hurtem.
   order_invite: { action: 'order_invite', limit: 10, windowSeconds: 86_400 },
   listing_publish: { action: 'listing_publish', limit: 5, windowSeconds: 86_400 },
+  // Poradnik świeżego konta i tak czeka na moderatora — limit chroni jego kolejkę, nie katalog.
+  guide_submit: { action: 'guide_submit', limit: 5, windowSeconds: 86_400 },
   inquiry_create: { action: 'inquiry_create', limit: 10, windowSeconds: 86_400 },
   social_post: { action: 'social_post', limit: 20, windowSeconds: 86_400 },
 } as const satisfies Record<string, QuotaLimit>;

@@ -1,5 +1,3 @@
-import { randomBytes } from 'node:crypto';
-
 import type {
   CreateInquiryInput,
   CreateListingInput,
@@ -20,6 +18,7 @@ import {
 import { emitEvent } from '../../shared/outbox';
 import { FRESH_ACCOUNT_LIMITS, enforceFreshAccountQuota } from '../../shared/quota';
 import type { Redis } from '../../shared/redis';
+import { slugify } from '../../shared/slug';
 import type { IdentityService } from '../identity/index';
 import type { OrdersService } from '../marketplace/index';
 
@@ -40,29 +39,8 @@ export interface ListingsDeps {
   redis?: Redis;
 }
 
-function slugify(title: string): string {
-  const map: Record<string, string> = {
-    ą: 'a',
-    ć: 'c',
-    ę: 'e',
-    ł: 'l',
-    ń: 'n',
-    ó: 'o',
-    ś: 's',
-    ź: 'z',
-    ż: 'z',
-  };
-  const base = title
-    .toLowerCase()
-    .replace(/[ąćęłńóśźż]/g, (ch) => map[ch] ?? ch)
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .slice(0, 60);
-  return `${base || 'usluga'}-${randomBytes(3).toString('hex')}`;
-}
-
 function tagSlug(name: string): string {
-  return slugify(name).replace(/-[0-9a-f]{6}$/, '');
+  return slugify(name, 'usluga').replace(/-[0-9a-f]{6}$/, '');
 }
 
 export function createListingsService({ prisma, identity, orders, files, redis }: ListingsDeps) {
@@ -179,7 +157,7 @@ export function createListingsService({ prisma, identity, orders, files, redis }
             leaderProfileId: profile.id,
             industryId: input.industryId,
             title: input.title,
-            slug: slugify(input.title),
+            slug: slugify(input.title, 'usluga'),
             description: input.description,
           },
         });

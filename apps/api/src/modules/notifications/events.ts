@@ -39,6 +39,10 @@ export function notificationsSubscriptions(
     // GRANICA ANTY-MLM: rola moderatora grupy to obowiązek, nie punkty —
     // konsumuje WYŁĄCZNIE notifications (test strukturalny w groups).
     'groups.membership_role_changed': (p) => service.onMembershipRoleChanged(p as never),
+    // GRANICA ANTY-MLM: poradniki (ADR-012 dec. 3) konsumuje WYŁĄCZNIE notifications.
+    'academy.guide_submitted': (p) => service.onGuideSubmitted(p as never),
+    'academy.guide_approved': (p) => service.onGuideApproved(p as never),
+    'academy.guide_returned': (p) => service.onGuideReturned(p as never),
     'community.answer_created': (p) => service.onAnswerCreated(p as never),
     'community.answer_accepted': (p) => service.onAnswerAccepted(p as never),
   };

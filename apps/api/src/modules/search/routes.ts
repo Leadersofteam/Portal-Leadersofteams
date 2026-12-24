@@ -11,7 +11,9 @@ export interface SearchRoutesDeps {
 
 const searchQuerySchema = z.object({
   q: z.string().min(1).max(120),
-  scope: z.enum(['all', 'listings', 'leaders', 'orders', 'posts', 'threads']).default('all'),
+  scope: z
+    .enum(['all', 'listings', 'leaders', 'orders', 'posts', 'threads', 'guides'])
+    .default('all'),
 });
 
 export function searchRoutes({ search, isTest }: SearchRoutesDeps) {

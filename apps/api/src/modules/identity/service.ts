@@ -70,6 +70,8 @@ export interface IdentityService {
   ensureHandle(userId: string): Promise<string>;
   getUserIdByHandle(handle: string): Promise<string | null>;
   getUserIdsByHandles(handles: string[]): Promise<Map<string, string>>;
+  // Moderatorzy i administratorzy — odbiorcy powiadomień o rzeczach czekających na decyzję człowieka.
+  getModeratorUserIds(): Promise<string[]>;
   // Adresy e-mail (dla digestu powiadomień) — pomija konta zanonimizowane.
   getUserEmails(userIds: string[]): Promise<Map<string, string>>;
   // Digest (19.08): odbiorcy dziennego digestu — bez zanonimizowanych i bez
@@ -537,6 +539,14 @@ export function createIdentityService(
         select: { id: true, name: true, createdAt: true, nipVerifiedAt: true, description: true },
       });
       return company;
+    },
+
+    async getModeratorUserIds() {
+      const users = await prisma.user.findMany({
+        where: { role: { in: ['MODERATOR', 'ADMIN'] }, anonymizedAt: null },
+        select: { id: true },
+      });
+      return users.map((u) => u.id);
     },
 
     async getUserCreatedAt(userId) {

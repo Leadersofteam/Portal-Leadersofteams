@@ -5,6 +5,12 @@ import rateLimit from '@fastify/rate-limit';
 import Fastify from 'fastify';
 import type { FastifyBaseLogger, FastifyError, FastifyInstance } from 'fastify';
 
+import {
+  academyRoutes,
+  createAcademyAccountData,
+  createAcademyModerationSubject,
+  createAcademyService,
+} from './modules/academy/index';
 import { analyticsRoutes, createAnalyticsService } from './modules/analytics/index';
 import { antifraudRoutes, createAntifraudService } from './modules/antifraud/index';
 import {
@@ -189,6 +195,7 @@ export async function buildServer(config: AppConfig): Promise<AppContext> {
       createFilesAccountData(prisma, filesService),
       createListingsAccountData(prisma),
       createSocialAccountData(prisma),
+      createAcademyAccountData(prisma),
     ],
     mail,
     appBaseUrl: config.APP_BASE_URL,
@@ -241,6 +248,15 @@ export async function buildServer(config: AppConfig): Promise<AppContext> {
     redis,
   });
 
+  const academyService = createAcademyService({
+    prisma,
+    identity: identityService,
+    ladder: ladderService,
+    profiles: profilesService,
+    files: filesService,
+    redis,
+  });
+
   // Antifraud budowany PO modułach treści: dostaje od nich podgląd i ukrywanie
   // zgłoszonych rzeczy (S12), bo sam nie ma prawa czytać ich tabel (ADR-002).
   // Wzorzec jak accountModules w RODO wyżej.
@@ -254,6 +270,7 @@ export async function buildServer(config: AppConfig): Promise<AppContext> {
       createCommunityModerationSubject(prisma, identityService),
       // ORDER celowo bez akcji „ukryj" — patrz marketplace/moderation.ts.
       createMarketplaceModerationSubject(prisma, identityService),
+      createAcademyModerationSubject(prisma, identityService),
     ],
   });
 
@@ -300,6 +317,18 @@ export async function buildServer(config: AppConfig): Promise<AppContext> {
     { prefix: '/api/v1' },
   );
 
+  await app.register(
+    academyRoutes({
+      academy: academyService,
+      identity: identityService,
+      ladder: ladderService,
+      profiles: profilesService,
+      reviews: reviewsService,
+      auth,
+    }),
+    { prefix: '/api/v1' },
+  );
+
   // Wyszukiwarka globalna: komponuje publiczne API pięciu modułów, nie dotyka
   // ich tabel (ADR-002). Cache + rate limit są tu obowiązkowe — patrz routes.ts.
   const searchService = createSearchService({
@@ -311,6 +340,7 @@ export async function buildServer(config: AppConfig): Promise<AppContext> {
     identity: identityService,
     ladder: ladderService,
     reviews: reviewsService,
+    academy: academyService,
     cache,
   });
   await app.register(searchRoutes({ search: searchService, isTest: config.NODE_ENV === 'test' }), {
@@ -368,6 +398,11 @@ export async function buildServer(config: AppConfig): Promise<AppContext> {
         key: 'threads',
         label: 'Pytania',
         countCreatedBetween: communityService.countThreadsBetween,
+      },
+      {
+        key: 'guides',
+        label: 'Poradniki',
+        countCreatedBetween: academyService.countGuidesPublishedBetween,
       },
     ],
   });

@@ -164,7 +164,7 @@ export function createAntifraudService({
     async createReport(
       reporterUserId: string,
       input: {
-        subjectType: 'POST' | 'THREAD' | 'ORDER' | 'SOCIAL_POST';
+        subjectType: ReportSubjectType;
         subjectId: string;
         reason: string;
       },

@@ -1,5 +1,6 @@
 import type { Cache } from '../../shared/cache';
 import { DomainError } from '../../shared/errors';
+import type { AcademyService } from '../academy/index';
 import type { CommunityService } from '../community/index';
 import type { IdentityService } from '../identity/index';
 import type { ListingsService } from '../listings/index';
@@ -31,6 +32,7 @@ export interface SearchDeps {
   // bo /search nie przechodzi przez trasy listings/marketplace, w których
   // wzbogacanie żyło (`withLeaderMeta`).
   reviews: Pick<ReviewsService, 'getLeaderReviewStatsMany'>;
+  academy: Pick<AcademyService, 'list'>;
   cache?: Cache;
 }
 
@@ -38,7 +40,8 @@ export const SEARCH_NS = 'search';
 const SEARCH_TTL = 60;
 const PER_SCOPE = 8;
 
-export type SearchScope = 'all' | 'listings' | 'leaders' | 'orders' | 'posts' | 'threads';
+export type SearchScope =
+  'all' | 'listings' | 'leaders' | 'orders' | 'posts' | 'threads' | 'guides';
 
 export function createSearchService({
   listings,
@@ -49,29 +52,33 @@ export function createSearchService({
   identity,
   ladder,
   reviews,
+  academy,
   cache,
 }: SearchDeps) {
   async function load(q: string, scope: SearchScope) {
     const want = (s: SearchScope) => scope === 'all' || scope === s;
 
-    const [listingRes, orderRes, leaderRes, threadRes, postRes] = await Promise.all([
+    const [listingRes, orderRes, leaderRes, threadRes, postRes, guideRes] = await Promise.all([
       want('listings') ? listings.list({ q, limit: PER_SCOPE, sort: 'newest' }) : null,
       want('orders') ? orders.listPublished({ q, limit: PER_SCOPE }) : null,
       want('leaders') ? profiles.listPublicLeaders({ q, limit: PER_SCOPE }) : null,
       want('threads') ? community.searchThreads(q, PER_SCOPE) : null,
       want('posts') ? social.searchPosts(q, PER_SCOPE) : null,
+      want('guides') ? academy.list({ q, limit: PER_SCOPE }) : null,
     ]);
 
     // Autorzy wpisów i poziomy Liderów — dociągane hurtem, bez N+1.
     const posts = postRes ?? [];
     const rawLeaders = leaderRes?.leaders ?? [];
     const rawListings = listingRes?.listings ?? [];
+    const rawGuides = guideRes?.guides ?? [];
 
     // Jedno zapytanie po WSZYSTKIE osoby w wynikach: autorzy wpisów i Liderzy
     // stojący za usługami (ServiceListing niesie tylko userId profilu).
     const peopleIds = [
       ...new Set([
         ...posts.map((p) => p.authorUserId),
+        ...rawGuides.map((g) => g.authorUserId),
         ...rawListings.map((l) => l.leaderProfile.userId),
       ]),
     ];
@@ -129,6 +136,14 @@ export function createSearchService({
         completedOrders: stats.get(l.userId)?.completedOrders ?? 0,
       })),
       threads: threadRes ?? [],
+      guides: rawGuides.map((g) => ({
+        id: g.id,
+        slug: g.slug,
+        title: g.title,
+        summary: g.summary,
+        lessonCount: g.lessonCount,
+        authorDisplayName: authors.get(g.authorUserId)?.displayName ?? 'Lider',
+      })),
       posts: posts.map((p) => ({
         id: p.id,
         excerpt: p.excerpt,
@@ -145,6 +160,7 @@ export function createSearchService({
         leaders: rawLeaders.length,
         threads: threadRes?.length ?? 0,
         posts: posts.length,
+        guides: rawGuides.length,
       },
     };
   }

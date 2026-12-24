@@ -25,6 +25,8 @@ const API_MODULES = [
   // Dopisany w S12 RAZEM z modułem, nie po fakcie — patrz notka wyżej: moduł
   // spoza tej listy ma granicę ADR-002 wyłącznie w dobrych intencjach.
   'analytics',
+  // Dopisany 24.12 razem z modułem (poradniki Liderów).
+  'academy',
 ];
 
 export default tseslint.config(

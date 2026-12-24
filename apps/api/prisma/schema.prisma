@@ -164,6 +164,7 @@ model Industry {
   orders          Order[]
   groups          Group[]
   serviceListings ServiceListing[]
+  guides          Guide[]
 
   @@map("industries")
 }
@@ -224,6 +225,8 @@ enum FileKind {
   SOCIAL
   // Zdjęcia do zlecenia („Zlecenie, które da się wycenić”, 24.12) — też na końcu, z tego samego powodu.
   ORDER
+  // Zdjęcia w poradnikach Liderów (moduł academy, 24.12) — na końcu.
+  ACADEMY
 }
 
 model UploadedFile {
@@ -1255,4 +1258,72 @@ model WorkerState {
   updatedAt DateTime @updatedAt
 
   @@map("worker_state")
+}
+
+// ---------------------------------------------------------------------------
+// Moduł academy (ADR-012, część darmowa) — poradniki Liderów: sam tekst i zdjęcia.
+// ZERO punktów Drabinki: ani za napisanie, ani za publikację, ani za czytanie
+// (ADR-004). Dlatego nie ma tu ocen, postępu ani licznika czytelników (ADR-010).
+// ---------------------------------------------------------------------------
+
+enum GuideStatus {
+  DRAFT
+  // Czeka na moderatora: autor nie ma jeszcze poziomu, który pozwala publikować samodzielnie.
+  PENDING
+  PUBLISHED
+  // Zdjęty przez moderatora. Osobny stan, nie DRAFT: autor ma widzieć, że to decyzja człowieka, a nie jego własna.
+  HIDDEN
+}
+
+model Guide {
+  id            String      @id @default(cuid())
+  authorUserId  String
+  industryId    String?
+  title         String
+  slug          String      @unique
+  summary       String      @db.Text
+  status        GuideStatus @default(DRAFT)
+  // Dlaczego moderator zwrócił albo zdjął poradnik — widzi to tylko autor.
+  moderatorNote String?     @db.Text
+  // Raz zdjęty poradnik wraca WYŁĄCZNIE przez moderatora, także po cofnięciu do szkicu — inaczej autor z poziomem
+  // publikowałby go ponownie jednym kliknięciem.
+  hiddenAt      DateTime?
+  submittedAt   DateTime?
+  publishedAt   DateTime?
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  industry Industry?     @relation(fields: [industryId], references: [id])
+  lessons  GuideLesson[]
+
+  @@index([status, publishedAt])
+  @@index([authorUserId])
+  @@fulltext([title, summary])
+  @@map("guides")
+}
+
+model GuideLesson {
+  id       String @id @default(cuid())
+  guideId  String
+  position Int
+  title    String
+  body     String @db.Text
+
+  guide  Guide              @relation(fields: [guideId], references: [id], onDelete: Cascade)
+  images GuideLessonImage[]
+
+  @@unique([guideId, position])
+  @@map("guide_lessons")
+}
+
+model GuideLessonImage {
+  id       String @id @default(cuid())
+  lessonId String
+  fileId   String
+  position Int    @default(0)
+
+  lesson GuideLesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@index([lessonId])
+  @@map("guide_lesson_images")
 }
