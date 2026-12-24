@@ -21,6 +21,7 @@ import './styles/v17-rynek.css';
 import './styles/v17-braki.css';
 import './styles/v17-rynek-reszta.css';
 import './styles/v17-spolecznosc.css';
+import './styles/v17-moje.css';
 import './styles/v17-szerokie.css';
 import './styles/v17-publiczne.css';
 

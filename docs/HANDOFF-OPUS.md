@@ -1,5 +1,23 @@
 # Handoff dla Claude Code — stan projektu i plan sprintów
 
+> **🧩 2026-12-23 wieczór — P3 część 5 na `claude/modest-engelbart-3e7137`, NIEWDROŻONE.** `/panel/punkty` i `/panel/zapros` za `v17p3`
+> (10 z 12 ekranów), bez zmian API/bazy. Sędzia: zgodne poza 6 odstępstwami (przyjęte 23.12, PROGRAM-V17 „Część 5”). Wysłanie zaproszenia, błąd pola
+> i „Pokaż więcej” sprawdzone kliknięciem na lokalnym stosie. Seed P3: 23 wpisy punktowe, pięć najnowszych z prawdziwymi źródłami.
+> **Zastany błąd NA PRODZIE, nienaprawiony:** „Pokaż więcej” na `/feed` gubi kliknięcia (2 z 12 prób: odpowiedź 200, adres i lista stoją).
+> Punkty go omijają (`moje-porcje.tsx`). Ten sam wzorzec: `spolecznosc.tsx` i `/profil/[handle]`. Patrz MINY „Miękka nawigacja”.
+
+> **🧩 2026-12-23 — P3 część 4 na `claude/modest-engelbart-3e7137`, NIEWDROŻONE.** Sesja na polecenie Macieja; po południu „Tak, kontynuuj P3”
+> (Portal odmrożony dla P3, DECYZJE.md). `/panel/zlecenia`, `/panel/zapisane`, `/panel/ulubione` za `v17p3`, bez zmian API/bazy; `EkranPanelu`
+> ma opcjonalną prawą kolumnę. Sędzia: 12 par + 4 stany, trzy ekrany zgodne poza 9 odstępstwami (czekają). „Usuń” sprawdzone zrzutem po kliknięciu.
+> **Zastane:** makieta rysuje na półce „Zapisane” pytania, a zakładka w Portalu obejmuje tylko wpisy — ekran i seed mówią prawdę o produkcie.
+> Seed P3: zlecenie anulowane, osobna firma pensjonatu, firma bez zleceń (`p3-fp`), zakładki i ulubione Oli. Higiena prod: zdrowa, audit 0 high;
+> 2 moderate pod `bullmq` zostawione świadomie (API nie używa wzorców crona, poprawka cron-parser to skok 4→5).
+
+> **🧩 2026-12-08 wieczór — P3 część 3 na `claude/modest-engelbart-3e7137` (`1cb7bb3`, sesja robocza, Opus), NIEWDROŻONE.**
+> Punkt 1 briefu Lidera (konto/profil) był nieaktualny: zrobione 03.12 na tej gałęzi. Zrobione dziś: łatki 08.12 scalone (audit --prod 0),
+> `/panel/uslugi` i `/panel/oferty` za `v17p3` — sędzia 8 par zgodnych. API `/me/offers`, `/me/inquiries` poszerzone o nazwę Firmy i dni (bez migracji).
+> Zachowane funkcje starego ekranu (Opublikuj/Wstrzymaj, Wycofaj ofertę) jako odstępstwa; 7 wierszy czeka na Macieja. Zastane: seed P3 w groszach.
+
 > **🛡️ 2026-12-08 ~16:58 UTC — web bez luk high, `pnpm audit --prod` = 0 w całym repo (sesja robocza, Opus): overrides postcss i ws.**
 > next 15.5.29 to NAJNOWSZY 15.5.x i nadal przypina `postcss: 8.4.31` (sprawdzone `npm view next@15.5 dependencies.postcss`) — podbicie next nic nie daje,
 > więc next zostaje przypięty na 15.5.29, a `pnpm.overrides` dostało `postcss >=8.5.18 <9` (→ 8.5.34, ciągnie nanoid 3.3.20 i source-map-js 1.3.0)
@@ -1173,6 +1191,15 @@ Ten dokument jest **jedynym punktem startu** dla kontynuacji prac. Czytaj w kole
 > `main` w Sprincie 4.5**, potem Sprint 5 z nowej gałęzi. PR tworzy właściciel (brak `gh` na VPS).
 
 ---
+
+## 03.12 — V17 P3 część 2: /panel, /panel/konto, /panel/profil (za opt-inem, NIE wdrożone)
+
+- Gałąź `claude/modest-engelbart-3e7137` (wciągnięta `claude/v17-p3-kod-849bb3`). Prod bez zmian.
+- Trzy ekrany ZGODNE z makietą P3 (po 4 pary). Odstępstwa: tabela „Kod P3” w PROGRAM-V17-PORTAL — czekają na Macieja.
+- Odstępstwo 5 makiety (usunięcie po wpisaniu e-maila) NIE weszło: `DELETE /me` nie wymaga potwierdzenia, zostało „USUWAM”.
+- Konto i Profil nie mają prawej kolumny (`moje.js` → `strona()` bez `bok`) — pierwszy port to przeoczył, złapał sędzia.
+  Przy kolejnych ekranach sprawdź, czy ich `strona()` dostaje `bok`.
+- Dane zrzutów: `seed-v17-p3-makieta.ts` (konta `p3-*@demo`, tylko kontenery próbne harnessu; usuwane po przebiegu).
 
 ## 0. Ostatnia sesja (2026-07-11) — deploy staging, fixy runtime, redesign, plan integracji
 

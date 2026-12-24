@@ -568,3 +568,23 @@ Strażnik `web-contract.test.ts` czyta ścieżki API z literałów — nie skła
 - `/_next/image` blokuje Traefik (kontener `blokada-next-image`, `/docker/bezpieczenstwo`) — Portal nie używa `next/image`; nie zdejmować.
 - `pnpm typecheck` w `apps/web` potrafi paść na ~100 błędach w `.next/types` po STARYM lokalnym buildzie (strony usunięte) —
   to artefakt, nie kod: odsuń `apps/web/.next/types` i powtórz.
+
+### Seed makiety P3 wpisywał kwoty w groszach — zrzut „1 480 000 zł” (08.12)
+
+Cała aplikacja trzyma budżety, oferty i ceny usług w złotych (`formatBudget`, formularze, kontrakty bez dzielenia).
+`seed-v17-p3-makieta.ts` miał `proposedBudget: 1480000` i nie ustawiał `priceFrom` (usługi „od 0 zł”) — wyglądało na błąd kodu.
+Poprawione na złote. Formatując kwoty w V17 użyj `nf4` (grupuje też 4 cyfry: „2 400”); `nf` po polsku tego nie robi.
+
+### Świeży worktree: `prisma generate` przed harnessem, a widok klikający „Usuń” na końcu (23.12)
+
+`pnpm install --offline` w worktree nie generuje klienta Prisma — `v17-p3-app-zrzuty.sh` robi `db push --skip-generate` i seed pada na
+„does not provide an export named PrismaClient” (skrypt kończy kodem 0, błąd jest tylko w ogonie wyjścia). Najpierw
+`pnpm -C apps/api exec prisma generate`. Druga: widok harnessu, który zmienia dane (kliknięcie „Usuń”), musi stać w `WIDOKI` PO zrzutach
+tej samej listy — inaczej para makieta ↔ aplikacja pokazuje krótszą półkę i wygląda na błąd ekranu.
+
+## Miękka nawigacja gubi kliknięcie przy samej zmianie parametru (23.12)
+
+- `<Link href="?pokaz=…" scroll={false}>` na TEN SAM ekran czasem nic nie robi: żądanie `_rsc` wraca z 200, a adres i lista stoją ponad 8 s.
+  Zmierzone: prod `/feed` 2 z 12 kliknięć, lokalnie `/feed` i `/panel/punkty` podobnie. Przyczyna w Next/React NIEUSTALONA (next 15.5.29).
+- W teście wygląda to na niestabilny test („timeout na waitForURL”) — nie wydłużaj czekania, policz udane kliknięcia w serii.
+- Gdy serwer i tak ma całą listę, odsłaniaj wiersze w kliencie (`components/v17/moje-porcje.tsx`).

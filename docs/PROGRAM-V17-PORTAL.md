@@ -159,3 +159,92 @@ Wszystkie wiersze P2 przyjęte; stare widoki P2 do usunięcia wzorem `5224ead`.
 | P2     | `/feed`, wpisy                             | „Nie udało się zapisać. Spróbuj ponownie.” pod akcjami po nieudanym docenieniu lub zakładce                                                                                                                                                       | błąd był połykany po cichu                                                                           | przyjęte 01.12 („Akceptuję wszystkie”)                        |
 | P2     | wybrane ekrany P2                          | nagłówek H1 tylko dla czytników tam, gdzie makieta nie ma widocznego                                                                                                                                                                              | jeden H1 na stronę (SEO i czytniki)                                                                  | przyjęte 01.12 („Akceptuję wszystkie”)                        |
 | P6+P5  | rama publiczna                             | tekst zastępczy w polu szukania ciemniejszy                                                                                                                                                                                                       | kontrast w ciemnym motywie ok. 3,6:1                                                                 | przyjęte 27.11 („Przyjmuję”)                                  |
+
+## Kod P3 „moje” — za opt-inem `?wyglad=v17p3`, NIE wdrożony
+
+Zrobione (02/03.12, `claude/modest-engelbart-3e7137`): `/panel`, `/panel/konto`, `/panel/profil` — sędzia `zgodnosc-makiety`
+ZGODNY, każdy w 4 parach (390/1512, jasny/ciemny). Zrzuty: `bash audyt/harness/v17-p3-app-zrzuty.sh [widok…]`.
+Typecheck web, lint zmienionych i test routingu „P3” zielone. Pełna bramka NIE uruchomiona.
+
+**03.12 Maciej: „Akceptuję odstępstwa”** — przyjęte wszystkie 12 wierszy poniżej. To nie jest zgoda na wdrożenie ani „dla wszystkich”.
+
+| ODSTĘPSTWO P3 (przyjęte 03.12)                                                                                       | Powód                                                               |
+| -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| wiersze powiadomień bez nazw firm i tytułów pytań („Firma przyjęła Twoją ofertę”)                                    | payload ich nie niesie                                              |
+| firma: bez branży i miasta w karcie „Twoja firma”                                                                    | `Company` nie ma tych pól                                           |
+| „3 oferty do zlecenia” bez „nowe”; „Porównaj oferty” prowadzi na stronę zlecenia                                     | brak licznika nowych; porównanie ofert jest na zleceniu             |
+| „N otwartych zapytań” zamiast „bez odpowiedzi”                                                                       | API daje tylko status zapytania                                     |
+| zakładki prowadzą jeszcze na stare ekrany; `/panel/ulubione` nie ma zakładki                                         | pozostałe ekrany P3 niezakodowane                                   |
+| ciemny motyw: przycisk główny na `--primary-600` (makieta `--primary-500`; także „Zapisz profil” na `/panel/profil`) | kontrast AA, reguła całej ramy (`v17-braki.css`)                    |
+| brak licznika przy „Powiadomienia” w nawigacji                                                                       | zastane w całej ramie V17; licznik to osobna zmiana ramy            |
+| 2560: karta Drabinki węższa niż w makiecie                                                                           | wspólny układ ramy (jak wiersze 2400+ wyżej)                        |
+| `/panel/konto`: usunięcie potwierdza słowo „USUWAM”, nie adres e-mail                                                | `DELETE /me` nie wymaga potwierdzenia — zostaje dotychczasowe       |
+| `/panel/konto`: opis maili i skutków usunięcia inny niż w makiecie                                                   | musi zgadzać się z kodem (maile o zdarzeniach; usługi do archiwum)  |
+| `/panel/profil`: pole „Profil widoczny publicznie” i „Zdjęcie projektu”                                              | istniejące funkcje starego ekranu — usunięcie byłoby regresją       |
+| jasny motyw: „Usuń konto” w ciemniejszej czerwieni niż w makiecie                                                    | token `--danger` Portalu (wspólny dla całej ramy), nie osobny kolor |
+
+### Część 3 (08.12): `/panel/uslugi`, `/panel/oferty` — odstępstwa PRZYJĘTE
+
+**08.12 Maciej: „Akceptuję odstępstwa”** — przyjęte wszystkie 7 wierszy poniżej (w tym: „Archiwizuj” usługi w V17 nie ma). To nie jest zgoda na wdrożenie ani „dla wszystkich”.
+
+API: `/me/offers` zwraca dodatkowo `proposedDays` i `order.company.name`, `/me/inquiries` — `companyName`
+(pola były w bazie; bez migracji, odpowiedź tylko poszerzona). Seed makiety P3 wpisywał kwoty w groszach — poprawiony na złote.
+
+| ODSTĘPSTWO P3 cz. 3 (przyjęte 08.12)                                                    | Powód                                                                                  |
+| --------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| usługi: przycisk „Opublikuj”/„Wstrzymaj” obok „Edytuj”                                  | stary ekran go ma, formularz edycji V17 statusu nie zmienia — bez niego regresja       |
+| usługi: brak „Archiwizuj” (stary ekran miał)                                            | makieta go nie ma; do decyzji: dodać trzeci przycisk czy zostawić archiwizację starej  |
+| usługi: zarchiwizowana ma „Zobacz” zamiast „Edytuj”                                     | API odmawia edycji zarchiwizowanej (InvalidTransition)                                 |
+| zapytania: bez znacznika „nowe”                                                         | API nie zna przeczytania zapytania                                                     |
+| oferty: przycisk „Wycofaj” w wierszu złożonej oferty                                    | makieta rysuje okno, ale nie wejście do niego; strona zlecenia V17 nie wycofuje oferty |
+| okno wycofania: „Do tego zlecenia nie złożysz już drugiej oferty” zamiast „możesz nową” | `@@unique([orderId, leaderProfileId])` — tekst makiety byłby nieprawdą                 |
+| „Tak, wycofaj” w ciemniejszej czerwieni niż w makiecie                                  | token `--danger` Portalu, jak przyjęte „Usuń konto”                                    |
+
+### Część 4 (23.12): `/panel/zlecenia`, `/panel/zapisane`, `/panel/ulubione` — odstępstwa PRZYJĘTE
+
+**23.12 Maciej: „Akceptuję odstępstwa”** — przyjęte wszystkie 9 wierszy poniżej. To nie jest zgoda na wdrożenie ani „dla wszystkich”.
+Pytanie, czy pytania mają dać się zapisywać na półkę, zostaje otwarte (nowa funkcja, osobna decyzja).
+
+Kod za opt-inem `v17p3`, te same wywołania co stare ekrany (`/me/orders`, `/me/bookmarks`, `/me/favorites`), bez zmian w API i bazie.
+Zrzuty z lokalnego stosu: `audyt/zrzuty/p3-app/v17-p3-panel-{zlecenia,zapisane,ulubione}-*`; „Usuń” sprawdzone zrzutem po kliknięciu.
+**Zastane w makiecie:** półka „Zapisane” rysuje pytania, a zakładka w Portalu obejmuje tylko wpisy strumienia i grup
+(`BookmarkSubjectType`) — pytania nie da się zapisać. Ekran mówi prawdę o produkcie; zapis pytań byłby nową funkcją, nie poprawką wyglądu.
+
+| ODSTĘPSTWO P3 cz. 4 (przyjęte 23.12)                                                                                        | Powód                                                                                              |
+| --------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| zlecenia: przy „Zrealizowane” nie ma dopisku „ocenione obustronnie”                                                         | `/me/orders` nie niesie ocen — zdanie byłoby zgadywane                                             |
+| zlecenia: przy kilku firmach nagłówek „Zlecenia Twoich firm” i firma w opisie                                               | konto może należeć do wielu firm, makieta zna jedną                                                |
+| zapisane i ulubione: przycisk „Usuń” obok „Otwórz”/„Zobacz”                                                                 | stary ekran zdejmował pozycję z półki na liście; bez tego lista dałaby się tylko wydłużać          |
+| zapisane: filtr „Wpisy” zamiast „Wpisy i pytania”; puste: „Zakładka przy wpisie w strumieniu albo w grupie…”                | pytań nie da się zapisać — etykieta i zdanie obiecywałyby coś, czego lista nie pokaże              |
+| zapisane: opis „Autor · grupa X” / „Autor · wpis w strumieniu” zamiast „Pytanie · grupa X”                                  | jw.; na półce są wpisy, nie pytania                                                                |
+| zapisane: tytułem wpisu ze strumienia jest początek treści (do 90 znaków)                                                   | wpis nie ma tytułu; makieta miała zdanie pisane ręcznie („Wpis Igi Sosny o …”)                     |
+| zapisane: „Pokaż więcej” tylko gdy jest następna porcja; ulubione bez przycisku                                             | `/me/bookmarks` stronicuje kursorem, `/me/favorites` zwraca całość                                 |
+| filtry oznaczone `aria-current`, nie `aria-pressed`                                                                         | to linki, nie przełączniki — tak samo jak filtry strumienia V17                                    |
+| zlecenia (rama): karta konta i awatar pokazują firmę („Hotel Nad Zatoką / Konto firmy”, kwadrat), makieta osobę („Jan Dąb”) | rama panelu firmy jest wspólna z `/panel` (przyjęte 03.12); zgłoszone przez sędziego jako kandydat |
+
+**Sędzia `zgodnosc-makiety` 23.12:** 12 par + 4 stany otwarte, trzy ekrany ZGODNE poza powyższą listą. Drobne: na 390 pasek zakładek panelu
+przewinięty o ok. 7 px inaczej niż w makiecie (zapisane, ulubione). Nie sprawdzone: stany ładowania i błędu, 2560/3440, kilka firm.
+
+### Część 5 (23.12): `/panel/punkty`, `/panel/zapros` — odstępstwa PRZYJĘTE
+
+**23.12 Maciej: „Akceptuję odstępstwa”** — przyjęte wszystkie 6 wierszy poniżej. To nie jest zgoda na wdrożenie ani „dla wszystkich”.
+
+Kod za opt-inem `v17p3`, bez zmian w API i bazie. Punkty: `/me/ladder` + publiczna Oś światła (`/profiles/:handle/ladder-events`) po nazwy
+i tytuły. Zaproś: ten sam `POST /me/invitations`, 0 pkt i nic w bazie (ADR-004). Zrzuty: `audyt/zrzuty/p3-app/v17-p3-panel-{punkty,zapros}-*`.
+
+| ODSTĘPSTWO P3 cz. 5 (przyjęte 23.12)                                                                              | Powód                                                              |
+| ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| punkty: „Odpowiedź uznana · Ewa Cis”, „Głos „Doceniam” · Tomek Brzoza” zamiast „przez Ewę Cis”, „od Tomka Brzozy” | nazwisk nie da się poprawnie odmienić automatem                    |
+| punkty: pod odpowiedzią i głosem stoi „Pytanie „tytuł wątku””, nie zdanie pisane ręcznie                          | system zna tytuł pytania, nie jego streszczenie                    |
+| punkty: wiersze „wstrzymane”, „cofnięte” i „Korekta moderacyjna”, dopisek „waga ×0,5”                             | stary ekran je pokazywał; bez nich bilans i lista się nie zgadzają |
+| punkty: od poziomu z dostępem do LOT App ramka z przyciskiem do aplikacji                                         | prowadzi tu powiadomienie o awansie; stary ekran miał tę nagrodę   |
+| punkty: powyżej 50 wpisów starsze wiersze mają ogólny tytuł z wyjaśnieniem punktów                                | limit trasy Osi światła                                            |
+| zaproś: czerwień błędu ciemniejsza niż w makiecie                                                                 | token `--danger`, jak przyjęte „Usuń konto”                        |
+
+Zgodnie z makietą znikają ze starego ekranu: zapowiedź nagrody LOT przed jej poziomem, numer zestawu zasad i adres w potwierdzeniu wysłania;
+na telefonie nie ma też karty z sumą punktów (makieta chowa prawą kolumnę).
+
+**Sędzia `zgodnosc-makiety` 23.12:** 8 par + 2560 i stany. Zaproś zgodne (błąd: tylko kolor, wyżej). Punkty zgodne poza ciemny-390: tam zrzut
+makiety ma liczbę pod ikoną, wbrew jasnemu zrzutowi i regule `moje.css:89`; Portal trzyma się reguły. Drobne: karta Drabinki wyższa o 6 px, pola
+„Zaproś” niżej o 2–3 px na 1512/2560. Po sędzim zmienił się tylko mechanizm „Pokaż więcej”. Bez zrzutów: ładowanie, błąd ekranu, ramka LOT App,
+wiersze wstrzymane i cofnięte.

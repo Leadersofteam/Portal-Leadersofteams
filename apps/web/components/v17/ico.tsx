@@ -3,6 +3,14 @@
 // w bundlu. Opakowanie <i class="ph-duotone"> zachowuje kontrakt makiety: rozmiar ikony to
 // font-size elementu <i> (CSS z pro.css ustawia go per miejsce), kolor dziedziczy currentColor.
 import {
+  Scales,
+  DownloadSimple,
+  UploadSimple,
+  Package,
+  CheckSquare,
+  PaperPlaneTilt,
+  ShieldCheck,
+  ChartLine,
   AppWindow,
   Robot,
   PencilRuler,
@@ -104,6 +112,14 @@ import {
 import type { Icon } from '@phosphor-icons/react/dist/lib/types';
 
 const MAP = {
+  scales: Scales,
+  package: Package,
+  'check-square': CheckSquare,
+  'paper-plane-tilt': PaperPlaneTilt,
+  'download-simple': DownloadSimple,
+  'upload-simple': UploadSimple,
+  'shield-check': ShieldCheck,
+  'chart-line': ChartLine,
   'app-window': AppWindow,
   robot: Robot,
   'pencil-ruler': PencilRuler,
