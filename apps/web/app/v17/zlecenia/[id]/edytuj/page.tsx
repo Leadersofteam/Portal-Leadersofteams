@@ -36,8 +36,11 @@ export default async function EdycjaZleceniaV17({ params }: { params: Promise<{ 
   const { id } = await params;
   const ja = await loadJa();
   if (!ja) redirect(`/logowanie?next=${encodeURIComponent(`/zlecenia/${id}/edytuj`)}`);
-  const [dane, branze] = await Promise.all([
+  const [dane, moje, branze] = await Promise.all([
     serverApiStatus<Szkic>(`/orders/${id}`),
+    serverApi<{ companies: Array<{ id: string; name: string; nipVerifiedAt: string | null }> }>(
+      '/me/companies',
+    ),
     serverApi<{ industries: Array<{ id: string; name: string; slug: string }> }>('/industries'),
   ]);
   if (dane.status === 404) notFound();
@@ -51,11 +54,11 @@ export default async function EdycjaZleceniaV17({ params }: { params: Promise<{ 
       aktywny="zlecenia"
       szeroka
       reszta
-      ja={{ ...jaRamy(ja), firma: { nazwa: order.companyName, branza: order.companyName } }}
+      ja={{ ...jaRamy(ja), firma: { nazwa: order.companyName, branza: '' } }}
     >
       <ZlecenieFormularz
         gosc={false}
-        firmy={[]}
+        firmy={moje?.companies.filter((f) => f.name === order.companyName) ?? []}
         branze={branze.industries}
         dlaLidera={null}
         edycja={{

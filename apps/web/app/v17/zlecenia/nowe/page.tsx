@@ -58,7 +58,7 @@ export default async function NoweZlecenieV17({
         ja
           ? {
               ...jaRamy(ja),
-              firma: pierwsza ? { nazwa: pierwsza.name, branza: pierwsza.name } : undefined,
+              firma: pierwsza ? { nazwa: pierwsza.name, branza: '' } : undefined,
             }
           : null
       }

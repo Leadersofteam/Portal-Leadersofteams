@@ -606,6 +606,9 @@ tej samej listy — inaczej para makieta ↔ aplikacja pokazuje krótszą półk
   więc React ożywia cały dokument naraz, zanim dojdzie reszta danych (`readyState = loading`). Wtedy rysuje `<html>` od nowa i gubi `data-theme`.
   Skutek naprawia `components/odtworz-motyw.tsx`. Granica Suspense wokół `Rama` usuwałaby źródło, ale React wysyła dużą granicę osobno i strona
   zaczynałaby się od pustego ekranu. Pomiar: przeglądarka z ograniczonym łączem, 12 wejść, konto zalogowane.
+- **Nie buduj weba przy włączonym `next start` z tego samego katalogu.** Stary serwer dopisuje swój HTML do nowego `.next/server/route-cache`
+  i po restarcie strona główna woła nieistniejące pliki JS (404). Lokalnie: `rm -rf apps/web/.next/server/route-cache` i restart.
+  Produkcji nie dotyczy: `.dockerignore` pomija `.next`, obraz powstaje od zera.
 - **`docker exec … sh -c 'echo "$x"'` zjada ukośniki** — do oglądania skompilowanego kodu używaj samego `grep`.
 - **`.partial()` na schemacie z `.default()` po cichu czyści pola.** `PATCH` bez pola dostaje wartość domyślną i ją zapisuje. Zod 4:
   albo zapis całości (`PUT`, jak poradniki), albo schemat łatki bez `.default()`.
