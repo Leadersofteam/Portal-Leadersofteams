@@ -1261,8 +1261,17 @@ export function createSocialService({ prisma, identity, ladder, files, redis }: 
      */
     async getPopularTopics(limit = 12) {
       const [socialCounts, groupCounts] = await Promise.all([
-        prisma.socialPostTopic.groupBy({ by: ['topicId'], _count: { topicId: true } }),
-        prisma.postTopic.groupBy({ by: ['topicId'], _count: { topicId: true } }),
+        // Tylko widoczne wpisy: do 24.12 usunięty albo ukryty dalej podbijał temat, a chip prowadził na pustą stronę.
+        prisma.socialPostTopic.groupBy({
+          by: ['topicId'],
+          where: { post: { deletedAt: null } },
+          _count: { topicId: true },
+        }),
+        prisma.postTopic.groupBy({
+          by: ['topicId'],
+          where: { post: { deletedAt: null, moderationStatus: 'VISIBLE' } },
+          _count: { topicId: true },
+        }),
       ]);
       const totals = new Map<string, number>();
       for (const row of [...socialCounts, ...groupCounts]) {

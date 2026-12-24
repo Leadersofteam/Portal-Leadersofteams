@@ -124,7 +124,7 @@ try {
   const zapr = firma.getByTestId('zaproszenia');
   krok(
     'publikacja i zaproszenie',
-    await klikaj(firma, 'Opublikuj zlecenie', widac(zapr.getByText('Czeka na odpowiedź'))),
+    await klikaj(firma, 'Opublikuj zlecenie', widac(zapr.getByText('Czeka na odpowiedź').first())),
   );
   let doszlo = false;
   for (let i = 0; i < 15 && !doszlo; i++) {

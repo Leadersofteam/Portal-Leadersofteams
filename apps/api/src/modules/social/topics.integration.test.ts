@@ -123,6 +123,7 @@ describe.skipIf(!hasInfra)('tematy (#hashtagi)', () => {
       topics: Array<{ name: string; slug: string; count: number }>;
     };
     const mine = topics.find((t) => t.slug === TOPIC);
-    expect(mine?.count).toBeGreaterThan(0);
+    // Trzy wpisy z tematem, ale trzeci usunięty (test wyżej) — licznik widzi tylko te, które widzi człowiek.
+    expect(mine?.count).toBe(2);
   }, 60_000);
 });
