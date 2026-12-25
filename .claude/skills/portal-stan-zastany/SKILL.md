@@ -24,7 +24,7 @@ Trafienie = przeczytaj commit i kod, zanim napiszesz choć linijkę.
 1. **Skutek w bazie**, nie log wysyłki:
    ```bash
    docker exec -i portal-prod-mysql-1 sh -c \
-     'mysql -u"$MYSQL_USER" -p"$MYSQL_PASSWORD" "$MYSQL_DATABASE" -N' <<< "SELECT COUNT(*) FROM ...;"
+     'MYSQL_PWD="$MYSQL_PASSWORD" mysql -u"$MYSQL_USER" "$MYSQL_DATABASE" -N' <<< "SELECT COUNT(*) FROM ...;"
    ```
    Licząc realnych użytkowników odfiltruj DWIE domeny: `@demo.leadersofteams.pl`
    ORAZ `deleted-%@deleted.invalid`. Analityka mówi prawdę dopiero od 2026-08-15.

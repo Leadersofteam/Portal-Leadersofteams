@@ -97,7 +97,7 @@ pierwszym użyciem w sesji.
 Konta-persony zostają. Wszystko INNE tymczasowe kasujesz, a na koniec pokazujesz dowód:
 
 ```bash
-docker exec portal-prod-mysql-1 sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" portal -e "
+docker exec portal-prod-mysql-1 sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -uroot portal -e "
 SELECT email, displayName, DATE(createdAt) FROM users
 WHERE email NOT LIKE \"%@demo.leadersofteams.pl\" AND email NOT LIKE \"deleted-%\";"'
 ```

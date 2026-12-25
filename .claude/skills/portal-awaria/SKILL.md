@@ -61,12 +61,12 @@ bash /usr/local/bin/portal-backup.sh
 # 1. Próba na bazie tymczasowej (produkcji nie dotykasz):
 gunzip -c /root/backups/portal/daily/<plik>.sql.gz | \
   docker exec -i portal-prod-mysql-1 sh -c \
-  'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" -e "CREATE DATABASE IF NOT EXISTS restore_drill" && \
-   mysql -uroot -p"$MYSQL_ROOT_PASSWORD" restore_drill'
+  'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -uroot -e "CREATE DATABASE IF NOT EXISTS restore_drill" && \
+   MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -uroot restore_drill'
 docker exec portal-prod-mysql-1 sh -c \
-  'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" restore_drill -e "SHOW TABLES" | wc -l'
+  'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -uroot restore_drill -e "SHOW TABLES" | wc -l'
 docker exec portal-prod-mysql-1 sh -c \
-  'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" -e "DROP DATABASE restore_drill"'
+  'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -uroot -e "DROP DATABASE restore_drill"'
 
 # 2. Dopiero gdy drill wygląda dobrze — realne odtworzenie do właściwej bazy
 #    (nazwa bazy: $MYSQL_DATABASE z infra/.env.prod), potem:
