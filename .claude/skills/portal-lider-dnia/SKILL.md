@@ -22,6 +22,8 @@ Tu ta sama dyscyplina, dopasowana do Portalu. Bieżący program: `docs/PROGRAM-V
 
 ## 2. Uruchamianie sesji
 
+- **Zlecenia i pytania (od 25.12.2026):** każde zlecenie ma następny punkt w zapasie, w tym jeden bez decyzji Macieja. Odbiór przez dowody: warunek, polecenie, wynik.
+  Pytania do Macieja to jedna lista, najstarsze pierwsze. Razem z Makiem najwyżej 3 pracujące sesje; limit sesji na VPS z tego skilla obowiązuje dalej.
 - **Maks. 2 sesje naraz, buduje/robi zrzuty jedna.** Model sesji: `claude-sonnet-5-5`. Lider = Opus.
 - Każda sesja: `start_session` z `context: fresh`, własny worktree z bieżącej gałęzi programu (`feat/v17-portal`; prod Portalu nie stoi na `main` — pamięć `portal-prod-nie-na-main`).
 - Prompt składasz z `szablon-promptu.md` (obok). Sekcji nie pomijasz. Decyzje i zasady Macieja wklejasz **dosłownie** w `<decyzje>`.

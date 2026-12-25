@@ -1,6 +1,6 @@
 ---
 name: portal-stan-zastany
-description: Weryfikacja stanu zastanego Portalu LoT przed kodowaniem i przed uznaniem czegokolwiek za zrobione albo brakujące — git log -S, grep w kodzie, zapytanie do bazy, przejście ścieżki. Użyj na starcie sesji, przed podjęciem pozycji z roadmapy oraz przed napisaniem „zamknięte" w raporcie.
+description: Weryfikacja stanu zastanego Portalu LoT przed kodowaniem i przed uznaniem czegokolwiek za zrobione albo brakujące — git log -S, grep w kodzie, zapytanie do bazy, przejście ścieżki. Start każdej sesji w tym projekcie: użyj na początku pracy, przed podjęciem pozycji z roadmapy oraz przed napisaniem „zamknięte" w raporcie.
 ---
 
 # Dokumenty kłamią. Kod, baza i kliknięcie — nie.

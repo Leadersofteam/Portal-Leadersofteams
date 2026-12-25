@@ -1,9 +1,12 @@
 ---
 name: portal-zamkniecie-sesji
-description: Domknięcie sesji nad Portalem LoT — sprzątanie kont testowych, brief następnej sesji, commit lokalny i lista do wypchnięcia dla Macieja. Użyj na koniec pracy, gdy użytkownik mówi „domknij", „przygotuj do następnej sesji", „zaktualizuj dokumenty" albo „kończymy".
+description: Domknięcie sesji nad Portalem LoT — sprzątanie kont testowych, brief następnej sesji, commit lokalny i lista do wypchnięcia dla Macieja. Użyj zawsze sam z siebie, gdy zadanie jest skończone albo okno ma 65%, i na prośbę hooka lider-sesja oraz gdy użytkownik mówi „domknij", „przygotuj do następnej sesji", „zaktualizuj dokumenty" albo „kończymy".
 ---
 
 # Zamknięcie sesji — żeby następna zaczęła od faktów
+
+**Bez polecenia (prośba Macieja, 25.12.2026).** Zamykasz sam, gdy zadanie jest skończone albo okno ma 65%. Otwarte pytanie do Macieja nie wstrzymuje zapisu: trafia do „Czeka na właściciela” w briefie (pytanie, rekomendacja, od kiedy czeka).
+Zamknięcie nie obejmuje `git push`, wdrożenia ani restartu. Ostatnia wiadomość zawiera cały wynik, bo Maciej czyta tylko ją.
 
 ## 1. Posprzątaj po sobie na produkcji
 
