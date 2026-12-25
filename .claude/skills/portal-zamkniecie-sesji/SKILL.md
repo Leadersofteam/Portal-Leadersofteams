@@ -1,6 +1,6 @@
 ---
 name: portal-zamkniecie-sesji
-description: Domknięcie sesji nad Portalem LoT — sprzątanie kont testowych, wpis w HANDOFF, aktualizacja roadmapy i promptu startowego, push gałęzi. Użyj na koniec pracy, gdy użytkownik mówi „domknij", „przygotuj do następnej sesji", „zaktualizuj dokumenty" albo „kończymy".
+description: Domknięcie sesji nad Portalem LoT — sprzątanie kont testowych, brief następnej sesji, commit lokalny i lista do wypchnięcia dla Macieja. Użyj na koniec pracy, gdy użytkownik mówi „domknij", „przygotuj do następnej sesji", „zaktualizuj dokumenty" albo „kończymy".
 ---
 
 # Zamknięcie sesji — żeby następna zaczęła od faktów
@@ -13,9 +13,9 @@ użytkownicy** (przez to raport „3 realne konta" był nieprawdą).
 
 ```bash
 cd /docker/portal-staging/infra
-MYSQL_PW=$(grep '^MYSQL_PASSWORD=' .env.prod | cut -d= -f2-)
-docker compose -p portal-prod exec -T mysql mysql -uportal -p"$MYSQL_PW" portal \
-  -e "SELECT id, email, displayName, DATE(createdAt) FROM users ORDER BY createdAt;"
+# hasło bierze kontener ze swojego środowiska (MYSQL_PWD) — nie trafia do argumentów, więc nie widać go na liście procesów
+docker compose -p portal-prod exec -T mysql sh -c 'MYSQL_PWD="$MYSQL_PASSWORD" exec mysql -uportal portal \
+  -e "SELECT id, email, displayName, DATE(createdAt) FROM users ORDER BY createdAt;"'
 ```
 
 Konta `@test.local` usuwaj razem z treścią (kolejność: dzieci → rodzice; cytaty odepnij
@@ -32,15 +32,15 @@ curl -fsS https://api.leadersofteams.pl/healthz    # worker.alive + uploads: ok
 docker compose -p portal-prod logs worker --since 10m | grep "bez konsumenta"
 ```
 
-## 3. Zaktualizuj dokumenty — w tej kolejności
+## 3. Zaktualizuj dokumenty
 
-- **`docs/HANDOFF-OPUS.md`** — baner sesji NA GÓRZE: co weszło, jakie decyzje zapadły
-  i **dlaczego**, jakie zastane błędy znalazłeś. Jeśli któryś wcześniejszy wpis okazał się
-  nieprawdziwy — **napisz sprostowanie wprost**, nie poprawiaj po cichu.
-- **`docs/PROGRAM-*.md`** (bieżący: `PROGRAM-V17-PORTAL.md`) — akceptacje z cytatem, odstępstwa, stan paczek.
-- **`docs/MINY.md`** — każda pułapka, która kosztowała Cię dziś czas, trafia tutaj.
-- **`docs/RISKS.md`** — nowe ryzyka wraz z decyzją właściciela i sposobem odwrócenia.
-- **`docs/SESJA-NASTEPNA.md`** — zadanie na następną sesję + świeże miny.
+Portal jest w utrzymaniu, więc obowiązkowy jest jeden: **`docs/SESJA-NASTEPNA.md`** — zadanie na następną sesję + świeże miny
+(kształt niżej, w „Kontrakcie z hookiem”). Pozostałe tylko wtedy, gdy sesja przyniosła coś nowego:
+
+- **Nowa decyzja** → `docs/HANDOFF-OPUS.md` (baner NA GÓRZE: co i **dlaczego**), a o wyglądzie `docs/PROGRAM-V17-PORTAL.md`
+  (akceptacja z cytatem, odstępstwa). Wcześniejszy wpis okazał się nieprawdziwy → **sprostowanie wprost**, nie poprawka po cichu.
+- **Nowa pułapka**, która kosztowała czas → `docs/MINY.md`.
+- **Nowe ryzyko** → `docs/RISKS.md`, z decyzją właściciela i sposobem odwrócenia.
 - Jeśli proces powtórzył się trzeci raz — zrób z niego **Skill**, nie akapit w docs.
 
 ## 3b. Inspiracje z github.com i x.com (Lider — obowiązkowo; Maciej 03.12)
@@ -52,16 +52,16 @@ i rozwinąć nasze projekty w Leaders of Teams.”
 - **Lider** po dokumentach, a przed promptem następcy uruchamia skill **`inspiracje-zewnetrzne`** (globalny, wspólny dla trzech repo:
   sito, zasada „przepisz, nie instaluj”, rejestr). Pytanie do przeglądu = to, co dziś w Portalu kosztowało najwięcej
   wywołań/czasu (np. 02.12: sesja P3 zjadła 47 % kontekstu na jeden ekran → techniki dzielenia pracy na ekrany/subagentów).
-- Szuka subagent (zwrot ≤ 800 tokenów), nie Ty — limit kontekstu 30 % dotyczy też tego kroku. Blisko limitu: agent w tle,
+- Szuka subagent (zwrot ≤ 800 tokenów), nie Ty — limit kontekstu (maks. 70 %, od 19.12) dotyczy też tego kroku. Od ~65 %: agent w tle,
   wynik jako punkt w `docs/SESJA-NASTEPNA.md`.
 - Sito Portalu ponad wspólne: odpada wszystko, co **w produkcie** robi wywołanie HTTP poza SMTP (ADR-009), ranking/algorytm
   treści albo liczniki wyświetleń (ADR-010), punkty za aktywność (ADR-004), Cloudflare/Turnstile/reCAPTCHA/hCaptcha,
   biblioteki ikon/ilustracji spoza Phosphor (rysujemy w SVG).
-- Rejestr: `docs/WZORCE-ZEWNETRZNE.md` (załóż przy pierwszym przeglądzie). Przyjmujesz najwyżej **jedną** rzecz na przegląd —
+- Rejestr: `docs/WZORCE-ZEWNETRZNE.md` (załóż przy pierwszym przeglądzie; wiersz także dla odrzuconych). Przyjmujesz najwyżej **jedną** rzecz na przegląd —
   jako regułę w skillu `portal-*`, skrypt w `infra/skrypty/` albo agenta; cudzego kodu nie pobierasz i nie uruchamiasz.
 - **Sesja robocza** tego nie robi — w meldunku pisze Liderowi jednym zdaniem, czego jej brakowało (narzędzia, wiedzy, agenta).
 
-## 4. Commit i push
+## 4. Commit lokalny i pytanie o wypchnięcie
 
 Commit ma tłumaczyć **DLACZEGO**, nie wyliczać plików. Wzorzec z tego repo: co było zepsute,
 jaka była przyczyna, dlaczego takie rozwiązanie, co świadomie odrzucono.
@@ -70,14 +70,13 @@ jaka była przyczyna, dlaczego takie rozwiązanie, co świadomie odrzucono.
 Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>
 ```
 
-**Stan gałęzi przed pushem:** uruchom `~/.claude/skills/scalanie-galezi/stan-galezi.sh /docker/portal-staging`.
-Warunek zamknięcia: „brak z main: 0” i „wypchnięta”. Te 2–3 linie wklej do raportu i do sekcji „Stan”
+**Stan gałęzi:** uruchom `~/.claude/skills/scalanie-galezi/stan-galezi.sh /docker/portal-staging`.
+Warunek zamknięcia: „brak z main: 0” oraz „wypchnięta” albo wpisana na listę Macieja („Czeka na właściciela” w briefie). Te 2–3 linie wklej do raportu i do sekcji „Stan”
 w briefie; gałęzie z „wchłonięte” dopisz do listy „do zamknięcia na GitHubie” dla właściciela.
 Przed PR-em do `main` uruchom agenta `recenzent-galezi` (globalny, `~/.claude/agents/`) — przygotowuje opis PR.
 
-```bash
-git push          # PR tworzy WŁAŚCICIEL — na VPS nie ma `gh`
-```
+Wypchnięcie i wdrożenie: podaj, co na nie czeka (gałąź, SHA, liczba commitów), i zapytaj Macieja. `git push` dopiero po jego „tak”;
+PR tworzy WŁAŚCICIEL — na VPS nie ma `gh`.
 
 ## 5. Powiedz właścicielowi cztery rzeczy
 
@@ -98,10 +97,3 @@ nagłówek zawiera „Zadania”, „Czego nie”, „Czeka na” albo „Nie wo
 - Commituj tylko swoje ścieżki: `git commit -m "…" -- <pliki>` (równoległe sesje, cudzy `git add -A`).
 - Pamięć projektu: `~/.claude/projects/-docker-<repo>/memory/` — jedna linia w `MEMORY.md` ≤ 150 znaków.
 - Na koniec zaproponuj właścicielowi archiwizację sesji (zwalnia ~100–200 MB swapu).
-
-## Inspiracja z zewnątrz (decyzja Macieja 03.12.2026) — przed promptem następcy
-
-Wspólny skill `inspiracje-zewnetrzne`: subagent szuka na **github.com i x.com** (otwarte biblioteki, społeczności) skilli, agentów
-i technik na to, co w tej sesji kosztowało najwięcej wywołań albo czasu. Przyjmujesz **jedną** rzecz przepisaną po swojemu — nic nie
-instalujesz, nie uruchamiasz cudzego kodu, „click = 0 zł” — i dopisujesz wiersz do `docs/WZORCE-ZEWNETRZNE.md` (resztę jako
-odrzucone/do sprawdzenia). Blisko limitu kontekstu (~65 %, maks. 70 % od 19.12): agent w tle, wynik do briefu następcy. W raporcie jedno zdanie: co znalezione, co przyjęte.
