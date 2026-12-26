@@ -99,4 +99,4 @@ nagłówek zawiera „Zadania”, „Czego nie”, „Czeka na” albo „Nie wo
   od razu), `## Czego nie robić`, opcjonalnie `## Czeka na właściciela`, na końcu `## Prompt startowy` (2–3 zdania).
 - Commituj tylko swoje ścieżki: `git commit -m "…" -- <pliki>` (równoległe sesje, cudzy `git add -A`).
 - Pamięć projektu: `~/.claude/projects/-docker-<repo>/memory/` — jedna linia w `MEMORY.md` ≤ 150 znaków.
-- Na koniec zaproponuj właścicielowi archiwizację sesji (zwalnia ~100–200 MB swapu).
+- Na koniec archiwizacja sesji według stałych zgód z globalnego CLAUDE.md (zwalnia ~100–200 MB swapu).

@@ -1,4 +1,4 @@
-# Szablon promptu sesji roboczej (Lider dnia Portalu → sesja Sonnet)
+# Szablon promptu sesji roboczej (Lider dnia Portalu → sesja Opus 5.6, effort medium)
 
 Zasady, z których wynika ten układ:
 
@@ -41,7 +41,7 @@ Mierzalne: „SELECT … zwraca ≥ 1 wiersz ze statusem X”, „nowy hash bund
 
 <format_raportu>
 Pierwsze zdanie = wynik. Zrobione (z dowodem) / Czeka na właściciela / Niezweryfikowane (obowiązkowo, nawet pusta).
-Na koniec: commity po ścieżkach, gałąź wypchnięta (bez scalania do main, bez force-push), raport ≤ 10 linii.
+Na koniec: commity po ścieżkach, lista do wypchnięcia (push dopiero po „tak” Macieja; bez scalania do main, bez force-push), raport ≤ 10 linii.
 Ostatni krok ZAWSZE, bez wyjątku: skill `portal-zamkniecie-sesji` (Maciej 01.12) — sesja-dziecko pisze brief na swojej gałęzi, Lider scala briefy w jeden.
 Limit kontekstu 70 %, przy ~65 % lokalny commit, brief ≤ 10 linii, koniec (Maciej 19.12; zastępuje 30 % z 01.12).
 </format_raportu>

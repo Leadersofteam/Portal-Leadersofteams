@@ -34,7 +34,7 @@ Tu ta sama dyscyplina, dopasowana do Portalu. Bieżący program: `docs/PROGRAM-V
 ## 2b. Gdy start sesji się nie udaje
 
 - `start_session` z tury wywołanej wiadomością innej sesji jest odrzucany — tylko karta propozycji; startujesz na słowa właściciela.
-- Gdy host nie odpowiada: zapisz pełne prompty do `docs/PROMPT-V17-PORTAL-SESJE.md`, wypchnij, a w następnej turze startuj krótkim „przeczytaj sekcję X”.
+- Gdy host nie odpowiada: zapisz pełne prompty do `docs/PROMPT-V17-PORTAL-SESJE.md`, zapisz lokalnym commitem, a w następnej turze startuj krótkim „przeczytaj sekcję X”.
 
 ## 2z. Po każdej budowie — sprzątanie (zasada VPS od 22.11.2026)
 
@@ -82,7 +82,7 @@ Pomiar 22.11: 14 osieroconych wolumenów po bazach próbnych w jeden dzień (3 G
 
 `stan-galezi.sh` musi pokazać czubek wypchnięty i zero gałęzi sesji „do zamknięcia” z dzisiaj; brief `docs/SESJA-NASTEPNA.md` zmieniony dziś.
 Gałąź sesji scalasz do gałęzi programu (konflikt: nie cofaj nowszej poprawki), potem skill `portal-zamkniecie-sesji`,
-prompt startowy następnego Lidera w bloku do skopiowania i propozycja archiwizacji zakończonych sesji.
+prompt startowy następnego Lidera w bloku do skopiowania i archiwizacja zakończonych sesji według stałych zgód (globalny CLAUDE.md).
 
 ## 5. Raport dla właściciela
 
