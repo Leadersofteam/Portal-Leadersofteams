@@ -32,7 +32,7 @@ decyzja zapada w D1 programu App, Portal ją przejmuje (nie prowadź osobnego ko
 8. Żadnych nowych bibliotek UI — tożsamość na własnych komponentach. Jedyny wyjątek:
    ikony Phosphor w V17 PRO (reguła 4).
 
-## Pętla weryfikacji (po każdej zmianie, przed „gotowe")
+## Pętla weryfikacji (raz, na skończonej zmianie, przed „gotowe"; po poprawce tylko zmieniony wycinek, najwyżej 2–3 rundy)
 
 ```
 kod → pnpm build → zrzuty (skill portal-zrzuty: 390 + 1440)

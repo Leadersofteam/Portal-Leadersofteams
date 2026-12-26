@@ -70,7 +70,7 @@ Commit ma tłumaczyć **DLACZEGO**, nie wyliczać plików. Wzorzec z tego repo: 
 jaka była przyczyna, dlaczego takie rozwiązanie, co świadomie odrzucono.
 
 ```
-Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 ```
 
 **Stan gałęzi:** uruchom `~/.claude/skills/scalanie-galezi/stan-galezi.sh /docker/portal-staging`.
@@ -99,4 +99,4 @@ nagłówek zawiera „Zadania”, „Czego nie”, „Czeka na” albo „Nie wo
   od razu), `## Czego nie robić`, opcjonalnie `## Czeka na właściciela`, na końcu `## Prompt startowy` (2–3 zdania).
 - Commituj tylko swoje ścieżki: `git commit -m "…" -- <pliki>` (równoległe sesje, cudzy `git add -A`).
 - Pamięć projektu: `~/.claude/projects/-docker-<repo>/memory/` — jedna linia w `MEMORY.md` ≤ 150 znaków.
-- Na koniec zaproponuj właścicielowi archiwizację sesji (zwalnia ~100–200 MB swapu).
+- Na koniec archiwizacja sesji według stałych zgód z globalnego CLAUDE.md (zwalnia ~100–200 MB swapu).
