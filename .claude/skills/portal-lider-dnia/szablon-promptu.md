@@ -11,7 +11,7 @@ Zasady, z których wynika ten układ:
 - **Długość ≤ ~60 linii.** Każda linia kosztuje kontekst przez całą sesję.
 
 ```xml
-<rola>Jesteś sesją <NAZWA> w Portalu LoT (repo /docker/portal-staging, własny worktree z gałęzi programu feat/v17-portal), model claude-sonnet-5-5.
+<rola>Jesteś sesją <NAZWA> w Portalu LoT (repo /docker/portal-staging, własny worktree z gałęzi programu feat/v17-portal), model claude-opus-5-6.
 Koordynuje Cię Lider dnia; raportujesz jemu, pytania do właściciela zadajesz przez niego.</rola>
 
 <cel_biznesowy>Jedno zdanie „X przestaje robić Y”. Bez niego zadanie nie wchodzi.</cel_biznesowy>
@@ -43,6 +43,6 @@ Mierzalne: „SELECT … zwraca ≥ 1 wiersz ze statusem X”, „nowy hash bund
 Pierwsze zdanie = wynik. Zrobione (z dowodem) / Czeka na właściciela / Niezweryfikowane (obowiązkowo, nawet pusta).
 Na koniec: commity po ścieżkach, gałąź wypchnięta (bez scalania do main, bez force-push), raport ≤ 10 linii.
 Ostatni krok ZAWSZE, bez wyjątku: skill `portal-zamkniecie-sesji` (Maciej 01.12) — sesja-dziecko pisze brief na swojej gałęzi, Lider scala briefy w jeden.
-Limit kontekstu 30 %: po przekroczeniu commit, push, brief ≤ 10 linii, koniec (Maciej 01.12).
+Limit kontekstu 70 %, przy ~65 % lokalny commit, brief ≤ 10 linii, koniec (Maciej 19.12; zastępuje 30 % z 01.12).
 </format_raportu>
 ```

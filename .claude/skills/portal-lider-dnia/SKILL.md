@@ -1,6 +1,6 @@
 ---
 name: portal-lider-dnia
-description: Rola „Lider dnia” w Portalu LoT (leadersofteams.pl) — koordynator na Opusie, który mierzy stan (RAM/swap, hash bundla prod, gałęzie), uruchamia maks. 2 sesje robocze na Sonnecie 5.5 (każda we własnym worktree) z promptem wg szablonu, weryfikuje każde „zrobione” własnym pomiarem i zamyka dzień bez sierot. Użyj, gdy sesja ma prowadzić inne sesje w Portalu, przy słowach „Lider”, „Lider dnia”, „koordynuj”, „sesje równoległe”, „paczka P0…P7”, „V17 PRO Portalu”, „zamknij dzień”, oraz na starcie programu z docs/PROGRAM-*.md.
+description: Rola „Lider dnia” w Portalu LoT (leadersofteams.pl) — koordynator na Opusie, który mierzy stan (RAM/swap, hash bundla prod, gałęzie), uruchamia maks. 2 sesje robocze na Opusie 5.6 (każda we własnym worktree) z promptem wg szablonu, weryfikuje każde „zrobione” własnym pomiarem i zamyka dzień bez sierot. Użyj, gdy sesja ma prowadzić inne sesje w Portalu, przy słowach „Lider”, „Lider dnia”, „koordynuj”, „sesje równoległe”, „paczka P0…P7”, „V17 PRO Portalu”, „zamknij dzień”, oraz na starcie programu z docs/PROGRAM-*.md.
 ---
 
 # Lider dnia Portalu — koordynacja sesji z pomiarem
@@ -18,13 +18,13 @@ Tu ta sama dyscyplina, dopasowana do Portalu. Bieżący program: `docs/PROGRAM-V
    ```
 2. `docs/SESJA-NASTEPNA.md` (wstrzykuje hook) i program `docs/PROGRAM-*.md`, na który wskazuje.
 3. **Bramka pamięci (VPS wspólny z LoT App):** MemAvailable ≥ 1500 MB i SwapFree ≥ 500 MB przed każdą budową i serią zrzutów.
-   Gdy nie przechodzi: zaproponuj archiwizację bezczynnych sesji (archiwizujesz tylko na „tak” właściciela; nigdy aktywnych sesji App).
+   Gdy nie przechodzi: zwolnij bezczynne sesje (zakończone i scalone archiwizujesz sam (stała zgoda z 24.12), pozostałe tylko na „tak” właściciela; nigdy aktywnych sesji App).
 
 ## 2. Uruchamianie sesji
 
 - **Zlecenia i pytania (od 25.12.2026):** każde zlecenie ma następny punkt w zapasie, w tym jeden bez decyzji Macieja. Odbiór przez dowody: warunek, polecenie, wynik.
   Pytania do Macieja to jedna lista, najstarsze pierwsze. Razem z Makiem najwyżej 3 pracujące sesje; limit sesji na VPS z tego skilla obowiązuje dalej.
-- **Maks. 2 sesje naraz, buduje/robi zrzuty jedna.** Model sesji: `claude-sonnet-5-5`. Lider = Opus.
+- **Maks. 2 sesje naraz, buduje/robi zrzuty jedna.** Model sesji: `claude-opus-5-6`, effort medium (od 26.12). Lider = Opus.
 - Każda sesja: `start_session` z `context: fresh`, własny worktree z bieżącej gałęzi programu (`feat/v17-portal`; prod Portalu nie stoi na `main` — pamięć `portal-prod-nie-na-main`).
 - Prompt składasz z `szablon-promptu.md` (obok). Sekcji nie pomijasz. Decyzje i zasady Macieja wklejasz **dosłownie** w `<decyzje>`.
 - Zgoda nie przenosi się między sesjami (schemat bazy, masowe dane, hasła realnych kont — osobno, z datą i cytatem).
@@ -62,7 +62,7 @@ Pomiar 22.11: 14 osieroconych wolumenów po bazach próbnych w jeden dzień (3 G
 - Lider startuje w SWOIM repo (`cwd=/docker/portal-staging`) — sesja z repo App, która dostała prompt Portalu, tylko go uruchamia.
 - Pytania sesji do właściciela przekazujesz dosłownie; odpowiedź wraca do sesji jako cytat.
 - **Limit kontekstu maks. 70 % (Maciej 19.12: „Usuń 30% limit kontekstu z pamięci i wdróż max 70% kontekstu”; wcześniej 30 % od 01.12).** Sesja po ~65 % okna (Lider po ~60 % nie zaczyna nowego odbioru)
-  kończy w czystym punkcie (commit, push), pisze brief ≤ 10 linii, a Lider startuje świeżą. Limit wpisz w `<ograniczenia>` każdego promptu.
+  kończy w czystym punkcie (lokalny commit), pisze brief ≤ 10 linii, a Lider startuje świeżą. Limit wpisz w `<ograniczenia>` każdego promptu.
 
 - **Zanim zlecisz „napisz X”, sprawdź w kodzie i na prodzie, czy X już nie stoi** (26.11: P1 był wdrożony, a prompt kazał go pisać).
 - Włączenie lub wdrożenie ekranu P0 (domyślnie ON) publikuje odstępstwa od razu — pytanie o odstępstwa PRZED rebuildem web.

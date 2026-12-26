@@ -70,7 +70,7 @@ Commit ma tłumaczyć **DLACZEGO**, nie wyliczać plików. Wzorzec z tego repo: 
 jaka była przyczyna, dlaczego takie rozwiązanie, co świadomie odrzucono.
 
 ```
-Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 ```
 
 **Stan gałęzi:** uruchom `~/.claude/skills/scalanie-galezi/stan-galezi.sh /docker/portal-staging`.

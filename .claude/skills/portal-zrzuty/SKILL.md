@@ -1,6 +1,6 @@
 ---
 name: portal-zrzuty
-description: Zrzuty ekranu widoków Portalu LoT headlessowym Chromium na 390 i 1440 px — na stagingu, produkcji albo lokalnym stacku. Użyj po KAŻDEJ zmianie w UI, przed uznaniem widoku za gotowy, oraz gdy trzeba zobaczyć, jak coś naprawdę wygląda.
+description: Zrzuty ekranu widoków Portalu LoT headlessowym Chromium na 390 i 1440 px — na stagingu, produkcji albo lokalnym stacku. Użyj raz na skończonej zmianie UI, przed uznaniem widoku za gotowy, oraz gdy trzeba zobaczyć, jak coś naprawdę wygląda.
 ---
 
 # Zrzut ekranu widzi więcej niż test
