@@ -110,6 +110,8 @@ test('zlecenie z profilu Lidera: gość → konto → publikacja → zaproszenie
 test('filtr miejsca: miejscowość wysyła Enter, a nie każda litera', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto('/zlecenia?tryb=miejsce');
+  // Litery wpisane przed hydracją przepadają i Enter wysyła puste pole (28.12: 10 z 12 powtórek czerwonych na bazie).
+  await page.waitForLoadState('networkidle');
   const pole = page.locator('.rn-filtr').getByLabel('Miejscowość', { exact: true });
   await pole.pressSequentially('Kielce', { delay: 40 });
   await expect(page).toHaveURL(/\/zlecenia\?tryb=miejsce$/);
