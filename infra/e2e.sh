@@ -54,6 +54,9 @@ pnpm -C apps/api exec prisma db push --skip-generate
 pnpm -C apps/api exec prisma db seed
 
 echo "== build web (produkcyjny) =="
+# Baza jest co przebieg nowa, a pamięć odpowiedzi API (sitemapa: godzina) przeżywa build — drugi przebieg w ciągu
+# godziny dostawał w sitemapie adresy z poprzedniej bazy, czyli 404 (28.12).
+rm -rf apps/web/.next/cache/fetch-cache
 NODE_ENV=production pnpm -C apps/web exec next build >/tmp/e2e-webbuild.log 2>&1 || { tail -30 /tmp/e2e-webbuild.log; exit 1; }
 
 echo "== api + worker + web =="

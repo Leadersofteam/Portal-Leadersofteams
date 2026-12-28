@@ -592,7 +592,10 @@ export default async function ZlecenieV17({
               {wymog ? ` · ${wymog.name}` : ''}.
             </b>{' '}
             Poziom rośnie po ocenach za zrealizowane zlecenia i za przyjęte odpowiedzi w Q&amp;A.{' '}
-            <Link href="/zlecenia?poziom=bez">Zobacz zlecenia bez wymagań</Link>.
+            <Link href="/zlecenia?poziom=bez" rel="nofollow">
+              Zobacz zlecenia bez wymagań
+            </Link>
+            .
           </Info>
         ) : canOffer ? (
           <div id="oferta">

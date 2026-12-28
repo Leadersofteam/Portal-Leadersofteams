@@ -123,7 +123,7 @@ test.describe('flaga wyglądu V17', () => {
 
 // Od 25.11 do 26.11 ekrany V17 pod zwykłymi adresami miały „noindex” z v17/layout — żaden test tego nie widział.
 test.describe('indeksowanie ekranów V17', () => {
-  test('adresy z końcowym ukośnikiem odpowiadają 200 z ekranem V17', async ({ request }) => {
+  test('adresy z końcowym ukośnikiem prowadzą na ekran V17 (308 → 200)', async ({ request }) => {
     for (const p of [
       '/feed/',
       '/zlecenia/',

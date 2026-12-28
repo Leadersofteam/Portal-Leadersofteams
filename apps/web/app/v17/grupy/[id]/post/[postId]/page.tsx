@@ -1,5 +1,7 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { cache } from 'react';
 
 import { MentionText } from '@/components/mention-text';
 import { getGrupa } from '@/components/v17/grupa';
@@ -60,6 +62,20 @@ interface Dane {
   }>;
 }
 
+const getWpis = cache((postId: string) =>
+  serverApiStatus<Dane>(`/posts/${encodeURIComponent(postId)}`),
+);
+
+// Adres z danych, nie z parametrów: ekran otwiera wpis także pod identyfikatorem innej grupy.
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string; postId: string }>;
+}): Promise<Metadata> {
+  const post = (await getWpis((await params).postId)).data?.post;
+  return post ? { alternates: { canonical: `/grupy/${post.groupId}/post/${post.id}` } } : {};
+}
+
 export default async function WpisGrupyV17({
   params,
 }: {
@@ -67,7 +83,7 @@ export default async function WpisGrupyV17({
 }) {
   const { id, postId } = await params;
   const [{ status, data }, grupaRes, widz] = await Promise.all([
-    serverApiStatus<Dane>(`/posts/${encodeURIComponent(postId)}`),
+    getWpis(postId),
     getGrupa(id),
     loadWidz(),
   ]);

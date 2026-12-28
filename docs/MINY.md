@@ -521,6 +521,10 @@ które zrobiłoby z niego kontener przewijania. Zmieniając rozmiar kanwy, zmier
 - `metadata` w layoucie segmentu `/v17` trafia na adresy PUBLICZNE (rewrite renderuje tę samą stronę). Tak `noindex` objął
   /feed i profile. Rewrite middleware lokalnie przechodzi przez middleware dwa razy — nagłówków „tylko dla /v17/*” tam nie ustawiaj.
   Strona V17 musi mieć własny `canonical` i `openGraph.images` (plikowy `opengraph-image` starej trasy się nie przenosi).
+- Pole `alternates`, `robots` i `openGraph.url` z KAŻDEGO layoutu dziedziczą strony, które go nie podają. `canonical: '/'` w głównym layoucie
+  zrobił z /liderzy, profili firm i dokumentów kopie strony głównej (do 28.12). Nowa strona dopisuje się do listy w `e2e/indeksowanie.spec.ts`.
+- `Disallow` w robots.txt i `noindex` się wykluczają: zablokowanej strony Google nie otworzy, więc `noindex` nie przeczyta.
+- `postsCount` grupy z API liczy też wpisy ukryte i usunięte — o tym, czy grupa jest pusta, rozstrzyga lista wpisów.
 - `po-budowie` zostawia JEDEN obraz do powrotu na aplikację: po dwóch budowach tego samego dnia tag „przed zmianą” znika.
 - ZASTANE (26.11): huby `/zlecenia/branza/*`, `/uslugi/branza/*` — `EACCES` przy zapisie cache ISR w kontenerze web.
 - `next build` pobiera czcionki z Google przy KAŻDEJ budowie obrazu; błąd `next/font … reading '1'` zniknął po ponowieniu (27.11).

@@ -66,6 +66,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   return {
     title: `${data.company.name} — Firma na Leaders of Teams`,
     description: `Historia zleceń i oceny firmy ${data.company.name} na marketplace Liderów.`,
+    alternates: { canonical: `/firmy/${id}` },
   };
 }
 

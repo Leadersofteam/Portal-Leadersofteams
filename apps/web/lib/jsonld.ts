@@ -1,5 +1,5 @@
 // Buildery structured data (schema.org / JSON-LD) dla publicznych stron — dają
-// rich results w Google (Q&A, oceny, oferty pracy). Czysto prezentacyjne: żadnych
+// rich results w Google (Q&A, oferty pracy). Czysto prezentacyjne: żadnych
 // danych prywatnych, tylko to, co i tak jest publiczne na stronie.
 import { ECOSYSTEM_OTHERS } from '@/lib/ecosystem';
 import { SITE_URL } from '@/lib/site';
@@ -34,14 +34,16 @@ export function websiteJsonLd(): Json {
   };
 }
 
+/**
+ * Profil Lidera. BEZ `aggregateRating`: Google nie przyjmuje ocen na typie Person (błąd krytyczny w Search Console,
+ * 5.11), a ocen firmy lub organizacji zebranych we własnym serwisie nie pokazuje. Oceny są widoczne na stronie.
+ */
 export function leaderProfileJsonLd(p: {
   id: string;
   displayName: string;
   headline: string;
   bio: string | null;
   level: number;
-  averageRating: number | null;
-  reviewCount: number;
   industryName: string;
 }): Json {
   return {
@@ -52,17 +54,6 @@ export function leaderProfileJsonLd(p: {
     jobTitle: p.headline,
     description: p.bio ?? p.headline,
     knowsAbout: p.industryName,
-    ...(p.reviewCount > 0 && p.averageRating
-      ? {
-          aggregateRating: {
-            '@type': 'AggregateRating',
-            ratingValue: p.averageRating,
-            reviewCount: p.reviewCount,
-            bestRating: 5,
-            worstRating: 1,
-          },
-        }
-      : {}),
   };
 }
 

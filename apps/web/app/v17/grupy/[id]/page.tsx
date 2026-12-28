@@ -2,7 +2,8 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 
 import { MentionText } from '@/components/mention-text';
-import { RamaGrupy, getGrupa, wymagajGrupy } from '@/components/v17/grupa';
+import { RamaGrupy, getGrupa, getWpisyGrupy, wymagajGrupy } from '@/components/v17/grupa';
+import type { WpisWGrupie as Post } from '@/components/v17/grupa';
 import { Ico } from '@/components/v17/ico';
 import { Komunikat } from '@/components/v17/karty';
 import { Wiecej, kiedy, loadWidz, okienko, zdjecie } from '@/components/v17/spolecznosc';
@@ -10,19 +11,22 @@ import { DocenWGrupie, Moderacja, NowyWpis, ZapiszP2 } from '@/components/v17/sp
 import type { Prosba, Skladnik } from '@/components/v17/spolecznosc-akcje';
 import { Zdjecia } from '@/components/v17/wpis-spolecznosci';
 import { Aw } from '@/components/v17/znaki';
+import { PUSTA_LISTA, bezWpisow } from '@/lib/indeksowanie';
 import { POST_TYPE_LABELS } from '@/lib/labels';
 import { obrazOg } from '@/lib/og-obraz';
 import { serverApi } from '@/lib/server-api';
 import { plural } from '@/lib/v17';
-import { okno } from '@/lib/v17-data';
 
 export async function generateMetadata({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }): Promise<Metadata> {
   const { id } = await params;
-  const { data } = await getGrupa(id);
+  const { pokaz } = okienko((await searchParams).pokaz);
+  const [{ data }, wpisy] = await Promise.all([getGrupa(id), getWpisyGrupy(id, pokaz)]);
   if (!data) return { title: 'Grupa nie znaleziona' };
   const g = data.group;
   const title = `${g.name} — grupa branżowa | Leaders of Teams`;
@@ -33,6 +37,7 @@ export async function generateMetadata({
     title,
     description,
     alternates: { canonical: `/grupy/${id}` },
+    ...(bezWpisow(wpisy) ? { robots: PUSTA_LISTA } : {}),
     openGraph: {
       type: 'website',
       title,
@@ -41,20 +46,6 @@ export async function generateMetadata({
       images: obrazOg(`/grupy/${id}`, 'Grupa branżowa — Leaders of Teams'),
     },
   };
-}
-
-interface Post {
-  id: string;
-  type: string;
-  title: string;
-  body: string;
-  imageFileIds: string[];
-  authorName: string;
-  commentsCount: number;
-  viewerReacted: boolean;
-  viewerBookmarked: boolean;
-  pinned: boolean;
-  createdAt: string;
 }
 
 function WpisGrupy({
@@ -128,7 +119,7 @@ export default async function GrupaV17({
   const moderator = viewer.role === 'MODERATOR' && viewer.membershipStatus === 'ACTIVE';
   const [widz, lista, prosby, sklad] = await Promise.all([
     loadWidz(),
-    okno<Post>(`/groups/${group.id}/feed`, 'posts', pokaz),
+    getWpisyGrupy(id, pokaz),
     // Skład i prośby widzi WYŁĄCZNIE moderator — publiczna lista nazwisk to dane o ludziach.
     moderator ? serverApi<{ pending: Prosba[] }>(`/groups/${group.id}/members/pending`) : null,
     moderator ? serverApi<{ members: Skladnik[] }>(`/groups/${group.id}/members`) : null,

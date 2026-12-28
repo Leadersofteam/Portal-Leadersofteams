@@ -156,8 +156,6 @@ export default async function LeaderProfilePage({ params }: { params: Promise<{ 
           headline: profile.headline,
           bio: profile.bio,
           level: profile.level,
-          averageRating: profile.averageRating,
-          reviewCount: profile.reviewCount,
           industryName: profile.industry.name,
         })}
       />

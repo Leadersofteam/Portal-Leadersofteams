@@ -11,3 +11,6 @@
 # feat/droga-lidera-pl0-pl1. CI skanuje historię wszystkich gałęzi (fetch-depth: 0),
 # więc trafienie z niescalonej gałęzi wywraca każdy PR.
 0493ddaa0eb61d7f3f1cc934617a476ae6151bdf:docs/SESJA-NASTEPNA.md:generic-api-key:7
+# Fałszywe alarmy sprawdzone 28.12.2026: nazwa klucza localStorage (szkic zlecenia) i tag obrazu Dockera w HANDOFF.
+1a3c87e73b1fc795de78829afed413598e2c8930:apps/web/lib/szkic-zlecenia.ts:generic-api-key:5
+ea7bfa4d0366718a13e8a739a2e0210db8bbf2ba:docs/HANDOFF-OPUS.md:generic-api-key:7

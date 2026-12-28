@@ -60,7 +60,9 @@ export const metadata: Metadata = {
   title: 'Leaders of Teams — portal Liderów i Firm',
   description: SITE_DESCRIPTION,
   applicationName: 'Leaders of Teams',
-  alternates: { canonical: '/' },
+  // BEZ `alternates.canonical` i `openGraph.url`: Next dziedziczy je na każdą trasę, która nie poda własnych. Do 28.12
+  // stało tu '/', więc /liderzy, profile firm i dokumenty mówiły Google, że są kopią strony głównej.
+  // Każda publiczna strona podaje swój adres sama; pilnuje tego e2e/indeksowanie.spec.ts.
   manifest: '/manifest.webmanifest',
   icons: { icon: '/icon.svg', apple: '/icons/apple-touch-icon-180.png' },
   appleWebApp: { capable: true, title: 'Leaders', statusBarStyle: 'black-translucent' },
@@ -68,7 +70,6 @@ export const metadata: Metadata = {
     type: 'website',
     locale: 'pl_PL',
     siteName: 'Leaders of Teams',
-    url: SITE_URL,
     title: 'Leaders of Teams — portal Liderów i Firm',
     description: SITE_DESCRIPTION,
   },
