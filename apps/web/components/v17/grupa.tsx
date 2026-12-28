@@ -6,11 +6,12 @@ import type { ReactNode } from 'react';
 
 import { serverApiStatus } from '@/lib/server-api';
 import { plural } from '@/lib/v17';
+import { okno } from '@/lib/v17-data';
 
 import { Ico } from './ico';
 import { Rama } from './rama';
 import { Bok, KartaTematowP2, SkadPunkt, TypGrupy, ZnakGrupy, tematZ } from './spolecznosc';
-import type { WidzP2 } from './spolecznosc';
+import type { WatekWiersz, WidzP2 } from './spolecznosc';
 import { Czlonek } from './spolecznosc-akcje';
 
 export interface SzczegolyGrupy {
@@ -26,8 +27,30 @@ export interface SzczegolyGrupy {
   viewer: { membershipStatus: 'ACTIVE' | 'PENDING' | 'BANNED' | null; role: string | null };
 }
 
+export interface WpisWGrupie {
+  id: string;
+  type: string;
+  title: string;
+  body: string;
+  imageFileIds: string[];
+  authorName: string;
+  commentsCount: number;
+  viewerReacted: boolean;
+  viewerBookmarked: boolean;
+  pinned: boolean;
+  createdAt: string;
+}
+
 export const getGrupa = cache((id: string) =>
   serverApiStatus<SzczegolyGrupy>(`/groups/${encodeURIComponent(id)}`),
+);
+
+// Wpisy i pytania czyta i strona, i jej metadane (pusta lista = noindex); cache() robi z tego jedno zapytanie.
+export const getWpisyGrupy = cache((id: string, pokaz: number) =>
+  okno<WpisWGrupie>(`/groups/${encodeURIComponent(id)}/feed`, 'posts', pokaz),
+);
+export const getPytaniaGrupy = cache((id: string, pokaz: number) =>
+  okno<WatekWiersz>(`/groups/${encodeURIComponent(id)}/threads`, 'threads', pokaz),
 );
 
 /** Grupa albo 404; przy awarii API rzuca (error.tsx), żeby nie udawać, że grupy nie ma. */

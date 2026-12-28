@@ -1,4 +1,5 @@
 // Strona główna V17 P6. Prerenderowana jak app/page.tsx (publicApi + ISR, zero cookies — mina PD1).
+import type { Metadata } from 'next';
 import type { CSSProperties, ReactNode } from 'react';
 import Link from 'next/link';
 
@@ -14,6 +15,9 @@ import { organizationJsonLd, websiteJsonLd } from '@/lib/jsonld';
 import { LEVEL_RULES_FALLBACK } from '@/lib/levels';
 import { publicApi } from '@/lib/server-api';
 import { nf } from '@/lib/v17';
+
+// Tytuł i opis daje layout; canonical musi stać tutaj, bo w layoucie przejęłyby go wszystkie strony.
+export const metadata: Metadata = { alternates: { canonical: '/' } };
 
 type Css = CSSProperties & Record<`--${string}`, string | number>;
 

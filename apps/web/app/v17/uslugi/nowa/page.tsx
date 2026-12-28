@@ -10,7 +10,11 @@ import { Wstecz } from '@/components/v17/rynek';
 import { serverApi } from '@/lib/server-api';
 import { loadJa } from '@/lib/v17-data';
 
-export const metadata = { title: 'Nowa usługa — Leaders of Teams' };
+export const metadata = {
+  title: 'Nowa usługa — Leaders of Teams',
+  // Formularz za logowaniem: gość dostaje przekierowanie, nie ma czego indeksować.
+  robots: { index: false, follow: false },
+};
 
 export default async function NowaUslugaV17() {
   const ja = await loadJa();

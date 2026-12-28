@@ -8,6 +8,9 @@ import { Wstecz } from '@/components/v17/rynek';
 import { serverApiStatus } from '@/lib/server-api';
 import { loadJa } from '@/lib/v17-data';
 
+// Formularz za logowaniem — gość widzi tylko prośbę o zalogowanie.
+export const metadata = { robots: { index: false, follow: true } };
+
 export default async function NowaFirmaV17() {
   // Gość i martwe API to nie to samo: /auth/me odpowiada gościowi 401 (to nie awaria),
   // a przy braku API albo 5xx pokazujemy błąd, nie „zaloguj się”.

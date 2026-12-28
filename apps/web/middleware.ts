@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 
+import { adresKanoniczny } from '@/lib/adres-kanoniczny';
 import { czyOdslona } from '@/lib/odslona';
 import { decydujWyglad } from '@/lib/v17-routing';
 import type { WygladFlaga } from '@/lib/v17-routing';
@@ -44,6 +45,23 @@ function withFlagCookie(response: NextResponse, set?: WygladFlaga): NextResponse
 }
 
 export function middleware(request: NextRequest) {
+  // Runtime Next przepisuje `host` na host PROCESU (localhost) — oryginał
+  // z przeglądarki niesie `x-forwarded-host`, który Next ustawia sam, a za
+  // Traefikiem i tak przychodzi z zewnątrz.
+  const host = request.headers.get('x-forwarded-host') ?? request.headers.get('host');
+  const proto =
+    request.headers.get('x-forwarded-proto') ?? request.nextUrl.protocol.replace(':', '');
+
+  // Przed wszystkim innym: `www.` i ukośnik na końcu to kopie adresu, więc nie mają ani widoku, ani odsłony
+  // (policzy się adres docelowy). `/api` jest poza matcherem — handshake `/api/socket.io/` zachowuje ukośnik.
+  const kanoniczny = adresKanoniczny({
+    host,
+    proto,
+    pathname: request.nextUrl.pathname,
+    search: request.nextUrl.search,
+  });
+  if (kanoniczny) return NextResponse.redirect(kanoniczny, 308);
+
   // Zalogowany na „/" ląduje w /panel — landing sprzedażowy ma sens raz
   // (ta sama decyzja co `start_url: /feed` w manifeście PWA). Bez tego
   // klik w logo pokazywał zalogowanemu stronę z „Zaloguj się" w stopce,
@@ -70,12 +88,6 @@ export function middleware(request: NextRequest) {
     request.cookies.has(SESSION_COOKIE) &&
     request.nextUrl.searchParams.get('widok') !== 'landing'
   ) {
-    // Runtime Next przepisuje `host` na host PROCESU (localhost) — oryginał
-    // z przeglądarki niesie `x-forwarded-host`, który Next ustawia sam, a za
-    // Traefikiem i tak przychodzi z zewnątrz.
-    const host = request.headers.get('x-forwarded-host') ?? request.headers.get('host');
-    const proto =
-      request.headers.get('x-forwarded-proto') ?? request.nextUrl.protocol.replace(':', '');
     const origin = host ? `${proto}://${host}` : request.nextUrl.origin;
     return NextResponse.redirect(`${origin}/panel`, 307);
   }

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 
-import { RamaGrupy, getGrupa, wymagajGrupy } from '@/components/v17/grupa';
+import { RamaGrupy, getGrupa, getPytaniaGrupy, wymagajGrupy } from '@/components/v17/grupa';
 import { Komunikat } from '@/components/v17/karty';
 import {
   Bramka,
@@ -11,19 +11,21 @@ import {
   loadWidz,
   okienko,
 } from '@/components/v17/spolecznosc';
-import type { WatekWiersz } from '@/components/v17/spolecznosc';
 import { ZadajPytanie } from '@/components/v17/spolecznosc-akcje';
+import { PUSTA_LISTA, bezPytan } from '@/lib/indeksowanie';
 import { FIRST_POINT } from '@/lib/levels';
 import { obrazOg } from '@/lib/og-obraz';
-import { okno } from '@/lib/v17-data';
 
 export async function generateMetadata({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }): Promise<Metadata> {
   const { id } = await params;
-  const { data } = await getGrupa(id);
+  const { pokaz } = okienko((await searchParams).pokaz);
+  const [{ data }, pytania] = await Promise.all([getGrupa(id), getPytaniaGrupy(id, pokaz)]);
   const name = data?.group.name ?? 'Grupa';
   const title = `Pytania i odpowiedzi — ${name} | Leaders of Teams`;
   const description = `Wątki Q&A i mentoring w grupie ${name}. Zadaj pytanie, pomóż innym Liderom i zdobywaj punkty w Drabince.`;
@@ -31,6 +33,7 @@ export async function generateMetadata({
     title,
     description,
     alternates: { canonical: `/grupy/${id}/pytania` },
+    ...(bezPytan(pytania) ? { robots: PUSTA_LISTA } : {}),
     openGraph: {
       type: 'website',
       title,
@@ -53,10 +56,7 @@ export default async function PytaniaGrupyV17({
   const { pokaz, dalej } = okienko(sp.pokaz);
   const dane = await wymagajGrupy(id);
   const gid = dane.group.id;
-  const [widz, lista] = await Promise.all([
-    loadWidz(),
-    okno<WatekWiersz>(`/groups/${gid}/threads`, 'threads', pokaz),
-  ]);
+  const [widz, lista] = await Promise.all([loadWidz(), getPytaniaGrupy(id, pokaz)]);
   if (lista.blad && lista.rows.length === 0) throw new Error('pytania grupy: API nie odpowiada');
   const status = dane.viewer.membershipStatus;
   const czlonek = status === 'ACTIVE';

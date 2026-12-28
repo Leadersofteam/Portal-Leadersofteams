@@ -10,7 +10,10 @@ import { serverApi, serverApiStatus } from '@/lib/server-api';
 import { plural } from '@/lib/v17';
 import { loadJa } from '@/lib/v17-data';
 
-export const metadata = { title: 'Zapytanie o usługę — Leaders of Teams' };
+export const metadata = {
+  title: 'Zapytanie o usługę — Leaders of Teams',
+  robots: { index: false, follow: false },
+};
 
 interface InquiryDetail {
   inquiry: {

@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next';
 
+import { bezWpisow } from '@/lib/indeksowanie';
 import { POROWNANIA } from '@/lib/porownania';
 import { publicApi } from '@/lib/server-api';
 
@@ -71,14 +72,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     await Promise.all([
       collectAll<{ id: string }>('/leaders', 'leaders'),
       collectAll<{ id: string }>('/orders', 'orders'),
-      collectAll<{ id: string }>('/groups', 'groups'),
+      collectAll<{ id: string; postsCount: number }>('/groups', 'groups'),
       collectAll<{ slug: string }>('/listings', 'listings'),
       collectAll<{ slug: string; updatedAt: string }>('/guides', 'guides'),
       publicApi<{ industries: Array<{ slug: string }> }>('/industries', 3600).catch(() => null),
     ]);
   const leaders = { leaders: leaderRows };
   const orders = { orders: orderRows };
-  const groups = { groups: groupRows };
   const listings = { listings: listingRows };
 
   // PL4: huby branżowe — trzy wejścia na każdą branżę.
@@ -111,20 +111,33 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.6,
   }));
 
-  // Grupy + ich wątki Q&A (najcenniejsze pod long-tail — QAPage rich results).
-  const groupList = groups?.groups ?? [];
-  const groupEntries: Entry[] = groupList.flatMap((g) => [
-    { url: url(`/grupy/${g.id}`), changeFrequency: 'daily', priority: 0.6 },
-    { url: url(`/grupy/${g.id}/pytania`), changeFrequency: 'daily', priority: 0.6 },
-  ]);
   // Wątki ponad grupami jednym strumieniem (nowa trasa /threads, PL4) zamiast
   // zapytania per grupa — 20 grup = 20 zapytań, a rośnie z każdą nową.
-  const threadRows = await collectAll<{ id: string }>('/threads', 'threads');
+  const threadRows = await collectAll<{ id: string; groupId: string }>('/threads', 'threads');
   const threadEntries: Entry[] = threadRows.map((th) => ({
     url: url(`/watki/${th.id}`),
     changeFrequency: 'weekly' as const,
     priority: 0.7,
   }));
+
+  // Grupy i ich listy pytań — tylko z treścią; puste mają `noindex` (lib/indeksowanie.ts) i nie wolno ich tu zgłaszać.
+  // `postsCount` liczy też wpisy ukryte i usunięte, więc zero wystarcza za odpowiedź, a resztę rozstrzyga lista wpisów.
+  const zWpisami = await Promise.all(
+    groupRows
+      .filter((g) => g.postsCount > 0)
+      .map(async (g) => {
+        const feed = await publicApi<{ posts: unknown[]; pinned: unknown }>(
+          `/groups/${g.id}/feed?limit=1`,
+          3600,
+        );
+        return feed && !bezWpisow({ rows: feed.posts, pierwsza: feed, blad: false }) ? [g.id] : [];
+      }),
+  );
+  const zPytaniami = new Set(threadRows.map((th) => th.groupId));
+  const groupEntries: Entry[] = [
+    ...zWpisami.flat().map((id) => `/grupy/${id}`),
+    ...groupRows.filter((g) => zPytaniami.has(g.id)).map((g) => `/grupy/${g.id}/pytania`),
+  ].map((sciezka) => ({ url: url(sciezka), changeFrequency: 'daily', priority: 0.6 }));
 
   return [
     ...staticEntries,

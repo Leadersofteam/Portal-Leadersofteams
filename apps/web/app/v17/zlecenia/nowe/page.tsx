@@ -10,7 +10,10 @@ import { Wstecz } from '@/components/v17/rynek';
 import { serverApi } from '@/lib/server-api';
 import { loadJa } from '@/lib/v17-data';
 
-export const metadata = { title: 'Nowe zlecenie — Leaders of Teams' };
+export const metadata = {
+  title: 'Nowe zlecenie — Leaders of Teams',
+  alternates: { canonical: '/zlecenia/nowe' },
+};
 
 // Ta sama logika wejścia co app/zlecenia/nowe/page.tsx: gość widzi formularz, nie ścianę logowania (PL2).
 export default async function NoweZlecenieV17({

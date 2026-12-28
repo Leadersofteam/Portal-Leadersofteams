@@ -77,7 +77,7 @@ export async function generateMetadata({
   return {
     title: `${data.user.displayName} (@${handle}) | Leaders of Teams`,
     description: data.leaderProfile?.headline ?? `Profil @${handle} w Leaders of Teams.`,
-    alternates: { canonical: `/profil/${handle}` },
+    alternates: { canonical: `/profil/${data.user.handle ?? handle}` },
     openGraph: {
       title: `${data.user.displayName} — Leaders of Teams`,
       images: obrazOg(`/profil/${handle}`, `Profil: ${data.user.displayName}`),

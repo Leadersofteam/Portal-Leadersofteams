@@ -13,7 +13,10 @@ import { serverApiStatus } from '@/lib/server-api';
 import { nf4, plural, temu } from '@/lib/v17';
 import { loadJa } from '@/lib/v17-data';
 
-export const metadata = { title: 'Rozmowa o ofercie — Leaders of Teams' };
+export const metadata = {
+  title: 'Rozmowa o ofercie — Leaders of Teams',
+  robots: { index: false, follow: false },
+};
 
 // Wątek przy ofercie to NIE komunikator (ADR-010): bez oferty nie ma wątku,
 // a po jej zamknięciu zostaje tylko do odczytu.

@@ -1,5 +1,11 @@
 # Handoff dla Claude Code — stan projektu i plan sprintów
 
+> **🔎 2026-12-28 — indeksowanie (Search Console) na `claude/i1-indeksowanie-2812`, NIEWDROŻONE, tylko web.** Zgłoszenia Google z 5.11, 9.11 i 20.12.
+> **Zastane i naprawione:** canonical `/` z layoutu na /liderzy, /firmy/[id], dokumentach, logowaniu i /zlecenia/nowe; `www.` i ukośnik na końcu dawały 200
+> (teraz jedno 308 w middleware, `lib/adres-kanoniczny.ts`); puste grupy i listy pytań w sitemapie (teraz `noindex` do pierwszej treści, wracają same,
+> `lib/indeksowanie.ts`); ocena na typie Person w JSON-LD (usunięta); /logowanie i /rejestracja z `noindex` zamiast blokady w robots.txt.
+> Pilnuje tego `e2e/indeksowanie.spec.ts` (trasy czytane z dysku, każdy adres sitemapy). Kto był zalogowany na `www.`, zaloguje się raz na nowo.
+
 > **🚀 2026-12-24 19:27 UTC — PROD: cały program „Lider spotyka Firmę” wdrożony (`844b5ab`), api + worker + web razem.**
 > Zgoda Macieja 24.12: „Wdróż całość — Migracja bazy, nowa branża, nowy panel dla wszystkich, 5 kont testowych ukrytych”. Dwie migracje, branża
 > „Budownictwo i instalacje”, P3 dla wszystkich (stary panel pod `?wyglad=off`), 5 person z `wyprawa/KONTA.md` ukrytych bez kasowania

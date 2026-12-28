@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 
 import { CollapsibleFilters } from '@/components/ui/collapsible-filters';
@@ -15,11 +16,21 @@ interface Industry {
   slug: string;
 }
 
-export const metadata = {
-  title: 'Liderzy — katalog zweryfikowanych ekspertów | Leaders of Teams',
-  description:
-    'Przeglądaj Liderów Leaders of Teams: poziom w Drabince zdobyty realną pracą i mentoringiem, oceny od firm, branża i specjalizacja. Znajdź eksperta do swojego zlecenia.',
-};
+// Lista z filtrem to ta sama treść w węższym wyborze — ta sama zasada co na /uslugi i /zlecenia.
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}): Promise<Metadata> {
+  const zFiltrem = Object.keys(await searchParams).length > 0;
+  return {
+    title: 'Liderzy — katalog zweryfikowanych ekspertów | Leaders of Teams',
+    description:
+      'Przeglądaj Liderów Leaders of Teams: poziom w Drabince zdobyty realną pracą i mentoringiem, oceny od firm, branża i specjalizacja. Znajdź eksperta do swojego zlecenia.',
+    alternates: { canonical: '/liderzy' },
+    ...(zFiltrem ? { robots: { index: false, follow: true } } : {}),
+  };
+}
 
 export default async function LeadersDirectoryPage({
   searchParams,
